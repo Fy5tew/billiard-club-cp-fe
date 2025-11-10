@@ -1,3 +1,7 @@
+import { BrowserRouter } from 'react-router';
+
+import { routes } from './routes';
+
 export const App = () => {
-  return <h1>Hello world!</h1>;
+  return <BrowserRouter>{routes}</BrowserRouter>;
 };
