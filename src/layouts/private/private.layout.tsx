@@ -1,25 +1,31 @@
 import type { FC } from 'react';
 import { Navigate, Outlet } from 'react-router';
 
-import { AppRoute } from '@/constants/app-route.constants';
-import { selectIsLoggedIn, useAuthStore } from '@/store/auth';
+import { useCurrentUser } from '@/api/hooks/users/current-user.query';
+import { Loader } from '@/components/loader';
 
 import type { PrivateLayoutProps } from './private.types';
 import { isAvailableRoute } from './private.utils';
 
 export const PrivateLayout: FC<PrivateLayoutProps> = ({
-  allowGuest,
   guestOnly,
+  allowGuest,
+  allowedRole,
 }) => {
-  const isLoggedIn = useAuthStore(selectIsLoggedIn);
+  const { data: currentUser, isLoading } = useCurrentUser();
+  const { isAvailable, fallbackRoute } = isAvailableRoute({
+    guestOnly,
+    allowGuest,
+    allowedRole,
+    currentUser,
+  });
 
-  const hasAccess = isAvailableRoute({ isLoggedIn, allowGuest, guestOnly });
+  if (isLoading) {
+    return <Loader size="large" />;
+  }
 
-  if (!hasAccess) {
-    if (guestOnly) {
-      return <Navigate to={AppRoute.HOME} />;
-    }
-    return <Navigate to={AppRoute.LOGIN} />;
+  if (!isAvailable) {
+    return <Navigate to={fallbackRoute} replace />;
   }
 
   return <Outlet />;

@@ -1,12 +1,9 @@
 import type { FC } from 'react';
-import { useParams } from 'react-router';
 
-import { useUserById } from '@/api/hooks/users/user-by-id.query';
+import { useCurrentUser } from '@/api/hooks/users/current-user.query';
 
 export const ProfilePage: FC = () => {
-  const { id: idParam } = useParams();
-
-  const { data: user, isPending, isError } = useUserById(idParam ?? '');
+  const { data: user, isPending, isError } = useCurrentUser();
 
   if (isPending) {
     return <h1>Loading...</h1>;
@@ -16,7 +13,7 @@ export const ProfilePage: FC = () => {
     return <h1>Something went wrong...</h1>;
   }
 
-  const { id, name, surname, email, photoUrl } = user;
+  const { id, name, surname, email, status, role, photoUrl } = user;
 
   return (
     <div>
@@ -27,6 +24,8 @@ export const ProfilePage: FC = () => {
       <img src={photoUrl} />
       <p>id: {id}</p>
       <p>{email}</p>
+      <p>Status: {status}</p>
+      <p>Role: {role}</p>
     </div>
   );
 };

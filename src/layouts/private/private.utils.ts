@@ -1,22 +1,48 @@
+import type { UserResponseBody, UserRole } from '@/api/types/users.types';
+import { AppRoute } from '@/constants/app-route.constants';
+
 type IsAvailableRouteOptions = {
-  isLoggedIn?: boolean;
-  allowGuest?: boolean;
   guestOnly?: boolean;
+  allowGuest?: boolean;
+  allowedRole?: UserRole;
+  currentUser: UserResponseBody | undefined;
 };
 
+type IsAvailableRouteData =
+  | {
+      isAvailable: false;
+      fallbackRoute: AppRoute;
+    }
+  | {
+      isAvailable: true;
+      fallbackRoute?: undefined;
+    };
+
 export const isAvailableRoute = ({
-  isLoggedIn,
-  allowGuest,
   guestOnly,
-}: IsAvailableRouteOptions): boolean => {
+  allowGuest,
+  allowedRole,
+  currentUser,
+}: IsAvailableRouteOptions): IsAvailableRouteData => {
+  const isLoggedIn = !!currentUser;
+
   if (guestOnly) {
-    return !isLoggedIn;
+    if (!isLoggedIn) {
+      return { isAvailable: true };
+    }
+    return { isAvailable: false, fallbackRoute: AppRoute.HOME };
   }
   if (allowGuest) {
-    return true;
+    return { isAvailable: true };
   }
   if (!isLoggedIn) {
-    return false;
+    return { isAvailable: false, fallbackRoute: AppRoute.LOGIN };
   }
-  return true;
+  if (allowedRole) {
+    if (currentUser.role >= allowedRole) {
+      return { isAvailable: true };
+    }
+    return { isAvailable: false, fallbackRoute: AppRoute.NOT_FOUND };
+  }
+  return { isAvailable: true };
 };

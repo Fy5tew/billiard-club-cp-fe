@@ -1,4 +1,7 @@
+import type { UserRole } from '@/api/types/users.types';
+
 export type PrivateLayoutProps = {
-  allowGuest?: boolean;
   guestOnly?: boolean;
+  allowGuest?: boolean;
+  allowedRole?: UserRole;
 };

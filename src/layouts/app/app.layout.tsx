@@ -2,14 +2,24 @@ import { Layout } from 'antd';
 import type { FC } from 'react';
 import { Outlet } from 'react-router';
 
+import { useCurrentUser } from '@/api/hooks/users/current-user.query';
 import { Header } from '@/components/header';
+import { Loader } from '@/components/loader';
 import { Navbar } from '@/components/navbar';
-import { selectIsLoggedIn, useAuthStore } from '@/store/auth';
 
 import styles from './app.styles.module.scss';
 
 export const AppLayout: FC = () => {
-  const isLoggedIn = useAuthStore(selectIsLoggedIn);
+  const { data: currentUser, isLoading } = useCurrentUser();
+  const isLoggedIn = !!currentUser;
+
+  if (isLoading) {
+    return (
+      <Layout className={styles.appLayout}>
+        <Loader size="large" />;
+      </Layout>
+    );
+  }
 
   return (
     <Layout className={styles.appLayout}>
