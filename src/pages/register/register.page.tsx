@@ -1,59 +1,36 @@
-import { zodResolver } from '@hookform/resolvers/zod';
+import { Card, Flex, Spin, Typography } from 'antd';
 import type { FC } from 'react';
-import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 import { useRegister } from '@/api/hooks/auth';
+import { RegisterForm, type RegisterSchema } from '@/components/register-form';
 import { AppRoute } from '@/constants/app-route.constants';
 
-import { registerSchema, type RegisterSchema } from './register.validation';
+import styles from './register.styles.module.scss';
 
 export const RegisterPage: FC = () => {
   const navigate = useNavigate();
 
-  const { register, handleSubmit, reset } = useForm<RegisterSchema>({
-    resolver: zodResolver(registerSchema),
-  });
-
   const { isPending, mutateAsync: registerAccount } = useRegister();
 
-  const onSubmit = async (data: RegisterSchema) => {
-    console.log(await registerAccount(data));
-    reset();
+  const handleSubmit = async (data: RegisterSchema) => {
+    await registerAccount(data);
     void navigate(AppRoute.LOGIN);
   };
 
   return (
-    <div>
-      <h1>Register Page</h1>
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '5px',
-          maxWidth: '300px',
-        }}
-      >
-        <input
-          placeholder="Email"
-          disabled={isPending}
-          {...register('email')}
-        />
-        <input placeholder="Name" disabled={isPending} {...register('name')} />
-        <input
-          placeholder="Surname"
-          disabled={isPending}
-          {...register('surname')}
-        />
-        <input
-          placeholder="Password"
-          type="password"
-          disabled={isPending}
-          {...register('password')}
-        />
-        <input type="submit" value="Register" disabled={isPending} />
-      </form>
-    </div>
+    <Flex vertical align="center" justify="center" flex={1}>
+      <Card className={styles.panel}>
+        <Spin size="large" spinning={isPending}>
+          <Flex vertical align="center">
+            <Typography.Title>Регистрация</Typography.Title>
+            <RegisterForm onSubmit={handleSubmit} />
+            <Typography.Text>
+              Уже есть аккаут? <Link to={AppRoute.LOGIN}>Войдите</Link>
+            </Typography.Text>
+          </Flex>
+        </Spin>
+      </Card>
+    </Flex>
   );
 };

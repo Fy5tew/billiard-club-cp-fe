@@ -1,9 +1,4 @@
-import {
-  LoginOutlined,
-  LogoutOutlined,
-  UserAddOutlined,
-  UserOutlined,
-} from '@ant-design/icons';
+import { LogoutOutlined, UserOutlined } from '@ant-design/icons';
 import type { ItemType, MenuItemType } from 'antd/es/menu/interface';
 import { Link } from 'react-router';
 
@@ -23,18 +18,5 @@ export const LOGGED_USER_MENU: ItemType<MenuItemType>[] = [
     icon: <LogoutOutlined />,
     label: <Link to={AppRoute.LOGOUT}>Выйти</Link>,
     danger: true,
-  },
-];
-
-export const GUEST_MENU: ItemType<MenuItemType>[] = [
-  {
-    key: AppRoute.LOGIN,
-    icon: <LoginOutlined />,
-    label: <Link to={AppRoute.LOGIN}>Вход</Link>,
-  },
-  {
-    key: AppRoute.REGISTER,
-    icon: <UserAddOutlined />,
-    label: <Link to={AppRoute.REGISTER}>Регистрация</Link>,
   },
 ];
