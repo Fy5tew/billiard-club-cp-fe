@@ -14,38 +14,31 @@ import {
   Flex,
   Space,
   Tag,
+  theme,
   Tooltip,
   Typography,
 } from 'antd';
 import type { FC } from 'react';
-import { useNavigate } from 'react-router';
 
-import { AppRoute } from '@/constants/app-route.constants';
 import { userRoleToColor } from '@/utils/user-role-to-color.util';
 import { userRoleToText } from '@/utils/user-role-to-text.util';
 import { userStatusToColor } from '@/utils/user-status-to-color.util';
 import { userStatusToText } from '@/utils/user-status-to-text.util';
 
-import { useUserPanelMode } from './user-panel-mode.hook';
 import styles from './user-panel.styles.module.scss';
-import { UserPanelMode, type UserPanelProps } from './user-panel.types';
+import { type UserPanelProps } from './user-panel.types';
 
-export const UserPanel: FC<UserPanelProps> = ({ user }) => {
-  const navigate = useNavigate();
-
-  const { mode, canEdit, canDelete } = useUserPanelMode(user);
-
-  const handleEditButtonClick = () => {
-    if (mode === UserPanelMode.CurrentUser) {
-      void navigate(AppRoute.EDIT_PROFILE);
-    } else {
-      void navigate(AppRoute.EDIT_USER.replace(':id', user.id));
-    }
-  };
+export const UserPanel: FC<UserPanelProps> = ({
+  title,
+  user,
+  canEdit,
+  canDelete,
+  onEdit,
+  onDelete,
+}) => {
+  const { token } = theme.useToken();
 
   const { id, name, surname, email, status, role, photoUrl } = user;
-  const title =
-    mode === UserPanelMode.CurrentUser ? 'Ваш профиль' : 'Профиль пользователя';
 
   return (
     <Card className={styles.panel}>
@@ -54,15 +47,15 @@ export const UserPanel: FC<UserPanelProps> = ({ user }) => {
           <Typography.Title>{title}</Typography.Title>
           {canEdit && (
             <Tooltip title="Редактировать информацию">
-              <Button size="large" type="text" onClick={handleEditButtonClick}>
+              <Button size="large" type="text" onClick={onEdit}>
                 <EditTwoTone />
               </Button>
             </Tooltip>
           )}
           {canDelete && (
             <Tooltip title="Удалить аккаунт">
-              <Button size="large" type="text" onClick={handleEditButtonClick}>
-                <DeleteTwoTone />
+              <Button danger size="large" type="text" onClick={onDelete}>
+                <DeleteTwoTone twoToneColor={token.colorError} />
               </Button>
             </Tooltip>
           )}

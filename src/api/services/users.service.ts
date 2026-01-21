@@ -47,7 +47,12 @@ export class UsersService extends BaseService {
     );
   }
 
-  public async deleteCurrentUser() {}
+  public async deleteCurrentUser(options?: RequestOptions) {
+    return await this.httpClient.delete<UserResponseBody>(
+      ApiPath.CURRENT_USER_PROFILE,
+      options,
+    );
+  }
 
   public async getUserById(id: UserId, options?: RequestOptions) {
     return await this.httpClient.get<UserResponseBody>(
@@ -93,7 +98,12 @@ export class UsersService extends BaseService {
     );
   }
 
-  public async deleteUserById() {}
+  public async deleteUserById(id: UserId, options?: RequestOptions) {
+    return await this.httpClient.delete<UserResponseBody>(
+      ApiPath.USER_PROFILE.replace(':id', id),
+      options,
+    );
+  }
 
   public async getUsers(options?: RequestOptions) {
     return await this.httpClient.get<UserResponseBody[]>(

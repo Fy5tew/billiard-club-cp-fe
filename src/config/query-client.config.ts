@@ -12,6 +12,8 @@ export const queryClient = new QueryClient({
           switch (error.response?.status) {
             case HttpStatusCode.Unauthorized:
               return false;
+            case HttpStatusCode.NotFound:
+              return false;
           }
         }
         return failureCount < Config.API_REQUEST_RETRIES;
