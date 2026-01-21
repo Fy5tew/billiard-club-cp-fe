@@ -12,6 +12,7 @@ export const useUpdateProfile = () => {
       return await usersService.updateCurrentUser(data);
     },
     onSuccess: async () => {
+      await queryClient.refetchQueries({ queryKey: ['users'] });
       await queryClient.refetchQueries({ queryKey: ['users', 'current'] });
     },
   });

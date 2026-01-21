@@ -11,6 +11,7 @@ export const useDeleteProfilePhoto = () => {
       return await usersService.deleteCurrentUserPhoto();
     },
     onSuccess: async () => {
+      await queryClient.refetchQueries({ queryKey: ['users'] });
       await queryClient.refetchQueries({ queryKey: ['users', 'current'] });
     },
   });

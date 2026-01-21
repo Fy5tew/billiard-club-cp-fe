@@ -1,12 +1,14 @@
-import type { BaseType } from 'antd/es/typography/Base';
+import type { PresetStatusColorType } from 'antd/es/_util/colors';
 
 import { UserStatus } from '@/api/types/users.types';
 
-export const userStatusToColor = (status: UserStatus): BaseType => {
-  const statusColors: Record<UserStatus, BaseType> = {
+export const userStatusToColor = (
+  status: UserStatus,
+): PresetStatusColorType => {
+  const statusColors: Record<UserStatus, PresetStatusColorType> = {
     [UserStatus.Pending]: 'warning',
     [UserStatus.Active]: 'success',
-    [UserStatus.Blocked]: 'danger',
+    [UserStatus.Blocked]: 'error',
   };
   return statusColors[status];
 };

@@ -5,6 +5,7 @@ export const ApiPath = {
   LOGIN: '/auth/login',
   REFRESH: '/auth/refresh',
   LOGOUT: '/auth/logout',
+  USERS: '/users',
   CURRENT_USER_PROFILE: '/users/current',
   CURRENT_USER_PROFILE_PHOTO: '/users/current/photo',
   USER_PROFILE: '/users/:id',

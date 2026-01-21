@@ -94,4 +94,11 @@ export class UsersService extends BaseService {
   }
 
   public async deleteUserById() {}
+
+  public async getUsers(options?: RequestOptions) {
+    return await this.httpClient.get<UserResponseBody[]>(
+      ApiPath.USERS,
+      options,
+    );
+  }
 }

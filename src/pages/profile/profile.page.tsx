@@ -6,13 +6,23 @@ import {
   TagTwoTone,
   UserOutlined,
 } from '@ant-design/icons';
-import { Avatar, Button, Card, Flex, Space, Tooltip, Typography } from 'antd';
+import {
+  Avatar,
+  Button,
+  Card,
+  Flex,
+  Space,
+  Tag,
+  Tooltip,
+  Typography,
+} from 'antd';
 import type { FC } from 'react';
 import { useNavigate } from 'react-router';
 
 import { useCurrentUser } from '@/api/hooks/users/current-user.query';
 import { Loader } from '@/components/loader';
 import { AppRoute } from '@/constants/app-route.constants';
+import { userRoleToColor } from '@/utils/user-role-to-color.util';
 import { userRoleToText } from '@/utils/user-role-to-text.util';
 import { userStatusToColor } from '@/utils/user-status-to-color.util';
 import { userStatusToText } from '@/utils/user-status-to-text.util';
@@ -57,28 +67,26 @@ export const ProfilePage: FC = () => {
         <Space align="center">
           <TagTwoTone />
           <Typography.Text>ID:</Typography.Text>
-          <Typography.Text keyboard copyable>
+          <Typography.Text code copyable>
             {id}
           </Typography.Text>
         </Space>
         <Space align="center">
           <MailTwoTone />
           <Typography.Text>Email:</Typography.Text>
-          <Typography.Text keyboard copyable>
-            {email}
-          </Typography.Text>
+          <Typography.Text copyable>{email}</Typography.Text>
         </Space>
         <Space align="center">
           <IdcardTwoTone />
           <Typography.Text>Роль:</Typography.Text>
-          <Typography.Text keyboard>{userRoleToText(role)}</Typography.Text>
+          <Tag color={userRoleToColor(role)}>{userRoleToText(role)}</Tag>
         </Space>
         <Space align="center">
           <InfoCircleTwoTone />
           <Typography.Text>Статус:</Typography.Text>
-          <Typography.Text keyboard type={userStatusToColor(status)}>
+          <Tag color={userStatusToColor(status)}>
             {userStatusToText(status)}
-          </Typography.Text>
+          </Tag>
         </Space>
       </Flex>
     </Card>
