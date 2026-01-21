@@ -30,7 +30,9 @@ export const AppLayout: FC = () => {
             <Navbar />
           </Layout.Sider>
         )}
-        <Outlet />
+        <Layout.Content className={styles.content}>
+          <Outlet />
+        </Layout.Content>
       </Layout>
     </Layout>
   );

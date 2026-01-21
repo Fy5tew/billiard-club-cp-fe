@@ -6,7 +6,7 @@ export const UserStatus = {
   Pending: 0,
   Active: 1,
   Blocked: 2,
-};
+} as const;
 
 export type UserStatus = EnumValue<typeof UserStatus>;
 
@@ -14,7 +14,7 @@ export const UserRole = {
   User: 0,
   Manager: 1,
   Admin: 2,
-};
+} as const;
 
 export type UserRole = EnumValue<typeof UserRole>;
 
@@ -27,3 +27,13 @@ export type UserResponseBody = {
   role: UserRole;
   status: UserStatus;
 };
+
+export type UpdateUserRequestBody = Pick<
+  UserResponseBody,
+  'name' | 'surname' | 'role' | 'status'
+>;
+
+export type UpdateProfileRequestBody = Pick<
+  UpdateUserRequestBody,
+  'name' | 'surname'
+>;

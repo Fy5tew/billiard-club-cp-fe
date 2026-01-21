@@ -1,6 +1,6 @@
 import z from 'zod';
 
-import { MIN_PASSWORD_LENGTH } from './login-form.constants';
+import { MIN_PASSWORD_LENGTH } from '@/constants/users.constants';
 
 export const loginSchema = z.object({
   email: z.email('Email должен быть валидным'),

@@ -1,0 +1,17 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+
+import { useApi } from '@/api/contexts/api';
+
+export const useDeleteProfilePhoto = () => {
+  const queryClient = useQueryClient();
+  const { usersService } = useApi();
+
+  return useMutation({
+    mutationFn: async () => {
+      return await usersService.deleteCurrentUserPhoto();
+    },
+    onSuccess: async () => {
+      await queryClient.refetchQueries({ queryKey: ['users', 'current'] });
+    },
+  });
+};

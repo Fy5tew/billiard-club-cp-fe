@@ -4,7 +4,7 @@ import {
   MAX_NAME_LENGTH,
   MIN_NAME_LENGTH,
   MIN_PASSWORD_LENGTH,
-} from './register-form.constants';
+} from '@/constants/users.constants';
 
 export const registerSchema = z
   .object({

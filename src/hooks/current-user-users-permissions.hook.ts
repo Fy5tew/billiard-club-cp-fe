@@ -1,0 +1,37 @@
+import { useCurrentUser } from '@/api/hooks/users/current-user.query';
+import { UserRole } from '@/api/types/users.types';
+
+export type CurrentUserUsersPermissions = {
+  canViewProfile: boolean;
+  canEditProfile: boolean;
+  canDeleteProfile: boolean;
+  canViewUsers: boolean;
+  canViewUser: boolean;
+  canEditUser: boolean;
+  canDeleteUser: boolean;
+};
+
+export type UsersPermission = keyof CurrentUserUsersPermissions;
+
+const usersRolesPermissions: Record<UsersPermission, UserRole> = {
+  canViewProfile: UserRole.User,
+  canEditProfile: UserRole.User,
+  canDeleteProfile: UserRole.User,
+  canViewUsers: UserRole.Admin,
+  canViewUser: UserRole.Manager,
+  canEditUser: UserRole.Admin,
+  canDeleteUser: UserRole.Admin,
+};
+
+export const useCurrentUserUsersPermissions =
+  (): CurrentUserUsersPermissions => {
+    const { data: currentUser } = useCurrentUser();
+    const currentUserRole = currentUser?.role ?? -1;
+
+    return Object.fromEntries(
+      Object.entries(usersRolesPermissions).map(([permission, role]) => [
+        permission,
+        currentUserRole >= role,
+      ]),
+    ) as CurrentUserUsersPermissions;
+  };

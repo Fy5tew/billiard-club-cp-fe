@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 
 import { Loader } from '@/components/loader';
 import { AppRoute } from '@/constants/app-route.constants';
-import { useAppLogout } from '@/hooks/useAppLogout.hook';
+import { useAppLogout } from '@/hooks/app-logout.hook';
 
 export const LogoutPage: FC = () => {
   const navigate = useNavigate();
