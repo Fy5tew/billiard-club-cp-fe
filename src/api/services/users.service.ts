@@ -88,7 +88,7 @@ export class UsersService extends BaseService {
 
   public async deleteUserPhotoById(id: UserId, options?: RequestOptions) {
     return await this.httpClient.delete<UserResponseBody>(
-      ApiPath.USER_PROFILE.replace(':id', id),
+      ApiPath.USER_PROFILE_PHOTO.replace(':id', id),
       options,
     );
   }
