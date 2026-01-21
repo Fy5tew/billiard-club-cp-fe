@@ -3,6 +3,7 @@ import type { EnumValue } from '@/types/utility.types';
 export const AppRoute = {
   HOME: '/',
   REGISTER: '/register',
+  ACTIVATION: '/activation',
   LOGIN: '/login',
   LOGOUT: '/logout',
   PROFILE: '/profile',

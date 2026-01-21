@@ -29,7 +29,7 @@ export const LoginPage: FC = () => {
             <Typography.Title>Вход</Typography.Title>
             <LoginForm onSubmit={handleSubmit} />
             <Typography.Text>
-              Ещё нет аккаута?{' '}
+              Ещё нет аккаунта?{' '}
               <Link to={AppRoute.REGISTER}>Зарегистрируйтесь</Link>
             </Typography.Text>
           </Flex>

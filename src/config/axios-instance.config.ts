@@ -4,6 +4,7 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from 'axios';
 
+import { ApiPath } from '@/api/constants/api-path.constants';
 import { AuthService } from '@/api/services/auth.service';
 import { HttpClient } from '@/api/services/http-client.service';
 import { useAuthStore } from '@/store/auth';
@@ -42,6 +43,14 @@ axiosInstance.interceptors.response.use(
     const originalRequest = error.config;
     const isUnauthorized =
       error.response?.status === HttpStatusCode.Unauthorized;
+
+    if (
+      [ApiPath.LOGIN, ApiPath.REFRESH, ApiPath.ACTIVATE].some((path) =>
+        originalRequest?.url?.includes(path),
+      )
+    ) {
+      return Promise.reject(error);
+    }
 
     if (isUnauthorized && originalRequest && !originalRequest._retry) {
       originalRequest._retry = true;

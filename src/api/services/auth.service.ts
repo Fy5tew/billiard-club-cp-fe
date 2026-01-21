@@ -2,6 +2,7 @@ import { ApiPath } from '@/api/constants/api-path.constants';
 
 import { BaseService } from './base.service';
 import type {
+  ActivateRequestBody,
   LoginRequestBody,
   RegisterRequestBody,
   TokensResponseBody,
@@ -16,6 +17,17 @@ export class AuthService extends BaseService {
   ): Promise<UserResponseBody> {
     return await this.httpClient.post<RegisterRequestBody, UserResponseBody>(
       ApiPath.REGISTER,
+      data,
+      options,
+    );
+  }
+
+  public async activate(
+    data: ActivateRequestBody,
+    options?: RequestOptions,
+  ): Promise<void> {
+    return await this.httpClient.post<ActivateRequestBody, void>(
+      ApiPath.ACTIVATE,
       data,
       options,
     );

@@ -5,6 +5,7 @@ import { AppRoute } from './constants/app-route.constants';
 import { AppLayout } from './layouts/app';
 import { PrivateLayout } from './layouts/private';
 import { RootLayout } from './layouts/root';
+import { ActivationPage } from './pages/activation/activation.page';
 import { BookingsPage } from './pages/bookings';
 import { EditProfilePage } from './pages/edit-profile';
 import { EditTablePage } from './pages/edit-table';
@@ -27,6 +28,7 @@ export const routes = (
         <Route element={<PrivateLayout guestOnly />}>
           <Route path={AppRoute.REGISTER} element={<RegisterPage />} />
           <Route path={AppRoute.LOGIN} element={<LoginPage />} />
+          <Route path={AppRoute.ACTIVATION} element={<ActivationPage />} />
         </Route>
 
         <Route element={<PrivateLayout allowGuest />}>

@@ -26,7 +26,7 @@ export const RegisterPage: FC = () => {
             <Typography.Title>Регистрация</Typography.Title>
             <RegisterForm onSubmit={handleSubmit} />
             <Typography.Text>
-              Уже есть аккаут? <Link to={AppRoute.LOGIN}>Войдите</Link>
+              Уже есть аккаунт? <Link to={AppRoute.LOGIN}>Войдите</Link>
             </Typography.Text>
           </Flex>
         </Spin>

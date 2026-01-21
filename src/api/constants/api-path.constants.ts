@@ -2,6 +2,7 @@ import type { EnumValue } from '@/types/utility.types';
 
 export const ApiPath = {
   REGISTER: '/auth/register',
+  ACTIVATE: '/auth/activate',
   LOGIN: '/auth/login',
   REFRESH: '/auth/refresh',
   LOGOUT: '/auth/logout',

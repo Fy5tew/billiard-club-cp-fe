@@ -13,3 +13,7 @@ export type LoginRequestBody = {
 export type TokensResponseBody = {
   accessToken: string;
 };
+
+export type ActivateRequestBody = {
+  activationToken: string;
+};
