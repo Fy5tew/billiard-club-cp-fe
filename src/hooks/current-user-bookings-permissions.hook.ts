@@ -4,6 +4,7 @@ import { GuestRole, UserRole } from '@/api/types/users.types';
 export type CurrentUserBookingsPermissions = {
   canBookTable: boolean;
   canViewSelfBookings: boolean;
+  canViewBookings: boolean;
   canViewBookingsByUser: boolean;
   canViewBookingsByTable: boolean;
 };
@@ -16,6 +17,7 @@ const billiardTablesRolesPermissions: Record<
 > = {
   canBookTable: UserRole.User,
   canViewSelfBookings: UserRole.User,
+  canViewBookings: UserRole.Manager,
   canViewBookingsByUser: UserRole.Manager,
   canViewBookingsByTable: UserRole.Manager,
 };
