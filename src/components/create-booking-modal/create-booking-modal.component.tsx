@@ -127,7 +127,7 @@ export const CreateBookingModal: FC<CreateBookingModalProps> = ({
 
   return (
     <Modal
-      title={`Забронировать ${tableTitle}`}
+      title={`Забронировать ' ${tableTitle}'`}
       open={visible}
       onOk={handleOk}
       onCancel={onCancel}
@@ -142,8 +142,8 @@ export const CreateBookingModal: FC<CreateBookingModalProps> = ({
       >
         <Form.Item
           name="date"
-          label="1. Выберите день"
-          rules={[{ required: true }]}
+          label="Выберите день"
+          rules={[{ required: true, message: 'Это поле обязательно' }]}
         >
           <DatePicker
             style={{ width: '100%' }}
@@ -156,12 +156,13 @@ export const CreateBookingModal: FC<CreateBookingModalProps> = ({
                 form.setFieldValue('timeRange', null);
               }
             }}
+            placeholder="Выберите день"
           />
         </Form.Item>
 
         <Form.Item
           name="timeRange"
-          label="2. Выберите время (9:00 - 00:00)"
+          label="Выберите время (9:00 - 00:00)"
           rules={[
             { required: true, message: 'Выберите интервал' },
             {
@@ -187,6 +188,7 @@ export const CreateBookingModal: FC<CreateBookingModalProps> = ({
             style={{ width: '100%' }}
             disabledTime={disabledTime}
             hideDisabledOptions
+            placeholder={['Начало бронирования', 'Конец бронирования']}
           />
         </Form.Item>
       </Form>
