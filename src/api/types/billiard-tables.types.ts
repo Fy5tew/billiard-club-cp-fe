@@ -20,7 +20,7 @@ export const BilliardTableStatus = {
 
 export type BilliardTableStatus = EnumValue<typeof BilliardTableStatus>;
 
-export type BilliardTableResponse = {
+export type BilliardTableResponseBody = {
   id: BilliardTableId;
   title: string;
   description: string;

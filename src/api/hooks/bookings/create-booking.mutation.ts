@@ -1,0 +1,19 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+
+import { useApi } from '@/api/contexts/api';
+import type { CreateBookingRequestBody } from '@/api/types/booking.types';
+
+export const useCreateBooking = () => {
+  const queryClient = useQueryClient();
+  const { bookingsService } = useApi();
+
+  return useMutation({
+    mutationFn: async (data: CreateBookingRequestBody) => {
+      return await bookingsService.createBooking(data);
+    },
+    onSuccess: async () => {
+      await queryClient.refetchQueries({ queryKey: ['bookings'] });
+      await queryClient.refetchQueries({ queryKey: ['bookings', 'my'] });
+    },
+  });
+};

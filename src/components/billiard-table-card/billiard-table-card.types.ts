@@ -1,6 +1,6 @@
-import type { BilliardTableResponse } from '@/api/types/billiard-tables.types';
+import type { BilliardTableResponseBody } from '@/api/types/billiard-tables.types';
 
 export type BilliardTableCardProps = {
-  table: BilliardTableResponse;
-  onClick?: (table: BilliardTableResponse) => void;
+  table: BilliardTableResponseBody;
+  onClick?: (table: BilliardTableResponseBody) => void;
 };

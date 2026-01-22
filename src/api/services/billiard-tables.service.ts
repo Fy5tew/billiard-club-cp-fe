@@ -2,7 +2,7 @@ import { BaseService } from './base.service';
 import { ApiPath } from '../constants/api-path.constants';
 import type {
   BilliardTableId,
-  BilliardTableResponse,
+  BilliardTableResponseBody,
   CreateBilliardTableRequestBody,
   UpdateBilliardTableRequestBody,
   UpdateBilliardTableStatusRequestBody,
@@ -13,17 +13,17 @@ export class BilliardTablesService extends BaseService {
   public async createTable(
     data: CreateBilliardTableRequestBody,
     options?: RequestOptions,
-  ): Promise<BilliardTableResponse> {
+  ): Promise<BilliardTableResponseBody> {
     return await this.httpClient.post<
       CreateBilliardTableRequestBody,
-      BilliardTableResponse
+      BilliardTableResponseBody
     >(ApiPath.TABLES, data, options);
   }
 
   public async getTables(
     options?: RequestOptions,
-  ): Promise<BilliardTableResponse[]> {
-    return await this.httpClient.get<BilliardTableResponse[]>(
+  ): Promise<BilliardTableResponseBody[]> {
+    return await this.httpClient.get<BilliardTableResponseBody[]>(
       ApiPath.TABLES,
       options,
     );
@@ -32,8 +32,8 @@ export class BilliardTablesService extends BaseService {
   public async getTableById(
     id: BilliardTableId,
     options?: RequestOptions,
-  ): Promise<BilliardTableResponse> {
-    return await this.httpClient.get<BilliardTableResponse>(
+  ): Promise<BilliardTableResponseBody> {
+    return await this.httpClient.get<BilliardTableResponseBody>(
       ApiPath.TABLE.replace(':id', id),
       options,
     );
@@ -43,10 +43,10 @@ export class BilliardTablesService extends BaseService {
     id: BilliardTableId,
     data: UpdateBilliardTableRequestBody,
     options?: RequestOptions,
-  ): Promise<BilliardTableResponse> {
+  ): Promise<BilliardTableResponseBody> {
     return await this.httpClient.put<
       UpdateBilliardTableRequestBody,
-      BilliardTableResponse
+      BilliardTableResponseBody
     >(ApiPath.TABLE.replace(':id', id), data, options);
   }
 
@@ -54,18 +54,18 @@ export class BilliardTablesService extends BaseService {
     id: BilliardTableId,
     data: UpdateBilliardTableStatusRequestBody,
     options?: RequestOptions,
-  ): Promise<BilliardTableResponse> {
+  ): Promise<BilliardTableResponseBody> {
     return await this.httpClient.put<
       UpdateBilliardTableStatusRequestBody,
-      BilliardTableResponse
+      BilliardTableResponseBody
     >(ApiPath.TABLE_STATUS.replace(':id', id), data, options);
   }
 
   public async deleteTableById(
     id: BilliardTableId,
     options?: RequestOptions,
-  ): Promise<BilliardTableResponse> {
-    return await this.httpClient.delete<BilliardTableResponse>(
+  ): Promise<BilliardTableResponseBody> {
+    return await this.httpClient.delete<BilliardTableResponseBody>(
       ApiPath.TABLE.replace(':id', id),
       options,
     );

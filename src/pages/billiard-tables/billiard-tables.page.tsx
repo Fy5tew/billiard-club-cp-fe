@@ -3,7 +3,7 @@ import type { FC } from 'react';
 import { useNavigate } from 'react-router';
 
 import { useBilliardTables } from '@/api/hooks/billiard_tables/billiard-tables.query';
-import type { BilliardTableResponse } from '@/api/types/billiard-tables.types';
+import type { BilliardTableResponseBody } from '@/api/types/billiard-tables.types';
 import { BilliardTableCard } from '@/components/billiard-table-card';
 import { Loader } from '@/components/loader';
 import { AppRoute } from '@/constants/app-route.constants';
@@ -18,7 +18,7 @@ export const BilliardTablesPage: FC = () => {
     void navigate(AppRoute.CREATE_BILLIARD_TABLE);
   };
 
-  const handleCardClick = ({ id }: BilliardTableResponse) => {
+  const handleCardClick = ({ id }: BilliardTableResponseBody) => {
     void navigate(AppRoute.BILLIARD_TABLE.replace(':id', id));
   };
 

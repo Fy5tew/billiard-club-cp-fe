@@ -15,6 +15,17 @@ export const ApiPath = {
   TABLE: '/tables/:id',
   TABLE_STATUS: '/tables/:id/status',
   TABLE_PHOTOS: '/tables/:id/photos',
+  BOOKINGS: '/bookings',
+  MY_BOOKINGS: '/bookings/my',
+  FREE_SLOTS_FOR_BILLIARD_TABLE: '/bookings/slots/:billiardTableId',
+  BOOKINGS_BY_USER: '/bookings/users/:userId',
+  BOOKINGS_BY_BILLIARD_TABLE: '/bookings/tables/:billiardTableId',
+  BOOKING: '/bookings/:id',
+  BOOKING_STATUS: '/booking/:id/status',
+  CANCEL_BOOKING: '/booking/:id/cancel',
+  CONFIRM_BOOKING: '/booking/:id/confirm',
+  REJECT_BOOKING: '/booking/:id/reject',
+  PAY_BOOKING: '/booking/:id/pay',
 } as const;
 
 export type ApiPath = EnumValue<typeof ApiPath>;

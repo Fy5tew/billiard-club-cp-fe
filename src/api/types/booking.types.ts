@@ -1,0 +1,58 @@
+import type { EnumValue } from '@/types/utility.types';
+
+import type {
+  BilliardTableId,
+  BilliardTableResponseBody,
+} from './billiard-tables.types';
+import type { UserId, UserResponseBody } from './users.types';
+
+export type BookingId = string;
+
+export const BookingStatus = {
+  Pending: 0,
+  Cancelled: 1,
+  Confirmed: 2,
+  Rejected: 3,
+  Paid: 4,
+} as const;
+
+export type BookingStatus = EnumValue<typeof BookingStatus>;
+
+export type BookingResponseBody = {
+  id: BookingId;
+  userId: UserId | null;
+  billiardTableId: BilliardTableId | null;
+  status: BookingStatus;
+  startTime: string;
+  endTime: string;
+  totalCost: number;
+};
+
+export type FullBookingResponseBody = {
+  id: BookingId;
+  user: UserResponseBody | null;
+  billiardTable: BilliardTableResponseBody | null;
+  status: BookingStatus;
+  startTime: string;
+  endTime: string;
+  totalCost: number;
+};
+
+export type CreateBookingRequestBody = {
+  billiardTableId: BilliardTableId;
+  startTime: string;
+  endTime: string;
+};
+
+export type UpdateBookingStatusRequestBody = {
+  status: BookingStatus;
+};
+
+export type GetFreeSlotsQueryParams = {
+  date: string;
+};
+
+export type FreeSlotResponseBody = {
+  start: string;
+  end: string;
+};
