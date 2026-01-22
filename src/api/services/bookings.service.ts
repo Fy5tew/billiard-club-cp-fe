@@ -2,12 +2,12 @@ import { BaseService } from './base.service';
 import { ApiPath } from '../constants/api-path.constants';
 import type { BilliardTableId } from '../types/billiard-tables.types';
 import type {
+  BookedSlotResponseBody,
   BookingId,
   BookingResponseBody,
   CreateBookingRequestBody,
-  FreeSlotResponseBody,
   FullBookingResponseBody,
-  GetFreeSlotsQueryParams,
+  GetBookedSlotsQueryParams,
   UpdateBookingStatusRequestBody,
 } from '../types/booking.types';
 import type { RequestOptions } from '../types/request.types';
@@ -24,11 +24,11 @@ export class BookingsService extends BaseService {
     >(ApiPath.BOOKINGS, data, options);
   }
 
-  public async getFreeSlotsForBilliardTable(
+  public async getBookedSlotsForBilliardTable(
     tableId: BilliardTableId,
-    params: GetFreeSlotsQueryParams,
+    params: GetBookedSlotsQueryParams,
     options?: RequestOptions,
-  ): Promise<FreeSlotResponseBody[]> {
+  ): Promise<BookedSlotResponseBody[]> {
     const queryParams = new URLSearchParams(
       params as Record<string, string>,
     ).toString();
@@ -40,7 +40,7 @@ export class BookingsService extends BaseService {
 
     const url = queryParams ? `${path}?${queryParams}` : path;
 
-    return await this.httpClient.get<FreeSlotResponseBody[]>(url, options);
+    return await this.httpClient.get<BookedSlotResponseBody[]>(url, options);
   }
 
   public async getMyBookings(

@@ -8,6 +8,7 @@ import { RootLayout } from './layouts/root';
 import { ActivationPage } from './pages/activation/activation.page';
 import { BilliardTablePage } from './pages/billiard-table';
 import { BilliardTablesPage } from './pages/billiard-tables';
+import { BookingPage } from './pages/booking';
 import { BookingsPage } from './pages/bookings';
 import { CreateBilliardTablePage } from './pages/create-billiard-table';
 import { EditBilliardTablePage } from './pages/edit-billiard-table';
@@ -16,6 +17,7 @@ import { EditUserPage } from './pages/edit-user';
 import { HomePage } from './pages/home';
 import { LoginPage } from './pages/login';
 import { LogoutPage } from './pages/logout';
+import { MyBookingsPage } from './pages/my-bookings';
 import { NotFoundPage } from './pages/not-found';
 import { ProfilePage } from './pages/profile';
 import { RegisterPage } from './pages/register';
@@ -47,7 +49,8 @@ export const routes = (
         <Route element={<PrivateLayout allowedRole={UserRole.User} />}>
           <Route path={AppRoute.PROFILE} element={<ProfilePage />} />
           <Route path={AppRoute.EDIT_PROFILE} element={<EditProfilePage />} />
-          <Route path={AppRoute.BOOKINGS} element={<BookingsPage />} />
+          <Route path={AppRoute.MY_BOOKINGS} element={<MyBookingsPage />} />
+          <Route path={AppRoute.BOOKING} element={<BookingPage />} />
         </Route>
 
         <Route element={<PrivateLayout allowedRole={UserRole.Manager} />}>
@@ -56,6 +59,7 @@ export const routes = (
             element={<EditBilliardTablePage />}
           />
           <Route path={AppRoute.USER} element={<UserPage />} />
+          <Route path={AppRoute.BOOKINGS} element={<BookingsPage />} />
         </Route>
 
         <Route element={<PrivateLayout allowedRole={UserRole.Admin} />}>

@@ -48,11 +48,11 @@ export type UpdateBookingStatusRequestBody = {
   status: BookingStatus;
 };
 
-export type GetFreeSlotsQueryParams = {
+export type GetBookedSlotsQueryParams = {
   date: string;
 };
 
-export type FreeSlotResponseBody = {
+export type BookedSlotResponseBody = {
   start: string;
   end: string;
 };

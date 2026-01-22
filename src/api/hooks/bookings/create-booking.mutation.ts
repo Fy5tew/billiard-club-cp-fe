@@ -11,9 +11,12 @@ export const useCreateBooking = () => {
     mutationFn: async (data: CreateBookingRequestBody) => {
       return await bookingsService.createBooking(data);
     },
-    onSuccess: async () => {
+    onSuccess: async (data) => {
       await queryClient.refetchQueries({ queryKey: ['bookings'] });
       await queryClient.refetchQueries({ queryKey: ['bookings', 'my'] });
+      await queryClient.refetchQueries({
+        queryKey: ['booked-slots', data.billiardTableId],
+      });
     },
   });
 };
