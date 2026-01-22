@@ -71,7 +71,6 @@ export const BookingPage: FC = () => {
   const [isPaymentModalVisible, setIsPaymentModalVisible] = useState(false);
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
 
-  // Состояния для масок
   const [cardNumber, setCardNumber] = useState('');
   const [expiry, setExpiry] = useState('');
   const [cvc, setCvc] = useState('');
@@ -87,8 +86,8 @@ export const BookingPage: FC = () => {
   const isApproved =
     status === BookingStatus.Confirmed || status === BookingStatus.Paid;
 
-  const start = dayjs(startTime);
-  const end = dayjs(endTime);
+  const start = dayjs(startTime).utc();
+  const end = dayjs(endTime).utc();
 
   const showPaymentModal = () => setIsPaymentModalVisible(true);
   const hidePaymentModal = () => {
@@ -125,7 +124,6 @@ export const BookingPage: FC = () => {
     }
   };
 
-  // Функции форматирования (Маски)
   const handleCardNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value.replace(/\D/g, '');
     const formattedValue = value

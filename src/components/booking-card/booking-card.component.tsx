@@ -57,10 +57,10 @@ export const BookingCard: FC<BookingCardProps> = ({ booking, onClick }) => {
 
       <Space split={<Divider type="vertical" />} style={{ fontSize: 13 }}>
         <Typography.Text type="secondary">
-          Начало: {start.format('HH:mm')}
+          Начало: {start.utc().format('HH:mm')}
         </Typography.Text>
         <Typography.Text type="secondary">
-          Конец: {end.format('HH:mm')}
+          Конец: {end.utc().format('HH:mm')}
         </Typography.Text>
         <Typography.Text type="secondary">
           {durationInHours.toFixed(1)} ч.

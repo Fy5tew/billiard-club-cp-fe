@@ -1,7 +1,5 @@
 import { DatePicker, TimePicker, Form, Modal, notification } from 'antd';
 import dayjs, { Dayjs } from 'dayjs';
-import timezone from 'dayjs/plugin/timezone';
-import utc from 'dayjs/plugin/utc';
 import type { FC } from 'react';
 import { useState } from 'react';
 
@@ -9,9 +7,6 @@ import { useBookedSlotsForBilliardTable } from '@/api/hooks/bookings/booked-slot
 import { useCreateBooking } from '@/api/hooks/bookings/create-booking.mutation';
 
 import type { CreateBookingModalProps } from './create-booking-modal.types';
-
-dayjs.extend(utc);
-dayjs.extend(timezone);
 
 export const CreateBookingModal: FC<CreateBookingModalProps> = ({
   visible,
