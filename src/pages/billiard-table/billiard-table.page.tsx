@@ -28,6 +28,7 @@ import { Navigate, useNavigate, useParams } from 'react-router';
 import { useBilliardTableById } from '@/api/hooks/billiard_tables/billiard-table-by-id.query';
 import { useDeleteBilliardTableById } from '@/api/hooks/billiard_tables/delete-billiard-table-by-id.mutation';
 import { useBookingByTableId } from '@/api/hooks/bookings/booking-by-billiard-table-id.query';
+import { BilliardTableStatus } from '@/api/types/billiard-tables.types';
 import type { FullBookingResponseBody } from '@/api/types/booking.types';
 import { BookingCard } from '@/components/booking-card'; // Твой компонент
 import { CreateBookingModal } from '@/components/create-booking-modal';
@@ -130,7 +131,7 @@ export const BilliardTablePage: FC = () => {
                   </Button>
                 </Tooltip>
               )}
-              {canBookTable && (
+              {canBookTable && status === BilliardTableStatus.Available && (
                 <Button
                   type="primary"
                   size="large"

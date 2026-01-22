@@ -7,6 +7,8 @@ import {
   FileTextTwoTone,
   UserOutlined,
   ExclamationCircleFilled,
+  CreditCardOutlined,
+  LockOutlined,
 } from '@ant-design/icons';
 import {
   Card,
@@ -20,9 +22,14 @@ import {
   Button,
   Spin,
   Modal,
+  message,
+  Col,
+  Row,
+  Input,
+  Alert,
 } from 'antd';
 import dayjs from 'dayjs';
-import type { FC } from 'react';
+import { useState, type FC } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 
 import { useBookingById } from '@/api/hooks/bookings/booking-by-id.query';
@@ -61,6 +68,14 @@ export const BookingPage: FC = () => {
     payBooking,
   } = useBookingActions(booking?.id ?? '');
 
+  const [isPaymentModalVisible, setIsPaymentModalVisible] = useState(false);
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
+
+  // Состояния для масок
+  const [cardNumber, setCardNumber] = useState('');
+  const [expiry, setExpiry] = useState('');
+  const [cvc, setCvc] = useState('');
+
   if (isPending) return <Loader />;
   if (isError) return <h1>Something went wrong</h1>;
   if (!booking) return <Navigate to={AppRoute.NOT_FOUND} />;
@@ -75,10 +90,61 @@ export const BookingPage: FC = () => {
   const start = dayjs(startTime);
   const end = dayjs(endTime);
 
+  const showPaymentModal = () => setIsPaymentModalVisible(true);
+  const hidePaymentModal = () => {
+    if (!isProcessingPayment) {
+      setIsPaymentModalVisible(false);
+      setCardNumber('');
+      setExpiry('');
+      setCvc('');
+    }
+  };
+
+  const handleFakePayment = async () => {
+    setIsProcessingPayment(true);
+
+    setTimeout(async () => {
+      try {
+        await payBooking();
+        message.success('Оплата прошла успешно!');
+        setIsPaymentModalVisible(false);
+        setCardNumber('');
+        setExpiry('');
+        setCvc('');
+      } catch {
+        message.error('Ошибка при проведении транзакции');
+      } finally {
+        setIsProcessingPayment(false);
+      }
+    }, 2000);
+  };
+
   const handleUserClick = () => {
     if (user?.id) {
       void navigate(AppRoute.USER.replace(':id', user.id));
     }
+  };
+
+  // Функции форматирования (Маски)
+  const handleCardNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value.replace(/\D/g, '');
+    const formattedValue = value
+      .replace(/(\d{4})(?=\d)/g, '$1 ')
+      .substring(0, 19);
+    setCardNumber(formattedValue);
+  };
+
+  const handleExpiryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    let value = e.target.value.replace(/\D/g, '');
+    if (value.length > 2) {
+      value = value.substring(0, 2) + '/' + value.substring(2, 4);
+    }
+    setExpiry(value.substring(0, 5));
+  };
+
+  const handleCvcChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value.replace(/\D/g, '').substring(0, 3);
+    setCvc(value);
   };
 
   const handleCancelBooking = async () => {
@@ -130,150 +196,217 @@ export const BookingPage: FC = () => {
   };
 
   const handlePayBooking = async () => {
-    await payBooking();
+    showPaymentModal();
   };
 
+  const isPaymentDisabled =
+    cardNumber.length < 19 || expiry.length < 5 || cvc.length < 3;
+
   return (
-    <Card className={styles.panel}>
-      <Spin size="large" spinning={isActionRunning}>
-        <Flex vertical gap="large">
-          <Flex justify="space-between" align="center">
-            <Space align="center">
-              <Typography.Title style={{ margin: 0 }}>
-                Детали бронирования
-              </Typography.Title>
-            </Space>
-            <Tag
-              color={bookingStatusToColor(status)}
-              style={{ fontSize: '14px', padding: '4px 12px' }}
-            >
-              {bookingStatusToText(status)}
-            </Tag>
-          </Flex>
-          <Divider style={{ margin: 0 }} />
-          <Flex align="center" gap="middle">
-            <Avatar
-              size={64}
-              src={user?.photoUrl}
-              icon={<UserOutlined />}
-              style={{ cursor: user ? 'pointer' : 'default' }}
-              onClick={handleUserClick}
-            />
-            <Flex vertical>
-              <Typography.Text type="secondary">
-                Забронировал(а):
-              </Typography.Text>
-              {user ? (
-                <Typography.Link
-                  style={{
-                    fontSize: token.fontSizeHeading4,
-                    fontWeight: 'bold',
-                    color: 'inherit',
-                  }}
-                  onClick={handleUserClick}
-                >
-                  {user.name} {user.surname}
-                </Typography.Link>
-              ) : (
-                <Typography.Title level={4} style={{ margin: 0 }}>
-                  Неизвестный клиент
+    <>
+      <Card className={styles.panel}>
+        <Spin size="large" spinning={isActionRunning}>
+          <Flex vertical gap="large">
+            <Flex justify="space-between" align="center">
+              <Space align="center">
+                <Typography.Title style={{ margin: 0 }}>
+                  Детали бронирования
                 </Typography.Title>
-              )}
-              <Typography.Text type="secondary">{user?.email}</Typography.Text>
-            </Flex>
-          </Flex>
-          <Flex vertical gap="middle">
-            <Space align="center">
-              <TagTwoTone />
-              <Typography.Text strong>ID брони:</Typography.Text>
-              <Typography.Text code copyable>
-                {id}
-              </Typography.Text>
-            </Space>
-            <Space align="center">
-              <CalendarTwoTone />
-              <Typography.Text strong>Дата:</Typography.Text>
-              <Typography.Text>{start.format('DD.MM.YYYY')}</Typography.Text>
-            </Space>
-            <Space align="center">
-              <ClockCircleTwoTone />
-              <Typography.Text strong>Время:</Typography.Text>
-              <Typography.Text>
-                {start.format('HH:mm')} — {end.format('HH:mm')}
-                <Typography.Text type="secondary" style={{ marginLeft: 8 }}>
-                  ({end.diff(start, 'minute')} мин.)
-                </Typography.Text>
-              </Typography.Text>
-            </Space>
-            <Space align="center">
-              <FileTextTwoTone />
-              <Typography.Text strong>Стол:</Typography.Text>
-              <Typography.Link
-                onClick={() =>
-                  navigate(
-                    AppRoute.BILLIARD_TABLE.replace(
-                      ':id',
-                      billiardTable?.id || '',
-                    ),
-                  )
-                }
+              </Space>
+              <Tag
+                color={bookingStatusToColor(status)}
+                style={{ fontSize: '14px', padding: '4px 12px' }}
               >
-                {billiardTable?.title || 'Информация о столе недоступна'}
-              </Typography.Link>
-            </Space>
-            <Space align="center">
-              <DollarTwoTone />
-              <Typography.Text strong>Итого к оплате:</Typography.Text>
-              <Typography.Text style={{ fontSize: '18px', fontWeight: 'bold' }}>
-                {totalCost} {PRICE_SYMBOL}
-              </Typography.Text>
-            </Space>
-          </Flex>
-          {isSelfBooking && isApproved && (
-            <Card
-              size="small"
-              style={{ backgroundColor: token.colorFillAlter }}
-            >
-              <Space>
-                <InfoCircleTwoTone />
+                {bookingStatusToText(status)}
+              </Tag>
+            </Flex>
+            <Divider style={{ margin: 0 }} />
+            <Flex align="center" gap="middle">
+              <Avatar
+                size={64}
+                src={user?.photoUrl}
+                icon={<UserOutlined />}
+                style={{ cursor: user ? 'pointer' : 'default' }}
+                onClick={handleUserClick}
+              />
+              <Flex vertical>
                 <Typography.Text type="secondary">
-                  Приходите за 5-10 минут до начала бронирования.
+                  Забронировал(а):
+                </Typography.Text>
+                {user ? (
+                  <Typography.Link
+                    style={{
+                      fontSize: token.fontSizeHeading4,
+                      fontWeight: 'bold',
+                      color: 'inherit',
+                    }}
+                    onClick={handleUserClick}
+                  >
+                    {user.name} {user.surname}
+                  </Typography.Link>
+                ) : (
+                  <Typography.Title level={4} style={{ margin: 0 }}>
+                    Неизвестный клиент
+                  </Typography.Title>
+                )}
+                <Typography.Text type="secondary">
+                  {user?.email}
+                </Typography.Text>
+              </Flex>
+            </Flex>
+            <Flex vertical gap="middle">
+              <Space align="center">
+                <TagTwoTone />
+                <Typography.Text strong>ID брони:</Typography.Text>
+                <Typography.Text code copyable>
+                  {id}
                 </Typography.Text>
               </Space>
-            </Card>
-          )}
+              <Space align="center">
+                <CalendarTwoTone />
+                <Typography.Text strong>Дата:</Typography.Text>
+                <Typography.Text>{start.format('DD.MM.YYYY')}</Typography.Text>
+              </Space>
+              <Space align="center">
+                <ClockCircleTwoTone />
+                <Typography.Text strong>Время:</Typography.Text>
+                <Typography.Text>
+                  {start.format('HH:mm')} — {end.format('HH:mm')}
+                  <Typography.Text type="secondary" style={{ marginLeft: 8 }}>
+                    ({end.diff(start, 'minute')} мин.)
+                  </Typography.Text>
+                </Typography.Text>
+              </Space>
+              <Space align="center">
+                <FileTextTwoTone />
+                <Typography.Text strong>Стол:</Typography.Text>
+                <Typography.Link
+                  onClick={() =>
+                    navigate(
+                      AppRoute.BILLIARD_TABLE.replace(
+                        ':id',
+                        billiardTable?.id || '',
+                      ),
+                    )
+                  }
+                >
+                  {billiardTable?.title || 'Информация о столе недоступна'}
+                </Typography.Link>
+              </Space>
+              <Space align="center">
+                <DollarTwoTone />
+                <Typography.Text strong>Итого к оплате:</Typography.Text>
+                <Typography.Text
+                  style={{ fontSize: '18px', fontWeight: 'bold' }}
+                >
+                  {totalCost} {PRICE_SYMBOL}
+                </Typography.Text>
+              </Space>
+            </Flex>
+            {isSelfBooking && isApproved && (
+              <Card
+                size="small"
+                style={{ backgroundColor: token.colorFillAlter }}
+              >
+                <Space>
+                  <InfoCircleTwoTone />
+                  <Typography.Text type="secondary">
+                    Приходите за 5-10 минут до начала бронирования.
+                  </Typography.Text>
+                </Space>
+              </Card>
+            )}
+            <Space>
+              {canCancelBooking && (
+                <Button danger onClick={handleCancelBooking}>
+                  Отменить бронирование
+                </Button>
+              )}
+              {canPayBooking && (
+                <Button
+                  color="green"
+                  variant="outlined"
+                  onClick={handlePayBooking}
+                >
+                  Оплатить бронирование
+                </Button>
+              )}
+              {canConfirmBooking && (
+                <Button
+                  color="green"
+                  variant="outlined"
+                  onClick={handleConfirmBooking}
+                >
+                  Подтвердить бронирование
+                </Button>
+              )}
+              {canRejectBooking && (
+                <Button danger onClick={handleRejectBooking}>
+                  Отклонить бронирование
+                </Button>
+              )}
+            </Space>
+          </Flex>
+        </Spin>
+      </Card>
+      <Modal
+        title={
           <Space>
-            {canCancelBooking && (
-              <Button danger onClick={handleCancelBooking}>
-                Отменить бронирование
-              </Button>
-            )}
-            {canPayBooking && (
-              <Button
-                color="green"
-                variant="outlined"
-                onClick={handlePayBooking}
-              >
-                Оплатить бронирование
-              </Button>
-            )}
-            {canConfirmBooking && (
-              <Button
-                color="green"
-                variant="outlined"
-                onClick={handleConfirmBooking}
-              >
-                Подтвердить бронирование
-              </Button>
-            )}
-            {canRejectBooking && (
-              <Button danger onClick={handleRejectBooking}>
-                Отклонить бронирование
-              </Button>
-            )}
+            <CreditCardOutlined style={{ color: token.colorPrimary }} />
+            <span>Оплата бронирования</span>
           </Space>
+        }
+        open={isPaymentModalVisible}
+        onOk={handleFakePayment}
+        onCancel={hidePaymentModal}
+        confirmLoading={isProcessingPayment}
+        okText={isProcessingPayment ? 'Проверка...' : 'Оплатить'}
+        cancelText="Отмена"
+        maskClosable={!isProcessingPayment}
+        closable={!isProcessingPayment}
+        okButtonProps={{ disabled: isPaymentDisabled }}
+      >
+        <Flex vertical gap="middle" style={{ marginTop: 16 }}>
+          <Alert
+            message={`К оплате: ${totalCost} ${PRICE_SYMBOL}`}
+            type="info"
+            showIcon
+          />
+
+          <Typography.Text type="secondary">
+            Введите данные карты:
+          </Typography.Text>
+
+          <Input
+            prefix={<CreditCardOutlined />}
+            placeholder="0000 0000 0000 0000"
+            disabled={isProcessingPayment}
+            value={cardNumber}
+            onChange={handleCardNumberChange}
+          />
+
+          <Row>
+            <Col span={12}>
+              <Input
+                placeholder="ММ/ГГ"
+                disabled={isProcessingPayment}
+                value={expiry}
+                onChange={handleExpiryChange}
+              />
+            </Col>
+            <Col span={11} offset={1}>
+              <Input.Password
+                prefix={<LockOutlined />}
+                placeholder="CVC"
+                maxLength={3}
+                disabled={isProcessingPayment}
+                value={cvc}
+                onChange={handleCvcChange}
+              />
+            </Col>
+          </Row>
         </Flex>
-      </Spin>
-    </Card>
+      </Modal>
+    </>
   );
 };
