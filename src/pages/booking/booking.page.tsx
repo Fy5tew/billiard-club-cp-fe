@@ -6,6 +6,7 @@ import {
   CalendarTwoTone,
   FileTextTwoTone,
   UserOutlined,
+  ExclamationCircleFilled,
 } from '@ant-design/icons';
 import {
   Card,
@@ -18,6 +19,7 @@ import {
   Divider,
   Button,
   Spin,
+  Modal,
 } from 'antd';
 import dayjs from 'dayjs';
 import type { FC } from 'react';
@@ -80,15 +82,51 @@ export const BookingPage: FC = () => {
   };
 
   const handleCancelBooking = async () => {
-    await cancelBooking();
+    const handleOk = async () => {
+      await cancelBooking();
+    };
+
+    Modal.confirm({
+      title: 'Вы уверены, что хотите отменить боронирование?',
+      content: 'Это действие невозможно отменить',
+      icon: <ExclamationCircleFilled />,
+      okType: 'danger',
+      okText: 'Отменить',
+      cancelText: 'Назад',
+      onOk: handleOk,
+    });
   };
 
   const handleConfirmBooking = async () => {
-    await confirmBooking();
+    const handleOk = async () => {
+      await confirmBooking();
+    };
+
+    Modal.confirm({
+      title: 'Вы уверены, что хотите подтвердить боронирование?',
+      content: 'Это действие можно будет отменить в будущем',
+      icon: <ExclamationCircleFilled />,
+      okType: 'danger',
+      okText: 'Подтвердить',
+      cancelText: 'Назад',
+      onOk: handleOk,
+    });
   };
 
   const handleRejectBooking = async () => {
-    await rejectBooking();
+    const handleOk = async () => {
+      await rejectBooking();
+    };
+
+    Modal.confirm({
+      title: 'Вы уверены, что хотите отклонить бронирование боронирование?',
+      content: 'Это действие невозможно отменить',
+      icon: <ExclamationCircleFilled />,
+      okType: 'danger',
+      okText: 'Отклонить',
+      cancelText: 'Назад',
+      onOk: handleOk,
+    });
   };
 
   const handlePayBooking = async () => {
