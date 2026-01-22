@@ -10,6 +10,8 @@ export const queryClient = new QueryClient({
       retry: (failureCount, error) => {
         if (error instanceof AxiosError) {
           switch (error.response?.status) {
+            case HttpStatusCode.BadRequest:
+              return false;
             case HttpStatusCode.Unauthorized:
               return false;
             case HttpStatusCode.NotFound:

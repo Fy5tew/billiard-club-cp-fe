@@ -1,0 +1,80 @@
+import { Button, Card, Flex, List, Typography } from 'antd';
+import type { FC } from 'react';
+import { useNavigate } from 'react-router';
+
+import { useBilliardTables } from '@/api/hooks/billiard_tables/billiard-tables.query';
+import type { BilliardTableResponse } from '@/api/types/billiard-tables.types';
+import { BilliardTableCard } from '@/components/billiard-table-card';
+import { Loader } from '@/components/loader';
+import { AppRoute } from '@/constants/app-route.constants';
+
+import styles from './billiard-tables.styles.module.scss';
+
+export const BilliardTablesPage: FC = () => {
+  const navigate = useNavigate();
+  const { data: tables, isPending, isError } = useBilliardTables();
+
+  const handleCreateButtonClick = () => {
+    void navigate(AppRoute.CREATE_BILLIARD_TABLE);
+  };
+
+  const handleCardClick = ({ id }: BilliardTableResponse) => {
+    void navigate(AppRoute.BILLIARD_TABLE.replace(':id', id));
+  };
+
+  if (isPending) {
+    return <Loader />;
+  }
+
+  if (isError) {
+    return <h1>Something went wrong</h1>;
+  }
+
+  return (
+    <Card
+      className={styles.panel}
+      styles={{
+        body: { height: '100%', display: 'flex', flexDirection: 'column' },
+      }}
+    >
+      <Flex justify="space-between" gap="large">
+        <Typography.Title>Бильярдные столы</Typography.Title>
+        <Button onClick={handleCreateButtonClick}>Создать стол</Button>
+      </Flex>
+      {!tables.length ? (
+        <Flex align="center" justify="center" flex={1}>
+          <Typography.Title level={2}>
+            Пока нет добавленных столов
+          </Typography.Title>
+        </Flex>
+      ) : (
+        <div
+          style={{
+            flex: 1,
+            overflowY: 'auto',
+            overflowX: 'hidden',
+            padding: '4px',
+          }}
+        >
+          <List
+            grid={{
+              gutter: 16,
+              xs: 1,
+              sm: 2,
+              md: 2,
+              lg: 3,
+              xl: 3,
+              xxl: 3,
+            }}
+            dataSource={tables}
+            renderItem={(table) => (
+              <List.Item>
+                <BilliardTableCard table={table} onClick={handleCardClick} />
+              </List.Item>
+            )}
+          />
+        </div>
+      )}
+    </Card>
+  );
+};

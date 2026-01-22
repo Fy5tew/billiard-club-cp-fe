@@ -68,24 +68,24 @@ export const UserPanel: FC<UserPanelProps> = ({
         </Space>
         <Space align="center">
           <TagTwoTone />
-          <Typography.Text>ID:</Typography.Text>
+          <Typography.Text strong>ID пользователя:</Typography.Text>
           <Typography.Text code copyable>
             {id}
           </Typography.Text>
         </Space>
         <Space align="center">
           <MailTwoTone />
-          <Typography.Text>Email:</Typography.Text>
+          <Typography.Text strong>Email:</Typography.Text>
           <Typography.Text copyable>{email}</Typography.Text>
         </Space>
         <Space align="center">
           <IdcardTwoTone />
-          <Typography.Text>Роль:</Typography.Text>
+          <Typography.Text strong>Роль:</Typography.Text>
           <Tag color={userRoleToColor(role)}>{userRoleToText(role)}</Tag>
         </Space>
         <Space align="center">
           <InfoCircleTwoTone />
-          <Typography.Text>Статус:</Typography.Text>
+          <Typography.Text strong>Статус:</Typography.Text>
           <Tag color={userStatusToColor(status)}>
             {userStatusToText(status)}
           </Tag>

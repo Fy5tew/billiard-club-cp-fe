@@ -1,6 +1,7 @@
 import { useMemo, type FC, type PropsWithChildren } from 'react';
 
 import { AuthService } from '@/api/services/auth.service';
+import { BilliardTablesService } from '@/api/services/billiard-tables.service';
 import { UsersService } from '@/api/services/users.service';
 
 import { useHttpClient } from '../http-client';
@@ -13,6 +14,7 @@ export const ApiProvider: FC<PropsWithChildren> = ({ children }) => {
     () => ({
       authService: new AuthService(httpClient),
       usersService: new UsersService(httpClient),
+      billiardTablesService: new BilliardTablesService(httpClient),
     }),
     [httpClient],
   );

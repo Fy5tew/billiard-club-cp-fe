@@ -21,9 +21,9 @@ export const MENU_ITEMS: ItemType<MenuItemType>[] = [
     label: <Link to={AppRoute.BOOKINGS}>Заявки</Link>,
   },
   {
-    key: AppRoute.TABLES,
+    key: AppRoute.BILLIARD_TABLES,
     icon: <AppstoreOutlined />,
-    label: <Link to={AppRoute.TABLES}>Столы</Link>,
+    label: <Link to={AppRoute.BILLIARD_TABLES}>Столы</Link>,
   },
   {
     key: AppRoute.USERS,

@@ -10,6 +10,10 @@ export const UserStatus = {
 
 export type UserStatus = EnumValue<typeof UserStatus>;
 
+export const GuestRole = -1;
+
+export type GuestRole = -1;
+
 export const UserRole = {
   User: 0,
   Manager: 1,
