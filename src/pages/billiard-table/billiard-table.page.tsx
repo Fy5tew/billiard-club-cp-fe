@@ -38,6 +38,7 @@ import { useCurrentUserBookingsPermissions } from '@/hooks/current-user-bookings
 import { billiardTableStatusToColor } from '@/utils/billiard-table-status-to-color.util';
 import { billiardTableStatusToIcon } from '@/utils/billiard-table-status-to-icon.util';
 import { billiardTableStatusToText } from '@/utils/billiard-table-status-to-text.util';
+import { billiardTableTypeToText } from '@/utils/billiard-table-type-to-text.util';
 
 import styles from './billiard-table.styles.module.scss';
 
@@ -110,16 +111,6 @@ export const BilliardTablePage: FC = () => {
               Информация о столе
             </Typography.Title>
             <Space>
-              {canBookTable && (
-                <Button
-                  type="primary"
-                  size="large"
-                  icon={<CalendarTwoTone twoToneColor="#fff" />}
-                  onClick={() => setIsBookingModalOpen(true)}
-                >
-                  Забронировать
-                </Button>
-              )}
               {(canEditTable || canEditTableStatus) && (
                 <Tooltip title="Редактировать стол">
                   <Button size="large" type="text" onClick={handleEdit}>
@@ -139,6 +130,16 @@ export const BilliardTablePage: FC = () => {
                   </Button>
                 </Tooltip>
               )}
+              {canBookTable && (
+                <Button
+                  type="primary"
+                  size="large"
+                  icon={<CalendarTwoTone twoToneColor="#fff" />}
+                  onClick={() => setIsBookingModalOpen(true)}
+                >
+                  Забронировать
+                </Button>
+              )}
             </Space>
           </Flex>
           <Typography.Title level={2} style={{ marginTop: 0 }}>
@@ -156,7 +157,7 @@ export const BilliardTablePage: FC = () => {
             <Space>
               <FireTwoTone />
               <Typography.Text strong>Тип:</Typography.Text>
-              <Tag color="blue">{type}</Tag>
+              <Tag color="blue">{billiardTableTypeToText(type)}</Tag>
             </Space>
             <Space>
               <DollarTwoTone />
