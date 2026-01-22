@@ -7,6 +7,8 @@ export type CurrentUserBookingsPermissions = {
   canViewBookings: boolean;
   canViewBookingsByUser: boolean;
   canViewBookingsByTable: boolean;
+  canConfirmBooking: boolean;
+  canRejectBooking: boolean;
 };
 
 export type BookingssPermission = keyof CurrentUserBookingsPermissions;
@@ -20,6 +22,8 @@ const billiardTablesRolesPermissions: Record<
   canViewBookings: UserRole.Manager,
   canViewBookingsByUser: UserRole.Manager,
   canViewBookingsByTable: UserRole.Manager,
+  canConfirmBooking: UserRole.Manager,
+  canRejectBooking: UserRole.Manager,
 };
 
 export const useCurrentUserBookingsPermissions =

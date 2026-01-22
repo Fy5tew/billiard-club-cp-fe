@@ -21,11 +21,11 @@ export const ApiPath = {
   BOOKINGS_BY_USER: '/bookings/users/:userId',
   BOOKINGS_BY_BILLIARD_TABLE: '/bookings/tables/:billiardTableId',
   BOOKING: '/bookings/:id',
-  BOOKING_STATUS: '/booking/:id/status',
-  CANCEL_BOOKING: '/booking/:id/cancel',
-  CONFIRM_BOOKING: '/booking/:id/confirm',
-  REJECT_BOOKING: '/booking/:id/reject',
-  PAY_BOOKING: '/booking/:id/pay',
+  BOOKING_STATUS: '/bookings/:id/status',
+  CANCEL_BOOKING: '/bookings/:id/cancel',
+  CONFIRM_BOOKING: '/bookings/:id/confirm',
+  REJECT_BOOKING: '/bookings/:id/reject',
+  PAY_BOOKING: '/bookings/:id/pay',
 } as const;
 
 export type ApiPath = EnumValue<typeof ApiPath>;
