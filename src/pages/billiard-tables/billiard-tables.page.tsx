@@ -7,12 +7,14 @@ import type { BilliardTableResponseBody } from '@/api/types/billiard-tables.type
 import { BilliardTableCard } from '@/components/billiard-table-card';
 import { Loader } from '@/components/loader';
 import { AppRoute } from '@/constants/app-route.constants';
+import { useCurrentUserBilliardTablesPermissions } from '@/hooks/current-user-billiard-tables-permissions.hook';
 
 import styles from './billiard-tables.styles.module.scss';
 
 export const BilliardTablesPage: FC = () => {
   const navigate = useNavigate();
   const { data: tables, isPending, isError } = useBilliardTables();
+  const { canCreateTable } = useCurrentUserBilliardTablesPermissions();
 
   const handleCreateButtonClick = () => {
     void navigate(AppRoute.CREATE_BILLIARD_TABLE);
@@ -39,7 +41,9 @@ export const BilliardTablesPage: FC = () => {
     >
       <Flex justify="space-between" gap="large">
         <Typography.Title>Бильярдные столы</Typography.Title>
-        <Button onClick={handleCreateButtonClick}>Создать стол</Button>
+        {canCreateTable && (
+          <Button onClick={handleCreateButtonClick}>Создать стол</Button>
+        )}
       </Flex>
       {!tables.length ? (
         <Flex align="center" justify="center" flex={1}>
