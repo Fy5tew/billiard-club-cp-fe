@@ -34,6 +34,7 @@ import { BookingCard } from '@/components/booking-card'; // Твой компо�
 import { CreateBookingModal } from '@/components/create-booking-modal';
 import { Loader } from '@/components/loader';
 import { AppRoute } from '@/constants/app-route.constants';
+import { PRICE_SYMBOL } from '@/constants/content.constants';
 import { useCurrentUserBilliardTablesPermissions } from '@/hooks/current-user-billiard-tables-permissions.hook';
 import { useCurrentUserBookingsPermissions } from '@/hooks/current-user-bookings-permissions.hook';
 import { billiardTableStatusToColor } from '@/utils/billiard-table-status-to-color.util';
@@ -163,7 +164,9 @@ export const BilliardTablePage: FC = () => {
             <Space>
               <DollarTwoTone />
               <Typography.Text strong>Цена:</Typography.Text>
-              <Typography.Text>{hourlyPrice} ₽ / час</Typography.Text>
+              <Typography.Text>
+                {hourlyPrice} {PRICE_SYMBOL} / час
+              </Typography.Text>
             </Space>
             <Space>
               <InfoCircleTwoTone />
