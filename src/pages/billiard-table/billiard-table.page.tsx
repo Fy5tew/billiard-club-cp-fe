@@ -19,12 +19,17 @@ import {
   theme,
   Tooltip,
   Typography,
+  List,
+  Divider,
 } from 'antd';
 import { useState, type FC } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 
 import { useBilliardTableById } from '@/api/hooks/billiard_tables/billiard-table-by-id.query';
 import { useDeleteBilliardTableById } from '@/api/hooks/billiard_tables/delete-billiard-table-by-id.mutation';
+import { useBookingByTableId } from '@/api/hooks/bookings/booking-by-billiard-table-id.query';
+import type { FullBookingResponseBody } from '@/api/types/booking.types';
+import { BookingCard } from '@/components/booking-card'; // Твой компонент
 import { CreateBookingModal } from '@/components/create-booking-modal';
 import { Loader } from '@/components/loader';
 import { AppRoute } from '@/constants/app-route.constants';
@@ -41,9 +46,13 @@ export const BilliardTablePage: FC = () => {
   const { id } = useParams();
   const { token } = theme.useToken();
   const { data: table, isPending, isError } = useBilliardTableById(id ?? '');
+  const { data: bookingsByTable, isPending: isBookingsLoading } =
+    useBookingByTableId(id ?? '');
+
   const { canEditTable, canEditTableStatus, canDeleteTable } =
     useCurrentUserBilliardTablesPermissions();
-  const { canBookTable } = useCurrentUserBookingsPermissions();
+  const { canBookTable, canViewBookingsByTable } =
+    useCurrentUserBookingsPermissions();
 
   const { mutateAsync: deleteTable } = useDeleteBilliardTableById(id ?? '');
 
@@ -58,98 +67,114 @@ export const BilliardTablePage: FC = () => {
   const handleDelete = () => {
     if (!table) return;
 
-    const handleOk = async () => {
-      await deleteTable();
-      void navigate(AppRoute.BILLIARD_TABLES);
-    };
-
-    const { title } = table;
-
     Modal.confirm({
-      title: `Вы уверены, что хотите удалить стол '${title}'`,
+      title: `Вы уверены, что хотите удалить стол '${table.title}'`,
       content: 'Это действие невозможно отменить',
       icon: <ExclamationCircleFilled />,
       okType: 'danger',
       okText: 'Удалить',
       cancelText: 'Отмена',
-      onOk: handleOk,
+      onOk: async () => {
+        await deleteTable();
+        void navigate(AppRoute.BILLIARD_TABLES);
+      },
     });
   };
 
-  if (isPending) {
-    return <Loader />;
-  }
+  const handleBookingClick = (booking: FullBookingResponseBody) => {
+    void navigate(AppRoute.BOOKING.replace(':id', booking.id));
+  };
 
-  if (isError) {
-    return <h1>Something went wrong</h1>;
-  }
-
-  if (!table) {
-    return <Navigate to={AppRoute.NOT_FOUND} />;
-  }
+  if (isPending) return <Loader />;
+  if (isError) return <h1>Something went wrong</h1>;
+  if (!table) return <Navigate to={AppRoute.NOT_FOUND} />;
 
   const { title, description, hourlyPrice, type, status } = table;
 
   return (
     <>
-      <Card className={styles.panel}>
+      <Card
+        className={styles.panel}
+        styles={{
+          body: {
+            height: '100%',
+            overflowY: 'auto',
+            display: 'flex',
+            flexDirection: 'column',
+          },
+        }}
+      >
         <Flex vertical gap="large">
-          <Space align="center">
-            <Typography.Title>Информация о столе</Typography.Title>
-            {canBookTable && (
-              <Button
-                type="primary"
-                size="large"
-                icon={<CalendarTwoTone twoToneColor="#fff" />}
-                block
-                onClick={() => setIsBookingModalOpen(true)}
+          <Flex justify="space-between" align="center">
+            <Typography.Title style={{ margin: 0 }}>
+              Информация о столе
+            </Typography.Title>
+            <Space>
+              {canBookTable && (
+                <Button
+                  type="primary"
+                  size="large"
+                  icon={<CalendarTwoTone twoToneColor="#fff" />}
+                  onClick={() => setIsBookingModalOpen(true)}
+                >
+                  Забронировать
+                </Button>
+              )}
+              {(canEditTable || canEditTableStatus) && (
+                <Tooltip title="Редактировать стол">
+                  <Button size="large" type="text" onClick={handleEdit}>
+                    <EditTwoTone />
+                  </Button>
+                </Tooltip>
+              )}
+              {canDeleteTable && (
+                <Tooltip title="Удалить стол">
+                  <Button
+                    danger
+                    size="large"
+                    type="text"
+                    onClick={handleDelete}
+                  >
+                    <DeleteTwoTone twoToneColor={token.colorError} />
+                  </Button>
+                </Tooltip>
+              )}
+            </Space>
+          </Flex>
+          <Typography.Title level={2} style={{ marginTop: 0 }}>
+            {title}
+          </Typography.Title>
+
+          <Flex wrap="wrap" gap="middle">
+            <Space>
+              <TagTwoTone />
+              <Typography.Text strong>ID:</Typography.Text>
+              <Typography.Text code copyable>
+                {id}
+              </Typography.Text>
+            </Space>
+            <Space>
+              <FireTwoTone />
+              <Typography.Text strong>Тип:</Typography.Text>
+              <Tag color="blue">{type}</Tag>
+            </Space>
+            <Space>
+              <DollarTwoTone />
+              <Typography.Text strong>Цена:</Typography.Text>
+              <Typography.Text>{hourlyPrice} ₽ / час</Typography.Text>
+            </Space>
+            <Space>
+              <InfoCircleTwoTone />
+              <Typography.Text strong>Статус:</Typography.Text>
+              <Tag
+                color={billiardTableStatusToColor(status)}
+                icon={billiardTableStatusToIcon(status)}
               >
-                Забронировать стол
-              </Button>
-            )}
-            {(canEditTable || canEditTableStatus) && (
-              <Tooltip title="Редактировать стол">
-                <Button size="large" type="text" onClick={handleEdit}>
-                  <EditTwoTone />
-                </Button>
-              </Tooltip>
-            )}
-            {canDeleteTable && (
-              <Tooltip title="Удалить стол">
-                <Button danger size="large" type="text" onClick={handleDelete}>
-                  <DeleteTwoTone twoToneColor={token.colorError} />
-                </Button>
-              </Tooltip>
-            )}
-          </Space>
-          <Typography.Title level={2}>{title}</Typography.Title>
-          <Space align="center">
-            <TagTwoTone />
-            <Typography.Text strong>ID стола:</Typography.Text>
-            <Typography.Text code copyable>
-              {id}
-            </Typography.Text>
-          </Space>
-          <Space align="center">
-            <FireTwoTone />
-            <Typography.Text strong>Тип стола:</Typography.Text>
-            <Tag color="blue">{type}</Tag>
-          </Space>
-          <Space align="center">
-            <DollarTwoTone />
-            <Typography.Text strong>Стоимость часа:</Typography.Text>
-            <Typography.Text>{hourlyPrice} ₽ / час</Typography.Text>
-          </Space>
-          <Space align="center">
-            <InfoCircleTwoTone />
-            <Typography.Text strong>Статус:</Typography.Text>
-            <Tag
-              color={billiardTableStatusToColor(status)}
-              icon={billiardTableStatusToIcon(status)}
-            >
-              {billiardTableStatusToText(status)}
-            </Tag>
-          </Space>
+                {billiardTableStatusToText(status)}
+              </Tag>
+            </Space>
+          </Flex>
+
           <Flex vertical gap="small">
             <Space>
               <FileTextTwoTone />
@@ -159,8 +184,32 @@ export const BilliardTablePage: FC = () => {
               {description || 'Описание не указано'}
             </Typography.Paragraph>
           </Flex>
+
+          <Divider style={{ margin: '12px 0' }} />
+          {canViewBookingsByTable && (
+            <div style={{ marginTop: 8 }}>
+              <Typography.Title level={3}>
+                История бронирований стола
+              </Typography.Title>
+              <List
+                loading={isBookingsLoading}
+                grid={{ gutter: 16, xs: 1, sm: 2, md: 2, lg: 3 }}
+                dataSource={bookingsByTable}
+                locale={{ emptyText: 'Бронирований для этого стола пока нет' }}
+                renderItem={(booking) => (
+                  <List.Item>
+                    <BookingCard
+                      booking={booking}
+                      onClick={handleBookingClick}
+                    />
+                  </List.Item>
+                )}
+              />
+            </div>
+          )}
         </Flex>
       </Card>
+
       <CreateBookingModal
         visible={isBookingModalOpen}
         tableId={table.id}
