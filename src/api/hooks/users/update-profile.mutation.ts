@@ -14,6 +14,7 @@ export const useUpdateProfile = () => {
     onSuccess: async () => {
       await queryClient.refetchQueries({ queryKey: ['users'] });
       await queryClient.refetchQueries({ queryKey: ['users', 'current'] });
+      await queryClient.removeQueries({ queryKey: ['users-simplified'] });
     },
   });
 };

@@ -2,6 +2,7 @@ import { BaseService } from './base.service';
 import { ApiPath } from '../constants/api-path.constants';
 import type { RequestOptions } from '../types/request.types';
 import type {
+  SimplifiedUserResponseBody,
   UpdateProfileRequestBody,
   UpdateUserRequestBody,
   UserId,
@@ -108,6 +109,13 @@ export class UsersService extends BaseService {
   public async getUsers(options?: RequestOptions) {
     return await this.httpClient.get<UserResponseBody[]>(
       ApiPath.USERS,
+      options,
+    );
+  }
+
+  public async getUsersSimplified(options?: RequestOptions) {
+    return await this.httpClient.get<SimplifiedUserResponseBody[]>(
+      ApiPath.USERS_SIMPLIFIED,
       options,
     );
   }

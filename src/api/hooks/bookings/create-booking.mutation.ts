@@ -17,6 +17,9 @@ export const useCreateBooking = () => {
       await queryClient.refetchQueries({
         queryKey: ['booked-slots', data.billiardTableId],
       });
+      await queryClient.refetchQueries({
+        queryKey: ['upcoming-bookings'],
+      });
     },
   });
 };

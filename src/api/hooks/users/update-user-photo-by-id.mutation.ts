@@ -14,6 +14,7 @@ export const useUpdateUserPhotoById = (id: UserId) => {
     onSuccess: async () => {
       await queryClient.refetchQueries({ queryKey: ['users'] });
       await queryClient.refetchQueries({ queryKey: ['users', id] });
+      await queryClient.removeQueries({ queryKey: ['users-simplified'] });
     },
   });
 };

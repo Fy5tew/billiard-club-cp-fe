@@ -13,6 +13,7 @@ export const useDeleteProfile = () => {
     onSuccess: async () => {
       await queryClient.refetchQueries({ queryKey: ['users'] });
       await queryClient.removeQueries({ queryKey: ['users', 'current'] });
+      await queryClient.removeQueries({ queryKey: ['users-simplified'] });
     },
   });
 };

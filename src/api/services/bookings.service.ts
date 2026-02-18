@@ -5,6 +5,7 @@ import type {
   BookedSlotResponseBody,
   BookingId,
   BookingResponseBody,
+  CreateBookingManualRequestBody,
   CreateBookingRequestBody,
   FullBookingResponseBody,
   GetBookedSlotsQueryParams,
@@ -22,6 +23,16 @@ export class BookingsService extends BaseService {
       CreateBookingRequestBody,
       BookingResponseBody
     >(ApiPath.BOOKINGS, data, options);
+  }
+
+  public async createBookingManual(
+    data: CreateBookingManualRequestBody,
+    options?: RequestOptions,
+  ): Promise<BookingResponseBody> {
+    return await this.httpClient.post<
+      CreateBookingManualRequestBody,
+      BookingResponseBody
+    >(ApiPath.BOOKINGS_MANUAL, data, options);
   }
 
   public async getBookedSlotsForBilliardTable(

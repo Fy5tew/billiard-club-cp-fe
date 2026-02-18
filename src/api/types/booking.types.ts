@@ -47,6 +47,13 @@ export type CreateBookingRequestBody = {
   endTime: string;
 };
 
+export type CreateBookingManualRequestBody = {
+  billiardTableId: BilliardTableId;
+  userId: UserId;
+  startTime: string;
+  endTime: string;
+};
+
 export type UpdateBookingStatusRequestBody = {
   status: BookingStatus;
 };

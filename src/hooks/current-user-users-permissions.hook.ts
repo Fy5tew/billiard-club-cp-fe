@@ -6,6 +6,7 @@ export type CurrentUserUsersPermissions = {
   canEditProfile: boolean;
   canDeleteProfile: boolean;
   canViewUsers: boolean;
+  canViewUsersSimplified: boolean;
   canViewUser: boolean;
   canEditUser: boolean;
   canDeleteUser: boolean;
@@ -18,6 +19,7 @@ const usersRolesPermissions: Record<UsersPermission, UserRole | GuestRole> = {
   canEditProfile: UserRole.User,
   canDeleteProfile: UserRole.User,
   canViewUsers: UserRole.Admin,
+  canViewUsersSimplified: UserRole.Manager,
   canViewUser: UserRole.Manager,
   canEditUser: UserRole.Admin,
   canDeleteUser: UserRole.Admin,

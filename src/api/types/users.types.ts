@@ -32,6 +32,11 @@ export type UserResponseBody = {
   status: UserStatus;
 };
 
+export type SimplifiedUserResponseBody = Pick<
+  UserResponseBody,
+  'id' | 'name' | 'surname' | 'email'
+>;
+
 export type UpdateUserRequestBody = Pick<
   UserResponseBody,
   'name' | 'surname' | 'role' | 'status'

@@ -1,82 +1,17 @@
-import { Form, Modal, notification } from 'antd';
-import dayjs from 'dayjs';
 import type { FC } from 'react';
 
-import { useCreateBooking } from '@/api/hooks/bookings/create-booking.mutation';
-
-import { BookingDateSelector } from './components/booking-date-selector/booking-date-selector.component';
-import { BookingTimeRangeSelector } from './components/booking-time-range-selector/booking-time-range-selector.component';
-import type {
-  CreateBookingForm,
-  CreateBookingModalProps,
-} from './create-booking-modal.types';
+import { CreateSelfBookingModal } from './components/create-self-booking-modal/create-self-booking-modal.component';
+import { CreateUserBookingModal } from './components/create-user-booking-modal/create-user-booking-modal.component';
+import type { CreateBookingModalProps } from './create-booking-modal.types';
 
 export const CreateBookingModal: FC<CreateBookingModalProps> = ({
-  visible,
-  onCancel,
-  tableId,
-  tableTitle,
+  mode,
+  ...props
 }) => {
-  const [form] = Form.useForm<CreateBookingForm>();
-
-  const { mutateAsync: createBooking, isPending: isMutationPending } =
-    useCreateBooking();
-
-  const handleOk = async () => {
-    try {
-      const values = await form.validateFields();
-      const { date, timeRange } = values;
-      const [startTime, endTime] = timeRange;
-
-      const finalStart = dayjs(date)
-        .hour(startTime.hour())
-        .minute(startTime.minute())
-        .second(0)
-        .utc(true);
-
-      const finalEnd = dayjs(date)
-        .hour(endTime.hour())
-        .minute(endTime.minute())
-        .second(0)
-        .utc(true);
-
-      await createBooking({
-        billiardTableId: tableId,
-        startTime: finalStart.toISOString(),
-        endTime: finalEnd.toISOString(),
-      });
-
-      notification.success({ message: 'Успешно забронировано!' });
-      form.resetFields();
-      onCancel();
-    } catch (error: any) {
-      notification.error({
-        message: 'Ошибка',
-        description: error.response?.data?.message || 'Ошибка запроса',
-      });
-    }
-  };
-
-  return (
-    <Modal
-      title={`Забронировать '${tableTitle}'`}
-      open={visible}
-      okText="Забронировать"
-      onOk={handleOk}
-      cancelText="Отменить"
-      onCancel={onCancel}
-      confirmLoading={isMutationPending}
-      destroyOnHidden
-      width={450}
-    >
-      <Form
-        form={form}
-        layout="vertical"
-        initialValues={{ date: dayjs().utc(true).startOf('day') }}
-      >
-        <BookingDateSelector />
-        <BookingTimeRangeSelector tableId={tableId} />
-      </Form>
-    </Modal>
-  );
+  switch (mode) {
+    case 'self':
+      return <CreateSelfBookingModal {...props} />;
+    case 'user':
+      return <CreateUserBookingModal {...props} />;
+  }
 };

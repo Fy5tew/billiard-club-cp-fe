@@ -54,7 +54,7 @@ export const BilliardTablePage: FC = () => {
 
   const { canEditTable, canEditTableStatus, canDeleteTable } =
     useCurrentUserBilliardTablesPermissions();
-  const { canBookTable, canViewBookingsByTable } =
+  const { canBookTable, canBookTableManual, canViewBookingsByTable } =
     useCurrentUserBookingsPermissions();
 
   const { mutateAsync: deleteTable } = useDeleteBilliardTableById(id ?? '');
@@ -132,16 +132,19 @@ export const BilliardTablePage: FC = () => {
                   </Button>
                 </Tooltip>
               )}
-              {canBookTable && status === BilliardTableStatus.Available && (
-                <Button
-                  type="primary"
-                  size="large"
-                  icon={<CalendarTwoTone twoToneColor="#fff" />}
-                  onClick={() => setIsBookingModalOpen(true)}
-                >
-                  Забронировать
-                </Button>
-              )}
+              {(canBookTable || canBookTableManual) &&
+                status === BilliardTableStatus.Available && (
+                  <Button
+                    type="primary"
+                    size="large"
+                    icon={<CalendarTwoTone twoToneColor="#fff" />}
+                    onClick={() => setIsBookingModalOpen(true)}
+                  >
+                    {canBookTableManual
+                      ? 'Добавить бронирование'
+                      : 'Забронировать'}
+                  </Button>
+                )}
             </Space>
           </Flex>
           <Typography.Title level={2} style={{ marginTop: 0 }}>
@@ -216,6 +219,7 @@ export const BilliardTablePage: FC = () => {
       </Card>
 
       <CreateBookingModal
+        mode={canBookTableManual ? 'user' : 'self'}
         visible={isBookingModalOpen}
         tableId={table.id}
         tableTitle={table.title}
