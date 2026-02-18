@@ -1,0 +1,10 @@
+services:
+  web-client:
+    container_name: web-client
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+    env_file:
+      - .env
+    ports:
+      - ${PORT}:80
