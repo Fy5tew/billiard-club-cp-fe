@@ -44,8 +44,6 @@ export const BilliardTableForm: FC<BilliardTableFormProps> = ({
     resolver: zodResolver(billiardTableSchema),
   });
 
-  console.log(errors);
-
   return (
     <Form
       className={styles.form}

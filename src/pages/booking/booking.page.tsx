@@ -38,10 +38,10 @@ import { useCurrentUser } from '@/api/hooks/users/current-user.query';
 import { BookingStatus } from '@/api/types/booking.types';
 import { Loader } from '@/components/loader';
 import { AppRoute } from '@/constants/app-route.constants';
-import { OUTDATED_BOOKING_STATUSES } from '@/constants/bookings.constants';
 import { PRICE_SYMBOL } from '@/constants/content.constants';
 import { bookingStatusToColor } from '@/utils/booking-status-to-color.util';
 import { bookingStatusToText } from '@/utils/booking-status-to-text.util';
+import { isOutdatedBooking } from '@/utils/is-outdated-booking.util';
 
 import { useBookingActions } from './booking-actions.hook';
 import { useBookingPermissions } from './booking-permissions.hook';
@@ -60,6 +60,7 @@ export const BookingPage: FC = () => {
     canConfirmBooking,
     canRejectBooking,
     canPayBooking,
+    canPayBookingManual,
   } = useBookingPermissions(booking);
 
   const {
@@ -68,6 +69,7 @@ export const BookingPage: FC = () => {
     confirmBooking,
     rejectBooking,
     payBooking,
+    payBookingManual,
   } = useBookingActions(booking?.id ?? '');
 
   const [isPaymentModalVisible, setIsPaymentModalVisible] = useState(false);
@@ -87,16 +89,11 @@ export const BookingPage: FC = () => {
   const start = dayjs(startTime).utc();
   const end = dayjs(endTime).utc();
 
-  const isOutdatedBooking = start.isBefore(dayjs().utc());
-  const status =
-    isOutdatedBooking && OUTDATED_BOOKING_STATUSES.includes(booking.status)
-      ? BookingStatus.Outdated
-      : booking.status;
+  const isOutdated = isOutdatedBooking(booking);
+  const status = isOutdated ? BookingStatus.Outdated : booking.status;
 
   const isApproved =
     status === BookingStatus.Confirmed || status === BookingStatus.Paid;
-
-  console.log(isOutdatedBooking);
 
   const showPaymentModal = () => setIsPaymentModalVisible(true);
   const hidePaymentModal = () => {
@@ -192,7 +189,7 @@ export const BookingPage: FC = () => {
     };
 
     Modal.confirm({
-      title: 'Вы уверены, что хотите отклонить бронирование боронирование?',
+      title: 'Вы уверены, что хотите отклонить боронирование?',
       content: 'Это действие невозможно отменить',
       icon: <ExclamationCircleFilled />,
       okType: 'danger',
@@ -204,6 +201,22 @@ export const BookingPage: FC = () => {
 
   const handlePayBooking = async () => {
     showPaymentModal();
+  };
+
+  const handlePayBookingManual = async () => {
+    const handleOk = async () => {
+      await payBookingManual();
+    };
+
+    Modal.confirm({
+      title: 'Вы уверены, что хотите подтвердить оплату боронирования?',
+      content: 'Это действие невозможно отменить',
+      icon: <ExclamationCircleFilled />,
+      okType: 'danger',
+      okText: 'Подтвердить',
+      cancelText: 'Назад',
+      onOk: handleOk,
+    });
   };
 
   const isPaymentDisabled =
@@ -323,7 +336,7 @@ export const BookingPage: FC = () => {
                 </Space>
               </Card>
             )}
-            {!isOutdatedBooking && (
+            {!isOutdated && (
               <Space>
                 {canCancelBooking && (
                   <Button danger onClick={handleCancelBooking}>
@@ -351,6 +364,15 @@ export const BookingPage: FC = () => {
                 {canRejectBooking && (
                   <Button danger onClick={handleRejectBooking}>
                     Отклонить бронирование
+                  </Button>
+                )}
+                {canPayBookingManual && (
+                  <Button
+                    color="green"
+                    variant="solid"
+                    onClick={handlePayBookingManual}
+                  >
+                    Отметить оплату
                   </Button>
                 )}
               </Space>

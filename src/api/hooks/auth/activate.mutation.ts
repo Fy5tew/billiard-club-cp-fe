@@ -10,9 +10,5 @@ export const useActivate = () => {
     mutationFn: async (data: ActivateRequestBody) => {
       return await authService.activate(data);
     },
-    onMutate: () => console.log('Запрос начался'),
-    onSuccess: () => console.log('Успех!'),
-    onError: (err) => console.error('Ошибка в мутации:', err),
-    onSettled: () => console.log('Запрос завершен (любой итог)'),
   });
 };

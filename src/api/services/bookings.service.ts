@@ -137,6 +137,17 @@ export class BookingsService extends BaseService {
     );
   }
 
+  public async payManual(
+    id: BookingId,
+    options?: RequestOptions,
+  ): Promise<BookingResponseBody> {
+    return await this.httpClient.post<undefined, BookingResponseBody>(
+      ApiPath.PAY_BOOKING_MANUAL.replace(':id', id),
+      undefined,
+      options,
+    );
+  }
+
   public async getBookings(
     options?: RequestOptions,
   ): Promise<FullBookingResponseBody[]> {

@@ -10,6 +10,7 @@ type BookingPermissions = {
   canConfirmBooking: boolean;
   canRejectBooking: boolean;
   canPayBooking: boolean;
+  canPayBookingManual: boolean;
 };
 
 const DEFAULT_BOOKING_PERMISSIONS: BookingPermissions = {
@@ -17,19 +18,24 @@ const DEFAULT_BOOKING_PERMISSIONS: BookingPermissions = {
   canConfirmBooking: false,
   canRejectBooking: false,
   canPayBooking: false,
+  canPayBookingManual: false,
 };
 
 export const useBookingPermissions = (
   booking?: FullBookingResponseBody,
 ): BookingPermissions => {
   const { data: currentUser } = useCurrentUser();
-  const { canBookTable, canConfirmBooking, canRejectBooking } =
-    useCurrentUserBookingsPermissions();
+  const {
+    canBookTable,
+    canConfirmBooking,
+    canRejectBooking,
+    canPayBookingManual,
+  } = useCurrentUserBookingsPermissions();
 
   if (!currentUser) return DEFAULT_BOOKING_PERMISSIONS;
-  if (!booking?.user) return DEFAULT_BOOKING_PERMISSIONS;
+  if (!booking) return DEFAULT_BOOKING_PERMISSIONS;
 
-  if (canBookTable && booking.user.id === currentUser.id) {
+  if (canBookTable && booking.user?.id === currentUser.id) {
     switch (booking.status) {
       case BookingStatus.Pending:
         return {
@@ -56,11 +62,11 @@ export const useBookingPermissions = (
       return {
         ...DEFAULT_BOOKING_PERMISSIONS,
         canRejectBooking,
+        canPayBookingManual,
       };
     case BookingStatus.Rejected:
       return {
         ...DEFAULT_BOOKING_PERMISSIONS,
-        canConfirmBooking,
       };
   }
 

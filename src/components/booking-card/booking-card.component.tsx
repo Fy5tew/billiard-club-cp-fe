@@ -8,21 +8,18 @@ import dayjs from 'dayjs';
 import type { FC } from 'react';
 
 import { BookingStatus } from '@/api/types/booking.types';
-import { OUTDATED_BOOKING_STATUSES } from '@/constants/bookings.constants';
 import { PRICE_SYMBOL } from '@/constants/content.constants';
 import { bookingStatusToColor } from '@/utils/booking-status-to-color.util';
 import { bookingStatusToText } from '@/utils/booking-status-to-text.util';
+import { isOutdatedBooking } from '@/utils/is-outdated-booking.util';
 
 import type { BookingCardProps } from './booking-card.types';
 
 export const BookingCard: FC<BookingCardProps> = ({ booking, onClick }) => {
   const { user, billiardTable, startTime, endTime, totalCost } = booking;
 
-  const isOutdatedBooking = dayjs(startTime).utc().isBefore(dayjs().utc());
-  const status =
-    isOutdatedBooking && OUTDATED_BOOKING_STATUSES.includes(booking.status)
-      ? BookingStatus.Outdated
-      : booking.status;
+  const isOutdated = isOutdatedBooking(booking);
+  const status = isOutdated ? BookingStatus.Outdated : booking.status;
 
   const handleClick = () => {
     onClick?.(booking);

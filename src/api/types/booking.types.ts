@@ -32,7 +32,9 @@ export type BookingResponseBody = {
 export type FullBookingResponseBody = {
   id: BookingId;
   user: UserResponseBody | null;
+  userId: UserId | null;
   billiardTable: BilliardTableResponseBody | null;
+  billiardTableId: BilliardTableId | null;
   status: BookingStatus;
   startTime: string;
   endTime: string;

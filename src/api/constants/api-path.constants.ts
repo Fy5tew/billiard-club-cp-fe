@@ -27,6 +27,7 @@ export const ApiPath = {
   CONFIRM_BOOKING: '/bookings/:id/confirm',
   REJECT_BOOKING: '/bookings/:id/reject',
   PAY_BOOKING: '/bookings/:id/pay',
+  PAY_BOOKING_MANUAL: '/bookings/:id/pay/manual',
 } as const;
 
 export type ApiPath = EnumValue<typeof ApiPath>;
