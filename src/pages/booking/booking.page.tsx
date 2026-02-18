@@ -9,6 +9,7 @@ import {
   ExclamationCircleFilled,
   CreditCardOutlined,
   LockOutlined,
+  CalendarOutlined,
 } from '@ant-design/icons';
 import {
   Card,
@@ -37,6 +38,7 @@ import { useCurrentUser } from '@/api/hooks/users/current-user.query';
 import { BookingStatus } from '@/api/types/booking.types';
 import { Loader } from '@/components/loader';
 import { AppRoute } from '@/constants/app-route.constants';
+import { OUTDATED_BOOKING_STATUSES } from '@/constants/bookings.constants';
 import { PRICE_SYMBOL } from '@/constants/content.constants';
 import { bookingStatusToColor } from '@/utils/booking-status-to-color.util';
 import { bookingStatusToText } from '@/utils/booking-status-to-text.util';
@@ -79,15 +81,22 @@ export const BookingPage: FC = () => {
   if (isError) return <h1>Something went wrong</h1>;
   if (!booking) return <Navigate to={AppRoute.NOT_FOUND} />;
 
-  const { user, billiardTable, status, startTime, endTime, totalCost } =
-    booking;
+  const { user, billiardTable, startTime, endTime, totalCost } = booking;
   const isSelfBooking = !!currentUser && !!user && currentUser.id === user.id;
+
+  const start = dayjs(startTime).utc();
+  const end = dayjs(endTime).utc();
+
+  const isOutdatedBooking = start.isBefore(dayjs().utc());
+  const status =
+    isOutdatedBooking && OUTDATED_BOOKING_STATUSES.includes(booking.status)
+      ? BookingStatus.Outdated
+      : booking.status;
 
   const isApproved =
     status === BookingStatus.Confirmed || status === BookingStatus.Paid;
 
-  const start = dayjs(startTime).utc();
-  const end = dayjs(endTime).utc();
+  console.log(isOutdatedBooking);
 
   const showPaymentModal = () => setIsPaymentModalVisible(true);
   const hidePaymentModal = () => {
@@ -314,36 +323,38 @@ export const BookingPage: FC = () => {
                 </Space>
               </Card>
             )}
-            <Space>
-              {canCancelBooking && (
-                <Button danger onClick={handleCancelBooking}>
-                  Отменить бронирование
-                </Button>
-              )}
-              {canPayBooking && (
-                <Button
-                  color="green"
-                  variant="outlined"
-                  onClick={handlePayBooking}
-                >
-                  Оплатить бронирование
-                </Button>
-              )}
-              {canConfirmBooking && (
-                <Button
-                  color="green"
-                  variant="outlined"
-                  onClick={handleConfirmBooking}
-                >
-                  Подтвердить бронирование
-                </Button>
-              )}
-              {canRejectBooking && (
-                <Button danger onClick={handleRejectBooking}>
-                  Отклонить бронирование
-                </Button>
-              )}
-            </Space>
+            {!isOutdatedBooking && (
+              <Space>
+                {canCancelBooking && (
+                  <Button danger onClick={handleCancelBooking}>
+                    Отменить бронирование
+                  </Button>
+                )}
+                {canPayBooking && (
+                  <Button
+                    color="green"
+                    variant="outlined"
+                    onClick={handlePayBooking}
+                  >
+                    Оплатить бронирование
+                  </Button>
+                )}
+                {canConfirmBooking && (
+                  <Button
+                    color="green"
+                    variant="outlined"
+                    onClick={handleConfirmBooking}
+                  >
+                    Подтвердить бронирование
+                  </Button>
+                )}
+                {canRejectBooking && (
+                  <Button danger onClick={handleRejectBooking}>
+                    Отклонить бронирование
+                  </Button>
+                )}
+              </Space>
+            )}
           </Flex>
         </Spin>
       </Card>
@@ -370,26 +381,26 @@ export const BookingPage: FC = () => {
             type="info"
             showIcon
           />
-
           <Typography.Text type="secondary">
             Введите данные карты:
           </Typography.Text>
-
           <Input
             prefix={<CreditCardOutlined />}
             placeholder="0000 0000 0000 0000"
             disabled={isProcessingPayment}
             value={cardNumber}
             onChange={handleCardNumberChange}
+            autoComplete="off"
           />
-
           <Row>
             <Col span={12}>
               <Input
+                prefix={<CalendarOutlined />}
                 placeholder="ММ/ГГ"
                 disabled={isProcessingPayment}
                 value={expiry}
                 onChange={handleExpiryChange}
+                autoComplete="off"
               />
             </Col>
             <Col span={11} offset={1}>
@@ -400,6 +411,7 @@ export const BookingPage: FC = () => {
                 disabled={isProcessingPayment}
                 value={cvc}
                 onChange={handleCvcChange}
+                autoComplete="off"
               />
             </Col>
           </Row>

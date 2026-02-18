@@ -1,21 +1,55 @@
-import { Card, Flex, List, Typography } from 'antd';
-import type { FC } from 'react';
+import { Card, Flex, List, Tabs, Typography, type TabsProps } from 'antd';
+import { useState, type FC } from 'react';
 import { useNavigate } from 'react-router';
 
 import { useBookings } from '@/api/hooks/bookings/bookings.query';
-import type { FullBookingResponseBody } from '@/api/types/booking.types';
+import {
+  BookingStatus,
+  type FullBookingResponseBody,
+} from '@/api/types/booking.types';
 import { BookingCard } from '@/components/booking-card';
 import { Loader } from '@/components/loader';
 import { AppRoute } from '@/constants/app-route.constants';
+import { bookingStatusToText } from '@/utils/booking-status-to-text.util';
 
 import styles from './bookings.styles.module.scss';
+
+const TABS: TabsProps['items'] = [
+  {
+    key: String(BookingStatus.Pending),
+    label: bookingStatusToText(BookingStatus.Pending),
+  },
+  {
+    key: String(BookingStatus.Rejected),
+    label: bookingStatusToText(BookingStatus.Rejected),
+  },
+  {
+    key: String(BookingStatus.Cancelled),
+    label: bookingStatusToText(BookingStatus.Cancelled),
+  },
+  {
+    key: String(BookingStatus.Confirmed),
+    label: bookingStatusToText(BookingStatus.Confirmed),
+  },
+  {
+    key: String(BookingStatus.Paid),
+    label: bookingStatusToText(BookingStatus.Paid),
+  },
+];
 
 export const BookingsPage: FC = () => {
   const navigate = useNavigate();
   const { data: bookings, isPending, isError } = useBookings();
+  const [selectedTab, setSelectedTab] = useState<BookingStatus>(
+    BookingStatus.Pending,
+  );
 
   const handleCardClick = ({ id }: FullBookingResponseBody) => {
     void navigate(AppRoute.BOOKING.replace(':id', id));
+  };
+
+  const handleTabChange = (newTab: string) => {
+    setSelectedTab(Number(newTab) as BookingStatus);
   };
 
   if (isPending) {
@@ -32,6 +66,10 @@ export const BookingsPage: FC = () => {
     );
   }
 
+  const filteredBookings = bookings.filter(
+    ({ status }) => status === selectedTab,
+  );
+
   return (
     <Card
       className={styles.panel}
@@ -44,7 +82,12 @@ export const BookingsPage: FC = () => {
           Бронирования
         </Typography.Title>{' '}
       </Flex>
-      {!bookings?.length ? (
+      <Tabs
+        items={TABS}
+        activeKey={String(selectedTab)}
+        onChange={handleTabChange}
+      />
+      {!filteredBookings?.length ? (
         <Flex align="center" justify="center" flex={1}>
           <Typography.Title level={2} type="secondary">
             Список бронирований пуст
@@ -69,7 +112,7 @@ export const BookingsPage: FC = () => {
               xl: 3,
               xxl: 3,
             }}
-            dataSource={bookings}
+            dataSource={filteredBookings}
             renderItem={(booking) => (
               <List.Item>
                 <BookingCard booking={booking} onClick={handleCardClick} />

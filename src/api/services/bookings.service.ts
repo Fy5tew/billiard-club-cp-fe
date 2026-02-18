@@ -145,4 +145,13 @@ export class BookingsService extends BaseService {
       options,
     );
   }
+
+  public async getUpcomingBookings(
+    options?: RequestOptions,
+  ): Promise<FullBookingResponseBody[]> {
+    return await this.httpClient.get<FullBookingResponseBody[]>(
+      ApiPath.UPCOMING_BOOKINGS,
+      options,
+    );
+  }
 }

@@ -11,7 +11,7 @@ export const useBookedSlotsForBilliardTable = (
   const { bookingsService } = useApi();
 
   return useQuery({
-    queryKey: ['booked-slots', id],
+    queryKey: ['booked-slots', id, params.date],
     queryFn: async ({ signal }) => {
       return await bookingsService.getBookedSlotsForBilliardTable(id, params, {
         abortSignal: signal,

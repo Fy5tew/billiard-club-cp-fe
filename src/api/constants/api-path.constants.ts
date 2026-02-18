@@ -16,6 +16,7 @@ export const ApiPath = {
   TABLE_STATUS: '/tables/:id/status',
   TABLE_PHOTOS: '/tables/:id/photos',
   BOOKINGS: '/bookings',
+  UPCOMING_BOOKINGS: '/bookings/upcoming',
   MY_BOOKINGS: '/bookings/my',
   FREE_SLOTS_FOR_BILLIARD_TABLE: '/bookings/slots/:billiardTableId',
   BOOKINGS_BY_USER: '/bookings/users/:userId',

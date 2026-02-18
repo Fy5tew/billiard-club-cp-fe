@@ -14,6 +14,7 @@ export const BookingStatus = {
   Confirmed: 2,
   Rejected: 3,
   Paid: 4,
+  Outdated: 10,
 } as const;
 
 export type BookingStatus = EnumValue<typeof BookingStatus>;

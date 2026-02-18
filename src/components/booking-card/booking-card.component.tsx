@@ -7,6 +7,8 @@ import { Card, Tag, Typography, Space, Avatar, Divider, Statistic } from 'antd';
 import dayjs from 'dayjs';
 import type { FC } from 'react';
 
+import { BookingStatus } from '@/api/types/booking.types';
+import { OUTDATED_BOOKING_STATUSES } from '@/constants/bookings.constants';
 import { PRICE_SYMBOL } from '@/constants/content.constants';
 import { bookingStatusToColor } from '@/utils/booking-status-to-color.util';
 import { bookingStatusToText } from '@/utils/booking-status-to-text.util';
@@ -14,15 +16,20 @@ import { bookingStatusToText } from '@/utils/booking-status-to-text.util';
 import type { BookingCardProps } from './booking-card.types';
 
 export const BookingCard: FC<BookingCardProps> = ({ booking, onClick }) => {
-  const { user, billiardTable, status, startTime, endTime, totalCost } =
-    booking;
+  const { user, billiardTable, startTime, endTime, totalCost } = booking;
+
+  const isOutdatedBooking = dayjs(startTime).utc().isBefore(dayjs().utc());
+  const status =
+    isOutdatedBooking && OUTDATED_BOOKING_STATUSES.includes(booking.status)
+      ? BookingStatus.Outdated
+      : booking.status;
 
   const handleClick = () => {
     onClick?.(booking);
   };
 
-  const start = dayjs(startTime);
-  const end = dayjs(endTime);
+  const start = dayjs(startTime).utc();
+  const end = dayjs(endTime).utc();
   const durationInHours = end.diff(start, 'hour', true);
 
   return (
@@ -70,7 +77,7 @@ export const BookingCard: FC<BookingCardProps> = ({ booking, onClick }) => {
       <Statistic
         title="Итоговая стоимость"
         value={totalCost}
-        precision={0}
+        precision={2}
         styles={{ content: { fontSize: 20, fontWeight: 'bold' } }}
         prefix={<ClockCircleOutlined style={{ fontSize: 14 }} />}
         suffix={

@@ -198,7 +198,7 @@ export const BilliardTablePage: FC = () => {
               </Typography.Title>
               <List
                 loading={isBookingsLoading}
-                grid={{ gutter: 16, xs: 1, sm: 2, md: 2, lg: 3 }}
+                grid={{ gutter: 16, xs: 1, sm: 2, md: 2, lg: 3, xl: 3 }}
                 dataSource={bookingsByTable}
                 locale={{ emptyText: 'Бронирований для этого стола пока нет' }}
                 renderItem={(booking) => (

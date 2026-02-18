@@ -5,6 +5,7 @@ export type CurrentUserBookingsPermissions = {
   canBookTable: boolean;
   canViewSelfBookings: boolean;
   canViewBookings: boolean;
+  canViewUpcomingBookings: boolean;
   canViewBookingsByUser: boolean;
   canViewBookingsByTable: boolean;
   canConfirmBooking: boolean;
@@ -20,6 +21,7 @@ const billiardTablesRolesPermissions: Record<
   canBookTable: UserRole.User,
   canViewSelfBookings: UserRole.User,
   canViewBookings: UserRole.Manager,
+  canViewUpcomingBookings: UserRole.Manager,
   canViewBookingsByUser: UserRole.Manager,
   canViewBookingsByTable: UserRole.Manager,
   canConfirmBooking: UserRole.Manager,

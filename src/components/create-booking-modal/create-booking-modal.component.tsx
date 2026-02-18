@@ -16,15 +16,17 @@ export const CreateBookingModal: FC<CreateBookingModalProps> = ({
 }) => {
   const [form] = Form.useForm();
   const [selectedDate, setSelectedDate] = useState<Dayjs>(
-    dayjs().startOf('day'),
+    dayjs().utc().startOf('day'),
   );
+
+  console.log(selectedDate);
 
   const { mutateAsync: createBooking, isPending: isMutationPending } =
     useCreateBooking();
 
   const { data: bookedSlots, isPending: isSlotsLoading } =
     useBookedSlotsForBilliardTable(tableId, {
-      date: selectedDate.format('YYYY-MM-DD'),
+      date: selectedDate.toISOString(),
     });
 
   const handleOk = async () => {
@@ -122,9 +124,11 @@ export const CreateBookingModal: FC<CreateBookingModalProps> = ({
 
   return (
     <Modal
-      title={`Забронировать ' ${tableTitle}'`}
+      title={`Забронировать '${tableTitle}'`}
       open={visible}
+      okText="Забронировать"
       onOk={handleOk}
+      cancelText="Отменить"
       onCancel={onCancel}
       confirmLoading={isMutationPending}
       destroyOnClose
