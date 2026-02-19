@@ -53,7 +53,7 @@ export const BookingPage: FC = () => {
   const { token } = theme.useToken();
 
   const { data: currentUser } = useCurrentUser();
-  const { data: booking, isPending, isError } = useBookingById(id ?? '');
+  const { data: booking, isPending } = useBookingById(id ?? '');
 
   const {
     canCancelBooking,
@@ -80,7 +80,6 @@ export const BookingPage: FC = () => {
   const [cvc, setCvc] = useState('');
 
   if (isPending) return <Loader />;
-  if (isError) return <h1>Something went wrong</h1>;
   if (!booking) return <Navigate to={AppRoute.NOT_FOUND} />;
 
   const { user, billiardTable, startTime, endTime, totalCost } = booking;

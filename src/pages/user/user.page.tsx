@@ -16,16 +16,9 @@ export const UserPage: FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
 
-  const {
-    data: user,
-    isPending: isPendingUser,
-    isError: isUserError,
-  } = useUserById(id ?? '');
-  const {
-    data: bookingsByUser,
-    isPending: isPendingBookings,
-    isError: isBookingsError,
-  } = useBookingByUserId(id ?? '');
+  const { data: user, isPending: isPendingUser } = useUserById(id ?? '');
+  const { data: bookingsByUser, isPending: isPendingBookings } =
+    useBookingByUserId(id ?? '');
 
   const { mutateAsync: deleteUser } = useDeleteUserById(user?.id ?? '');
   const { canEditUser, canDeleteUser } = useCurrentUserUsersPermissions();
@@ -62,10 +55,6 @@ export const UserPage: FC = () => {
     return <Loader />;
   }
 
-  if (isUserError || isBookingsError) {
-    return <h1>Something went wrong</h1>;
-  }
-
   if (!user) {
     return <Navigate to={AppRoute.NOT_FOUND} />;
   }
@@ -76,7 +65,7 @@ export const UserPage: FC = () => {
         title="Профиль пользователя"
         user={user}
         bookingsTitle="История бронирований пользователя"
-        bookingsByUser={bookingsByUser}
+        bookingsByUser={bookingsByUser ?? []}
         canViewBookings={canViewBookingsByUser}
         canEdit={canEditUser}
         canDelete={canDeleteUser}

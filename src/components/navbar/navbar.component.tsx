@@ -33,15 +33,16 @@ export const Navbar: FC = () => {
       icon: <AppstoreOutlined />,
       label: <Link to={AppRoute.BILLIARD_TABLES}>Столы</Link>,
     },
-    canViewSelfBookings && {
-      key: AppRoute.MY_BOOKINGS,
-      icon: <SolutionOutlined />,
-      label: <Link to={AppRoute.MY_BOOKINGS}>Мои Бронирования</Link>,
-    },
+    canViewSelfBookings &&
+      !canViewBookings && {
+        key: AppRoute.MY_BOOKINGS,
+        icon: <SolutionOutlined />,
+        label: <Link to={AppRoute.MY_BOOKINGS}>Мои Бронирования</Link>,
+      },
     canViewBookings && {
       key: AppRoute.BOOKINGS,
       icon: <SolutionOutlined />,
-      label: <Link to={AppRoute.BOOKINGS}>Все Бронирования</Link>,
+      label: <Link to={AppRoute.BOOKINGS}>Бронирования</Link>,
     },
     canViewUsers && {
       key: AppRoute.USERS,

@@ -48,7 +48,7 @@ export const BilliardTablePage: FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const { token } = theme.useToken();
-  const { data: table, isPending, isError } = useBilliardTableById(id ?? '');
+  const { data: table, isPending } = useBilliardTableById(id ?? '');
   const { data: bookingsByTable, isPending: isBookingsLoading } =
     useBookingByTableId(id ?? '');
 
@@ -89,7 +89,6 @@ export const BilliardTablePage: FC = () => {
   };
 
   if (isPending) return <Loader />;
-  if (isError) return <h1>Something went wrong</h1>;
   if (!table) return <Navigate to={AppRoute.NOT_FOUND} />;
 
   const { title, description, hourlyPrice, type, status } = table;

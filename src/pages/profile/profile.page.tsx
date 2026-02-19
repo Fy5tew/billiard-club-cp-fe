@@ -27,7 +27,8 @@ export const ProfilePage: FC = () => {
   } = useMyBookings();
   const { mutateAsync: deleteProfile } = useDeleteProfile();
   const { canEditProfile, canDeleteProfile } = useCurrentUserUsersPermissions();
-  const { canViewSelfBookings } = useCurrentUserBookingsPermissions();
+  const { canViewBookings, canViewSelfBookings } =
+    useCurrentUserBookingsPermissions();
 
   const handleEdit = () => {
     void navigate(AppRoute.EDIT_PROFILE);
@@ -64,7 +65,7 @@ export const ProfilePage: FC = () => {
       user={user}
       bookingsTitle="Ваши Бронирования"
       bookingsByUser={bookingsByUser}
-      canViewBookings={canViewSelfBookings}
+      canViewBookings={!canViewBookings && canViewSelfBookings}
       canEdit={canEditProfile}
       canDelete={canDeleteProfile}
       onEdit={handleEdit}

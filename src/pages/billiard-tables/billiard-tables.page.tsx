@@ -41,7 +41,8 @@ const TABS: TabsProps['items'] = [
 export const BilliardTablesPage: FC = () => {
   const navigate = useNavigate();
   const { data: tables, isPending, isError } = useBilliardTables();
-  const { canCreateTable } = useCurrentUserBilliardTablesPermissions();
+  const { canCreateTable, canViewBlockedTables } =
+    useCurrentUserBilliardTablesPermissions();
   const [selectedTab, setSelectedTab] = useState<BilliardTableStatus>(
     BilliardTableStatus.Available,
   );
@@ -76,17 +77,19 @@ export const BilliardTablesPage: FC = () => {
       }}
     >
       <Flex justify="space-between" gap="large">
-        <Typography.Title>Бильярдные столы</Typography.Title>
+        <Typography.Title>
+          {canViewBlockedTables ? 'Бильярдные столы' : 'Доступные столы'}
+        </Typography.Title>
         {canCreateTable && (
           <Button onClick={handleCreateButtonClick}>Создать стол</Button>
         )}
       </Flex>
-      <Tabs items={TABS} activeKey={selectedTab} onChange={handleTabChange} />
+      {canViewBlockedTables && (
+        <Tabs items={TABS} activeKey={selectedTab} onChange={handleTabChange} />
+      )}
       {!filteredTables.length ? (
         <Flex align="center" justify="center" flex={1}>
-          <Typography.Title level={2}>
-            Пока нет добавленных столов
-          </Typography.Title>
+          <Typography.Title level={3}>Список столов пуст</Typography.Title>
         </Flex>
       ) : (
         <div

@@ -79,7 +79,7 @@ export const BookingTimeRangeSelector: FC<BookingTimeRangeSelectorProps> = ({
       disabledHours: () => {
         const hours = Array.from({ length: 24 }, (_, i) => i);
         return hours.filter((h) => {
-          const possibleMinutes = [0, 30];
+          const possibleMinutes = [0, 15, 30, 45];
           const hasAnyValidMinute = possibleMinutes.some(
             (m) => !isTimePointDisabled(h * 60 + m),
           );
@@ -88,7 +88,7 @@ export const BookingTimeRangeSelector: FC<BookingTimeRangeSelectorProps> = ({
       },
 
       disabledMinutes: (selectedHour: number) => {
-        const minutes = [0, 30];
+        const minutes = [0, 15, 30, 45];
         return minutes.filter((m) =>
           isTimePointDisabled(selectedHour * 60 + m),
         );
@@ -99,7 +99,7 @@ export const BookingTimeRangeSelector: FC<BookingTimeRangeSelectorProps> = ({
   return (
     <Form.Item
       name="timeRange"
-      label="Выберите время (9:00 - 00:00)"
+      label="Выберите время (9:00 - 23:30)"
       rules={[
         { required: true, message: 'Выберите интервал' },
         {
@@ -117,13 +117,14 @@ export const BookingTimeRangeSelector: FC<BookingTimeRangeSelectorProps> = ({
       <TimePicker.RangePicker
         format="HH:mm"
         placeholder={['Начало бронирования', 'Конец бронирования']}
-        minuteStep={30}
+        minuteStep={15}
         disabledTime={isDisabledTime}
         onCalendarChange={(values) => {
           if (values && values[0] && !values[1]) {
             form.setFieldValue('timeRange', [values[0], null]);
           }
         }}
+        allowClear={false}
         disabled={isSlotsLoading || [false, !hasStartValue]}
         hideDisabledOptions
         style={{ width: '100%' }}

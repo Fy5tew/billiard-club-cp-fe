@@ -4,6 +4,7 @@ import { GuestRole, UserRole } from '@/api/types/users.types';
 export type CurrentUserBilliardTablesPermissions = {
   canViewTables: boolean;
   canViewTable: boolean;
+  canViewBlockedTables: boolean;
   canEditTable: boolean;
   canEditTableStatus: boolean;
   canCreateTable: boolean;
@@ -19,6 +20,7 @@ const billiardTablesRolesPermissions: Record<
 > = {
   canViewTables: GuestRole,
   canViewTable: GuestRole,
+  canViewBlockedTables: UserRole.Manager,
   canEditTable: UserRole.Admin,
   canEditTableStatus: UserRole.Manager,
   canCreateTable: UserRole.Admin,
