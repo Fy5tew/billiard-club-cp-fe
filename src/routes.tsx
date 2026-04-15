@@ -11,16 +11,21 @@ import { BilliardTablesPage } from './pages/billiard-tables';
 import { BookingPage } from './pages/booking';
 import { BookingsPage } from './pages/bookings';
 import { CreateBilliardTablePage } from './pages/create-billiard-table';
+import { CreateTournamentPage } from './pages/create-tournament';
 import { EditBilliardTablePage } from './pages/edit-billiard-table';
 import { EditProfilePage } from './pages/edit-profile';
+import { EditTournamentPage } from './pages/edit-tournament';
 import { EditUserPage } from './pages/edit-user';
 import { HomePage } from './pages/home';
 import { LoginPage } from './pages/login';
 import { LogoutPage } from './pages/logout';
 import { MyBookingsPage } from './pages/my-bookings';
+import { MyTournamentRegistrationsPage } from './pages/my-tournament-registrations';
 import { NotFoundPage } from './pages/not-found';
 import { ProfilePage } from './pages/profile';
 import { RegisterPage } from './pages/register';
+import { TournamentPage } from './pages/tournament';
+import { TournamentsPage } from './pages/tournaments';
 import { UserPage } from './pages/user';
 import { UsersPage } from './pages/users';
 
@@ -44,6 +49,8 @@ export const routes = (
             path={AppRoute.BILLIARD_TABLE}
             element={<BilliardTablePage />}
           />
+          <Route path={AppRoute.TOURNAMENTS} element={<TournamentsPage />} />
+          <Route path={AppRoute.TOURNAMENT} element={<TournamentPage />} />
         </Route>
 
         <Route element={<PrivateLayout allowedRole={UserRole.User} />}>
@@ -51,6 +58,10 @@ export const routes = (
           <Route path={AppRoute.EDIT_PROFILE} element={<EditProfilePage />} />
           <Route path={AppRoute.MY_BOOKINGS} element={<MyBookingsPage />} />
           <Route path={AppRoute.BOOKING} element={<BookingPage />} />
+          <Route
+            path={AppRoute.MY_TOURNAMENT_REGISTRATIONS}
+            element={<MyTournamentRegistrationsPage />}
+          />
         </Route>
 
         <Route element={<PrivateLayout allowedRole={UserRole.Manager} />}>
@@ -68,6 +79,14 @@ export const routes = (
           <Route
             path={AppRoute.CREATE_BILLIARD_TABLE}
             element={<CreateBilliardTablePage />}
+          />
+          <Route
+            path={AppRoute.CREATE_TOURNAMENT}
+            element={<CreateTournamentPage />}
+          />
+          <Route
+            path={AppRoute.EDIT_TOURNAMENT}
+            element={<EditTournamentPage />}
           />
         </Route>
       </Route>

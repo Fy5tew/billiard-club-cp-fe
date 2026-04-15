@@ -1,0 +1,167 @@
+﻿.page {
+  flex: 1;
+  min-height: 0;
+}
+
+.page :global(.ant-spin-container) {
+  height: 100%;
+  min-height: 0;
+}
+
+.panel {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  padding: 24px;
+  border: 1px solid rgb(240, 240, 240);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.headerMain {
+  min-width: 0;
+  flex: 1;
+}
+
+.title {
+  margin: 0 !important;
+}
+
+.headerAside {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: flex-start;
+  flex-shrink: 0;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.actionsGroup,
+.actionsAside {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.actionsGroup {
+  min-width: 0;
+}
+
+.actionsAside {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+.scrollArea {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 24px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.summaryCard {
+  border-radius: 12px;
+}
+
+.overviewGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.descriptionGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.infoCard {
+  height: 100%;
+  border-radius: 12px;
+}
+
+.descriptionGrid .infoCard {
+  min-height: 160px;
+}
+
+.cardTitle {
+  margin: 0 0 16px !important;
+}
+
+.detailsList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.detailItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.detailLabel {
+  color: rgb(140, 140, 140);
+  font-size: 12px;
+}
+
+.detailValue {
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.paragraph {
+  margin-bottom: 0 !important;
+  white-space: pre-wrap;
+}
+
+.registrationSection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 8px;
+  border-top: 1px solid rgb(240, 240, 240);
+}
+
+.sectionTitle {
+  margin: 0 !important;
+}
+
+@media (max-width: 1200px) {
+  .descriptionGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 900px) {
+  .headerAside {
+    justify-content: flex-start;
+  }
+
+  .overviewGrid {
+    grid-template-columns: 1fr;
+  }
+}

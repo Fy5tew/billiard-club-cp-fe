@@ -1,0 +1,86 @@
+﻿.form {
+  width: 100%;
+  max-width: 100%;
+}
+
+.topGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+
+.leftColumn,
+.rightColumn {
+  min-width: 0;
+}
+
+.leftColumn {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 16px;
+}
+
+.rightColumn {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 16px;
+}
+
+.flexField {
+  height: 100%;
+}
+
+.flexField :global(.ant-form-item-control),
+.flexField :global(.ant-form-item-control-input),
+.flexField :global(.ant-form-item-control-input-content) {
+  height: 100%;
+}
+
+.descriptionTextarea {
+  resize: none;
+}
+
+.sideTextarea {
+  resize: none;
+}
+
+.fieldsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.fieldsGrid > *,
+.topGrid > * {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.fullWidth {
+  width: 100%;
+  max-width: 100%;
+}
+
+.actions {
+  margin-top: 24px;
+}
+
+@media (max-width: 1200px) {
+  .fieldsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .topGrid,
+  .fieldsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .leftColumn,
+  .rightColumn {
+    grid-template-rows: none;
+  }
+}

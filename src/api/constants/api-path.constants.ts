@@ -30,6 +30,23 @@ export const ApiPath = {
   REJECT_BOOKING: '/bookings/:id/reject',
   PAY_BOOKING: '/bookings/:id/pay',
   PAY_BOOKING_MANUAL: '/bookings/:id/pay/manual',
+  TOURNAMENTS: '/tournaments',
+  TOURNAMENT: '/tournaments/:id',
+  PUBLIC_TOURNAMENTS: '/tournaments/public',
+  PUBLIC_TOURNAMENT: '/tournaments/public/:id',
+  MY_TOURNAMENT_REGISTRATIONS: '/tournaments/my/registrations',
+  TOURNAMENT_REGISTRATIONS: '/tournaments/:id/registrations',
+  TOURNAMENT_REGISTER: '/tournaments/:id/register',
+  TOURNAMENT_REGISTER_MANUAL: '/tournaments/:id/register/manual',
+  TOURNAMENT_PUBLISH: '/tournaments/:id/publish',
+  TOURNAMENT_CANCEL: '/tournaments/:id/cancel',
+  TOURNAMENT_START: '/tournaments/:id/start',
+  TOURNAMENT_COMPLETE: '/tournaments/:id/complete',
+  TOURNAMENT_REGISTRATION_CANCEL: '/tournaments/registrations/:id/cancel',
+  TOURNAMENT_REGISTRATION_APPROVE: '/tournaments/registrations/:id/approve',
+  TOURNAMENT_REGISTRATION_REJECT: '/tournaments/registrations/:id/reject',
+  TOURNAMENT_REGISTRATION_ATTENDED: '/tournaments/registrations/:id/attended',
+  TOURNAMENT_REGISTRATION_NO_SHOW: '/tournaments/registrations/:id/no-show',
 } as const;
 
 export type ApiPath = EnumValue<typeof ApiPath>;

@@ -1,0 +1,120 @@
+import { Button, Card, Flex, List, Tag, Typography, notification } from 'antd';
+import type { AxiosError } from 'axios';
+import type { FC } from 'react';
+import { useNavigate } from 'react-router';
+
+import { useCancelTournamentRegistrationById } from '@/api/hooks/tournaments/cancel-tournament-registration-by-id.mutation';
+import { useMyTournamentRegistrations } from '@/api/hooks/tournaments/my-tournament-registrations.query';
+import { useTournaments } from '@/api/hooks/tournaments/tournaments.query';
+import { TournamentRegistrationStatus } from '@/api/types/tournaments.types';
+import { Loader } from '@/components/loader';
+import { AppRoute } from '@/constants/app-route.constants';
+import { registrationStatusToColor } from '@/utils/registration-status-to-color.util';
+import { registrationStatusToText } from '@/utils/registration-status-to-text.util';
+
+import styles from './my-tournament-registrations.styles.module.scss';
+
+export const MyTournamentRegistrationsPage: FC = () => {
+  const navigate = useNavigate();
+  const {
+    data: registrations,
+    isPending,
+    isError,
+  } = useMyTournamentRegistrations();
+  const { data: tournaments } = useTournaments();
+  const cancelRegistrationMutation = useCancelTournamentRegistrationById();
+
+  if (isPending) {
+    return <Loader />;
+  }
+
+  if (isError) {
+    return <h1>Something went wrong</h1>;
+  }
+
+  return (
+    <Card className={styles.panel} styles={{ body: { height: '100%' } }}>
+      <Flex justify="space-between" gap="large" style={{ marginBottom: 24 }}>
+        <Typography.Title style={{ margin: 0 }}>
+          Мои регистрации на турниры
+        </Typography.Title>
+      </Flex>
+
+      <List
+        dataSource={registrations}
+        locale={{ emptyText: 'У вас пока нет регистраций на турниры' }}
+        renderItem={(registration) => {
+          const tournament = tournaments?.find(
+            (item) => item.id === registration.tournamentId,
+          );
+          const canCancel = [
+            TournamentRegistrationStatus.Pending,
+            TournamentRegistrationStatus.Approved,
+          ].includes(registration.status);
+
+          return (
+            <List.Item
+              actions={[
+                <Button
+                  key="open"
+                  type="link"
+                  onClick={() =>
+                    navigate(
+                      AppRoute.TOURNAMENT.replace(
+                        ':id',
+                        registration.tournamentId,
+                      ),
+                    )
+                  }
+                >
+                  Открыть турнир
+                </Button>,
+                canCancel ? (
+                  <Button
+                    key="cancel"
+                    danger
+                    loading={cancelRegistrationMutation.isPending}
+                    onClick={async () => {
+                      try {
+                        await cancelRegistrationMutation.mutateAsync({
+                          id: registration.id,
+                          tournamentId: registration.tournamentId,
+                        });
+                        notification.success({
+                          message: 'Регистрация отменена',
+                        });
+                      } catch (error) {
+                        const axiosError = error as AxiosError<{
+                          message?: string;
+                        }>;
+
+                        notification.error({
+                          message: 'Не удалось отменить регистрацию',
+                          description:
+                            axiosError.response?.data?.message ??
+                            'Попробуйте ещё раз позже',
+                        });
+                      }
+                    }}
+                  >
+                    Отменить регистрацию
+                  </Button>
+                ) : (
+                  <span key="stub" />
+                ),
+              ]}
+            >
+              <List.Item.Meta
+                title={tournament?.title ?? registration.tournamentId}
+                description={`Турнир: ${registration.tournamentId}`}
+              />
+              <Tag color={registrationStatusToColor(registration.status)}>
+                {registrationStatusToText(registration.status)}
+              </Tag>
+            </List.Item>
+          );
+        }}
+      />
+    </Card>
+  );
+};

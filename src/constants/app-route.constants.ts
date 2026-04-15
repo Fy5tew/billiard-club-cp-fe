@@ -18,6 +18,11 @@ export const AppRoute = {
   BOOKINGS: '/bookings',
   MY_BOOKINGS: '/bookings/my',
   BOOKING: '/bookings/:id',
+  TOURNAMENTS: '/tournaments',
+  TOURNAMENT: '/tournaments/:id',
+  MY_TOURNAMENT_REGISTRATIONS: '/tournaments/my/registrations',
+  CREATE_TOURNAMENT: '/tournaments/create',
+  EDIT_TOURNAMENT: '/tournaments/:id/edit',
   NOT_FOUND: '/404',
   FORBIDDEN: '/403',
 } as const;

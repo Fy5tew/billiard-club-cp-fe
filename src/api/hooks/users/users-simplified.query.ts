@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { useApi } from '@/api/contexts/api';
 
-export const useUsersSimplified = () => {
+export const useUsersSimplified = (enabled = true) => {
   const { usersService } = useApi();
 
   return useQuery({
@@ -10,5 +10,6 @@ export const useUsersSimplified = () => {
     queryFn: async ({ signal }) => {
       return await usersService.getUsersSimplified({ abortSignal: signal });
     },
+    enabled,
   });
 };
