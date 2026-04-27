@@ -48,6 +48,10 @@ Examples:
 - Components are usually declared as `FC`
 - Props types are kept in sibling `*.types.ts` files
 - Shared components accept callbacks and typed data instead of reading router state directly
+- Keep JSX declarative:
+  - declare event handlers, callbacks, and computed values before `return`
+  - do not keep non-trivial calculations, mapping logic, or inline callback bodies directly in JSX
+  - short prop passthroughs and simple value reads are fine
 
 Examples:
 
@@ -129,7 +133,8 @@ From `eslint.config.js`:
 - Centralize endpoint paths in `src/api/constants/api-path.constants.ts`.
 - Add matching `index.ts` exports for new reusable modules.
 - Keep route strings in `AppRoute`.
-- Prefer `*.styles.module.scss` over inline styles for UI styling.
+- Write component and page styles in `*.styles.module.scss`.
+- Extract handlers, callbacks, memoized values, and repeated calculations from JSX before `return`.
 
 ## DON'Ts
 
@@ -137,7 +142,8 @@ From `eslint.config.js`:
 - Do not place Axios calls directly in page components.
 - Do not create a second global store for server data already handled by React Query.
 - Do not duplicate role checks when permission hooks already cover them.
-- Do not default to large inline style objects in JSX.
+- Do not use inline styles for normal component/page styling when SCSS modules can express the same rule.
+- Do not place non-trivial callbacks, `.map()` transformations with business logic, or conditional calculations directly inside JSX markup.
 
 ## Not Found In Codebase
 

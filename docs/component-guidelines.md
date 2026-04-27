@@ -100,6 +100,8 @@ Examples:
 - Extract static options/constants into `*.constants.ts`.
   - Example: `src/components/edit-user-form/edit-user-form.constants.ts`
 - Prefer typed props over reading unrelated global state directly.
+- Prepare handlers, callbacks, derived values, and render-ready collections before JSX.
+- Keep JSX focused on structure and composition, not on calculations or business rules.
 
 ## Component Composition Examples
 
@@ -129,11 +131,12 @@ Examples:
 ## DOs
 
 - Keep folder-local styles in `*.styles.module.scss`.
-- Prefer SCSS modules over inline styles for component styling.
+- Use SCSS modules for component styling and layout.
 - Add `index.ts` when a component is intended to be imported as a module.
 - Keep validation schemas next to the form component they serve.
 - Use DTO types from `src/api/types/*` instead of redefining API shapes.
 - Keep user interaction callbacks explicit in props.
+- Extract event handlers and computed props above the returned JSX.
 
 ## DON'Ts
 
@@ -141,7 +144,8 @@ Examples:
 - Do not duplicate status/role text-color mapping in components.
 - Do not invent a generic component abstraction if only one page uses it.
 - Do not move route guarding into individual pages when `PrivateLayout` already handles access.
-- Do not default to inline styles when SCSS modules can express the same styling cleanly.
+- Do not use inline styles for regular component styling when SCSS modules can express the same styling cleanly.
+- Do not hide callback definitions, filtering/sorting/mapping logic, or complex ternaries inside JSX.
 
 ## Not Found In Codebase
 

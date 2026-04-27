@@ -35,8 +35,9 @@ Inline styles are used heavily for layout tuning and Ant Design overrides.
 
 - This is present in the current codebase, but should not be the default choice for new code.
 - Preferred rule for new code:
-  - use `*.styles.module.scss` for reusable styling and layout classes
-  - keep inline styles for small one-off cases only when extraction would add unnecessary noise
+  - write component and page styles in `*.styles.module.scss`
+  - avoid inline `style={{ ... }}` for normal spacing, sizing, display, color, and layout rules
+  - keep inline styles only for truly dynamic values that cannot be represented cleanly through classes or Ant Design props
 
 Examples:
 
@@ -81,8 +82,8 @@ Examples:
 
 ## Guidance For New UI
 
-- Prefer `*.styles.module.scss` for new component and page styling.
-- Avoid inline styles when the same result can be expressed cleanly through SCSS modules.
+- Use `*.styles.module.scss` for new component and page styling.
+- Avoid inline styles when the same result can be expressed through SCSS modules.
 - Use Ant Design tokens and components before introducing custom primitives.
 - Reuse existing page structure built around `Card`, `Flex`, `Space`, `List`, and `Typography`.
 - Keep status colors in mapper utilities when the value is domain-specific.
@@ -92,12 +93,14 @@ Examples:
 
 - Create `*.styles.module.scss` for new page and component styling.
 - Keep reusable spacing, layout, and visual rules in SCSS modules.
-- Use inline styles sparingly for very small one-off overrides.
+- Use class names for stable UI states instead of toggling inline style objects.
+- Use Ant Design props or theme tokens when they express the styling intent directly.
 
 ## DON'Ts
 
 - Do not default to inline `style={{ ... }}` blocks for normal component styling.
 - Do not spread large layout/style objects through JSX when a SCSS module would be clearer.
+- Do not introduce CSS-in-JS or styled component patterns for local styling.
 
 ## Not Found In Codebase
 
