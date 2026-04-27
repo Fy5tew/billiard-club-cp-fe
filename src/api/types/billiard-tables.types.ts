@@ -1,6 +1,7 @@
 import type { EnumValue } from '@/types/utility.types';
 
 export type BilliardTableId = string;
+export type BilliardTablePhotoId = string;
 
 export const BilliardTableType = {
   POOL: 'POOL',
@@ -20,6 +21,15 @@ export const BilliardTableStatus = {
 
 export type BilliardTableStatus = EnumValue<typeof BilliardTableStatus>;
 
+export type BilliardTablePhotoResponseBody = {
+  id: BilliardTablePhotoId;
+  photoUrl: string;
+  photoFilename: string;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type BilliardTableResponseBody = {
   id: BilliardTableId;
   title: string;
@@ -27,6 +37,7 @@ export type BilliardTableResponseBody = {
   type: BilliardTableType;
   status: BilliardTableStatus;
   hourlyPrice: number;
+  photos: BilliardTablePhotoResponseBody[];
 };
 
 export type CreateBilliardTableRequestBody = {
@@ -47,3 +58,7 @@ export type UpdateBilliardTableRequestBody = Partial<{
 export type UpdateBilliardTableStatusRequestBody = Partial<{
   status: BilliardTableStatus;
 }>;
+
+export type ReorderBilliardTablePhotosRequestBody = {
+  photoIds: BilliardTablePhotoId[];
+};

@@ -2,8 +2,10 @@ import { BaseService } from './base.service';
 import { ApiPath } from '../constants/api-path.constants';
 import type {
   BilliardTableId,
+  BilliardTablePhotoId,
   BilliardTableResponseBody,
   CreateBilliardTableRequestBody,
+  ReorderBilliardTablePhotosRequestBody,
   UpdateBilliardTableRequestBody,
   UpdateBilliardTableStatusRequestBody,
 } from '../types/billiard-tables.types';
@@ -69,5 +71,48 @@ export class BilliardTablesService extends BaseService {
       ApiPath.TABLE.replace(':id', id),
       options,
     );
+  }
+
+  public async uploadTablePhotos(
+    id: BilliardTableId,
+    files: File[],
+    options?: RequestOptions,
+  ): Promise<BilliardTableResponseBody> {
+    const formData = new FormData();
+
+    files.forEach((file) => {
+      formData.append('photos', file);
+    });
+
+    return await this.httpClient.post<FormData, BilliardTableResponseBody>(
+      ApiPath.TABLE_PHOTOS.replace(':id', id),
+      formData,
+      {
+        contentType: 'multipart/form-data',
+        ...options,
+      },
+    );
+  }
+
+  public async deleteTablePhotoById(
+    id: BilliardTableId,
+    photoId: BilliardTablePhotoId,
+    options?: RequestOptions,
+  ): Promise<BilliardTableResponseBody> {
+    return await this.httpClient.delete<BilliardTableResponseBody>(
+      ApiPath.TABLE_PHOTO.replace(':id', id).replace(':photoId', photoId),
+      options,
+    );
+  }
+
+  public async reorderTablePhotos(
+    id: BilliardTableId,
+    data: ReorderBilliardTablePhotosRequestBody,
+    options?: RequestOptions,
+  ): Promise<BilliardTableResponseBody> {
+    return await this.httpClient.put<
+      ReorderBilliardTablePhotosRequestBody,
+      BilliardTableResponseBody
+    >(ApiPath.TABLE_PHOTOS_REORDER.replace(':id', id), data, options);
   }
 }

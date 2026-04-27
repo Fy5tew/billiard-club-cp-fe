@@ -16,6 +16,8 @@ export const ApiPath = {
   TABLE: '/tables/:id',
   TABLE_STATUS: '/tables/:id/status',
   TABLE_PHOTOS: '/tables/:id/photos',
+  TABLE_PHOTO: '/tables/:id/photos/:photoId',
+  TABLE_PHOTOS_REORDER: '/tables/:id/photos/reorder',
   BOOKINGS: '/bookings',
   BOOKINGS_MANUAL: '/bookings/manual',
   UPCOMING_BOOKINGS: '/bookings/upcoming',

@@ -24,6 +24,7 @@ import { STATUS_OPTIONS, TYPE_OPTIONS } from './billiard-table-from.constants';
 export const BilliardTableForm: FC<BilliardTableFormProps> = ({
   mode,
   defaultValues,
+  photoManager,
   onSubmit,
   onCancel,
 }) => {
@@ -153,6 +154,7 @@ export const BilliardTableForm: FC<BilliardTableFormProps> = ({
           />
         </Form.Item>
       </Flex>
+      {photoManager}
       <Form.Item>
         <Space>
           <Button type="primary" htmlType="submit" disabled={isDisabled}>

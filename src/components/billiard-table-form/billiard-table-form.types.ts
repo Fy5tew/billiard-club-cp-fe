@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { SubmitHandler } from 'react-hook-form';
 
 import type { EnumValue } from '@/types/utility.types';
@@ -19,6 +20,7 @@ export type BilliardTableFormMode = EnumValue<typeof BilliardTableFormMode>;
 export type BilliardTableFormProps = {
   mode: BilliardTableFormMode;
   defaultValues?: BilliardTableInputSchema;
+  photoManager?: ReactNode;
   onSubmit: SubmitHandler<BilliardTableSchema>;
   onCancel: () => void;
 };

@@ -12,15 +12,15 @@ import {
 import {
   Button,
   Card,
+  Divider,
   Flex,
+  List,
   Modal,
   Space,
   Tag,
   theme,
   Tooltip,
   Typography,
-  List,
-  Divider,
 } from 'antd';
 import { useState, type FC } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
@@ -30,7 +30,8 @@ import { useDeleteBilliardTableById } from '@/api/hooks/billiard_tables/delete-b
 import { useBookingByTableId } from '@/api/hooks/bookings/booking-by-billiard-table-id.query';
 import { BilliardTableStatus } from '@/api/types/billiard-tables.types';
 import type { FullBookingResponseBody } from '@/api/types/booking.types';
-import { BookingCard } from '@/components/booking-card'; // Твой компонент
+import { BilliardTablePhotoGallery } from '@/components/billiard-table-photo-gallery';
+import { BookingCard } from '@/components/booking-card';
 import { CreateBookingModal } from '@/components/create-booking-modal';
 import { Loader } from '@/components/loader';
 import { AppRoute } from '@/constants/app-route.constants';
@@ -68,7 +69,9 @@ export const BilliardTablePage: FC = () => {
   };
 
   const handleDelete = () => {
-    if (!table) return;
+    if (!table) {
+      return;
+    }
 
     Modal.confirm({
       title: `Вы уверены, что хотите удалить стол '${table.title}'`,
@@ -88,10 +91,23 @@ export const BilliardTablePage: FC = () => {
     void navigate(AppRoute.BOOKING.replace(':id', booking.id));
   };
 
-  if (isPending) return <Loader />;
-  if (!table) return <Navigate to={AppRoute.NOT_FOUND} />;
+  const handleOpenBookingModal = () => {
+    setIsBookingModalOpen(true);
+  };
 
-  const { title, description, hourlyPrice, type, status } = table;
+  const handleCloseBookingModal = () => {
+    setIsBookingModalOpen(false);
+  };
+
+  if (isPending) {
+    return <Loader />;
+  }
+
+  if (!table) {
+    return <Navigate to={AppRoute.NOT_FOUND} />;
+  }
+
+  const { title, description, hourlyPrice, type, status, photos } = table;
 
   return (
     <>
@@ -137,7 +153,7 @@ export const BilliardTablePage: FC = () => {
                     type="primary"
                     size="large"
                     icon={<CalendarTwoTone twoToneColor="#fff" />}
-                    onClick={() => setIsBookingModalOpen(true)}
+                    onClick={handleOpenBookingModal}
                   >
                     {canBookTableManual
                       ? 'Добавить бронирование'
@@ -193,6 +209,12 @@ export const BilliardTablePage: FC = () => {
           </Flex>
 
           <Divider style={{ margin: '12px 0' }} />
+          <Flex vertical gap="middle">
+            <Typography.Title level={3}>Фотографии стола</Typography.Title>
+            <BilliardTablePhotoGallery photos={photos} />
+          </Flex>
+
+          <Divider style={{ margin: '12px 0' }} />
           {canViewBookingsByTable && (
             <div style={{ marginTop: 8 }}>
               <Typography.Title level={3}>
@@ -202,7 +224,9 @@ export const BilliardTablePage: FC = () => {
                 loading={isBookingsLoading}
                 grid={{ gutter: 16, xs: 1, sm: 2, md: 2, lg: 3, xl: 3 }}
                 dataSource={bookingsByTable}
-                locale={{ emptyText: 'Бронирований для этого стола пока нет' }}
+                locale={{
+                  emptyText: 'Бронирований для этого стола пока нет',
+                }}
                 renderItem={(booking) => (
                   <List.Item>
                     <BookingCard
@@ -222,7 +246,7 @@ export const BilliardTablePage: FC = () => {
         visible={isBookingModalOpen}
         tableId={table.id}
         tableTitle={table.title}
-        onCancel={() => setIsBookingModalOpen(false)}
+        onCancel={handleCloseBookingModal}
       />
     </>
   );

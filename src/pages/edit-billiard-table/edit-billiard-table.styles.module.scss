@@ -1,3 +1,24 @@
 .panel {
   flex: 1;
+  min-height: 0;
+  overflow-y: scroll;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+  min-height: 0;
+}
+
+.title {
+  margin: 0 !important;
+}
+
+.formContainer {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 8px;
 }
