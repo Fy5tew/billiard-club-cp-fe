@@ -52,6 +52,27 @@ import styles from './tournament.styles.module.scss';
 
 const EMPTY_TEXT = 'Не указано';
 
+const BLOCKING_EDIT_TOURNAMENT_STATUSES: TournamentStatus[] = [
+  TournamentStatus.InProgress,
+  TournamentStatus.Completed,
+  TournamentStatus.Cancelled,
+];
+
+const CANCEL_BLOCKING_TOURNAMENT_STATUSES: TournamentStatus[] = [
+  TournamentStatus.Completed,
+  TournamentStatus.Cancelled,
+];
+
+const CANCELABLE_REGISTRATION_STATUSES: TournamentRegistrationStatus[] = [
+  TournamentRegistrationStatus.Pending,
+  TournamentRegistrationStatus.Approved,
+];
+
+const STARTABLE_TOURNAMENT_STATUSES: TournamentStatus[] = [
+  TournamentStatus.Published,
+  TournamentStatus.RegistrationClosed,
+];
+
 type DetailItemProps = {
   label: string;
   value: ReactNode;
@@ -123,18 +144,16 @@ export const TournamentPage: FC = () => {
 
   const canEditCurrentTournament =
     canEditTournament &&
-    ![
-      TournamentStatus.InProgress,
-      TournamentStatus.Completed,
-      TournamentStatus.Cancelled,
-    ].includes(tournament?.status ?? TournamentStatus.Draft);
+    !BLOCKING_EDIT_TOURNAMENT_STATUSES.includes(
+      tournament?.status ?? TournamentStatus.Draft,
+    );
 
   const canPublishCurrentTournament =
     canPublishTournament && tournament?.status === TournamentStatus.Draft;
 
   const canCancelCurrentTournament =
     canCancelTournament &&
-    ![TournamentStatus.Completed, TournamentStatus.Cancelled].includes(
+    !CANCEL_BLOCKING_TOURNAMENT_STATUSES.includes(
       tournament?.status ?? TournamentStatus.Draft,
     );
 
@@ -150,14 +169,11 @@ export const TournamentPage: FC = () => {
   const canCancelCurrentRegistration =
     canCancelOwnTournamentRegistration &&
     !!ownRegistration &&
-    [
-      TournamentRegistrationStatus.Pending,
-      TournamentRegistrationStatus.Approved,
-    ].includes(ownRegistration.status);
+    CANCELABLE_REGISTRATION_STATUSES.includes(ownRegistration.status);
 
   const canStartCurrentTournament =
     canStartTournament &&
-    [TournamentStatus.Published, TournamentStatus.RegistrationClosed].includes(
+    STARTABLE_TOURNAMENT_STATUSES.includes(
       tournament?.status ?? TournamentStatus.Draft,
     );
 

@@ -2,6 +2,27 @@
   min-height: 100%;
 }
 
+.sidebar {
+  border-inline-end: 1px solid var(--ant-color-border-secondary);
+  overflow: hidden;
+  transition:
+    flex-basis 220ms ease,
+    max-width 220ms ease,
+    min-width 220ms ease,
+    width 220ms ease;
+
+  :global(.ant-layout-sider-children) {
+    overflow: hidden;
+  }
+}
+
+.collapsedSidebar {
+  flex: 0 0 80px !important;
+  max-width: 80px !important;
+  min-width: 80px !important;
+  width: 80px !important;
+}
+
 .content {
   display: flex;
   padding: var(--ant-size-ms);

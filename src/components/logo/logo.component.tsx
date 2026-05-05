@@ -9,8 +9,8 @@ import styles from './logo.styles.module.scss';
 
 export const Logo: FC = () => {
   return (
-    <Link to={AppRoute.HOME}>
-      <Space>
+    <Link className={styles.link} to={AppRoute.HOME}>
+      <Space align="center">
         <img className={styles.image} src={logoSrc} />
         <Typography.Title className={styles.title}>bccp</Typography.Title>
       </Space>

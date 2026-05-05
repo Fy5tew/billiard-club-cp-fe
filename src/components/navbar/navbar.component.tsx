@@ -6,7 +6,7 @@ import {
   TeamOutlined,
   TrophyOutlined,
 } from '@ant-design/icons';
-import { Menu } from 'antd';
+import { Menu, Tooltip } from 'antd';
 import type { ItemType, MenuItemType } from 'antd/es/menu/interface';
 import type { FC } from 'react';
 import { Link, useLocation } from 'react-router';
@@ -18,7 +18,11 @@ import { useCurrentUserStatisticsPermissions } from '@/hooks/current-user-statis
 import { useCurrentUserTournamentsPermissions } from '@/hooks/current-user-tournaments-permissions.hook';
 import { useCurrentUserUsersPermissions } from '@/hooks/current-user-users-permissions.hook';
 
-export const Navbar: FC = () => {
+import styles from './navbar.styles.module.scss';
+import type { NavbarItem, NavbarProps } from './navbar.types';
+import { getCollapsedNavItemClassName } from './navbar.utils';
+
+export const Navbar: FC<NavbarProps> = ({ isCollapsed }) => {
   const location = useLocation();
   const { canViewUsers } = useCurrentUserUsersPermissions();
   const { canViewStatistics } = useCurrentUserStatisticsPermissions();
@@ -31,52 +35,98 @@ export const Navbar: FC = () => {
     canStartTournament,
   } = useCurrentUserTournamentsPermissions();
 
-  const menuItems: ItemType<MenuItemType>[] = [
+  const availableNavbarItems: Array<NavbarItem | false> = [
     {
       key: AppRoute.HOME,
       icon: <HomeOutlined />,
-      label: <Link to={AppRoute.HOME}>Главная</Link>,
+      label: 'Главная',
+      path: AppRoute.HOME,
     },
     canViewTables && {
       key: AppRoute.BILLIARD_TABLES,
       icon: <AppstoreOutlined />,
-      label: <Link to={AppRoute.BILLIARD_TABLES}>Столы</Link>,
+      label: 'Столы',
+      path: AppRoute.BILLIARD_TABLES,
     },
     canViewBookings && {
       key: AppRoute.BOOKINGS,
       icon: <SolutionOutlined />,
-      label: <Link to={AppRoute.BOOKINGS}>Бронирования</Link>,
+      label: 'Бронирования',
+      path: AppRoute.BOOKINGS,
     },
     canViewTournamentList && {
       key: AppRoute.TOURNAMENTS,
       icon: <TrophyOutlined />,
-      label: <Link to={AppRoute.TOURNAMENTS}>Турниры</Link>,
+      label: 'Турниры',
+      path: AppRoute.TOURNAMENTS,
     },
     canViewSelfBookings &&
       !canViewBookings && {
         key: AppRoute.MY_BOOKINGS,
         icon: <SolutionOutlined />,
-        label: <Link to={AppRoute.MY_BOOKINGS}>Мои бронирования</Link>,
+        label: 'Мои бронирования',
+        path: AppRoute.MY_BOOKINGS,
       },
     canViewOwnTournamentRegistrations &&
       !canStartTournament && {
         key: AppRoute.MY_TOURNAMENT_REGISTRATIONS,
         icon: <TrophyOutlined />,
-        label: (
-          <Link to={AppRoute.MY_TOURNAMENT_REGISTRATIONS}>Мои турниры</Link>
-        ),
+        label: 'Мои турниры',
+        path: AppRoute.MY_TOURNAMENT_REGISTRATIONS,
       },
     canViewUsers && {
       key: AppRoute.USERS,
       icon: <TeamOutlined />,
-      label: <Link to={AppRoute.USERS}>Пользователи</Link>,
+      label: 'Пользователи',
+      path: AppRoute.USERS,
     },
     canViewStatistics && {
       key: AppRoute.STATISTICS,
       icon: <BarChartOutlined />,
-      label: <Link to={AppRoute.STATISTICS}>Статистика</Link>,
+      label: 'Статистика',
+      path: AppRoute.STATISTICS,
     },
-  ].filter((item) => !!item);
+  ];
+  const navbarItems = availableNavbarItems.filter(
+    (item): item is NavbarItem => !!item,
+  );
 
-  return <Menu items={menuItems} selectedKeys={[location.pathname]} />;
+  const menuItems: ItemType<MenuItemType>[] = navbarItems.map((item) => ({
+    key: item.key,
+    icon: item.icon,
+    label: <Link to={item.path}>{item.label}</Link>,
+  }));
+  const expandedNavClassName = isCollapsed
+    ? `${styles.expandedNav} ${styles.navHidden}`
+    : `${styles.expandedNav} ${styles.navVisible}`;
+  const collapsedNavClassName = isCollapsed
+    ? `${styles.collapsedNav} ${styles.navVisible}`
+    : `${styles.collapsedNav} ${styles.navHidden}`;
+
+  const collapsedItems = navbarItems.map((item) => {
+    const isActive = location.pathname === item.path;
+    const itemClassName = getCollapsedNavItemClassName(isActive);
+
+    return (
+      <Tooltip key={item.key} placement="right" title={item.label}>
+        <Link aria-label={item.label} className={itemClassName} to={item.path}>
+          {item.icon}
+        </Link>
+      </Tooltip>
+    );
+  });
+
+  return (
+    <nav className={styles.navbar}>
+      <div className={expandedNavClassName}>
+        <Menu
+          className={styles.menu}
+          items={menuItems}
+          mode="inline"
+          selectedKeys={[location.pathname]}
+        />
+      </div>
+      <div className={collapsedNavClassName}>{collapsedItems}</div>
+    </nav>
+  );
 };

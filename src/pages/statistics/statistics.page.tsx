@@ -158,7 +158,7 @@ export const StatisticsPage: FC = () => {
             {shouldShowDateRangeInSubtitle && selectedTableRoute && (
               <span className={styles.subtitleSeparator}>·</span>
             )}
-            {selectedTableRoute && (
+            {selectedTable && selectedTableRoute && (
               <Link className={styles.subtitleLink} to={selectedTableRoute}>
                 стол "{selectedTable.title}"
               </Link>

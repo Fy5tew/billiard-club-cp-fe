@@ -22,6 +22,11 @@ import { registrationStatusToText } from '@/utils/registration-status-to-text.ut
 import styles from './tournament-registration-table.styles.module.scss';
 import type { TournamentRegistrationTableProps } from './tournament-registration-table.types';
 
+const REJECTABLE_REGISTRATION_STATUSES: TournamentRegistrationStatus[] = [
+  TournamentRegistrationStatus.Pending,
+  TournamentRegistrationStatus.Approved,
+];
+
 export const TournamentRegistrationTable: FC<
   TournamentRegistrationTableProps
 > = ({
@@ -51,10 +56,7 @@ export const TournamentRegistrationTable: FC<
   const canRejectRegistration = (registration: TournamentRegistrationDto) => {
     return (
       isBeforeRegistrationDeadline &&
-      [
-        TournamentRegistrationStatus.Pending,
-        TournamentRegistrationStatus.Approved,
-      ].includes(registration.status)
+      REJECTABLE_REGISTRATION_STATUSES.includes(registration.status)
     );
   };
 

@@ -1,8 +1,15 @@
+.link {
+  align-items: center;
+  display: flex;
+}
+
 .image {
+  display: block;
   width: 35px;
   aspect-ratio: 1/1;
 }
 
 .title {
+  line-height: 1 !important;
   margin: 0 !important;
 }

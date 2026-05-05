@@ -43,7 +43,7 @@ export const BilliardTablePhotoManager: FC<BilliardTablePhotoManagerProps> = ({
   }) => {
     const files = fileList
       .map((file) => file.originFileObj)
-      .filter((file): file is File => file instanceof File);
+      .filter((file): file is NonNullable<typeof file> => !!file);
 
     if (!files.length) {
       return;

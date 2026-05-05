@@ -18,11 +18,11 @@ export const tournamentFormSchema = z
     startAt: requiredDate,
     endAt: requiredDate,
     registrationDeadline: requiredDate,
-    maxParticipants: z.coerce
+    maxParticipants: z
       .number('Введите число')
       .int('Введите целое число')
       .gt(0, 'Количество участников должно быть больше 0'),
-    entryFee: z.coerce
+    entryFee: z
       .number('Введите число')
       .gte(0, 'Взнос не может быть отрицательным'),
     format: z

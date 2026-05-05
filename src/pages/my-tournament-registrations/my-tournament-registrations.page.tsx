@@ -14,6 +14,11 @@ import { registrationStatusToText } from '@/utils/registration-status-to-text.ut
 
 import styles from './my-tournament-registrations.styles.module.scss';
 
+const CANCELABLE_REGISTRATION_STATUSES: TournamentRegistrationStatus[] = [
+  TournamentRegistrationStatus.Pending,
+  TournamentRegistrationStatus.Approved,
+];
+
 export const MyTournamentRegistrationsPage: FC = () => {
   const navigate = useNavigate();
   const {
@@ -47,10 +52,9 @@ export const MyTournamentRegistrationsPage: FC = () => {
           const tournament = tournaments?.find(
             (item) => item.id === registration.tournamentId,
           );
-          const canCancel = [
-            TournamentRegistrationStatus.Pending,
-            TournamentRegistrationStatus.Approved,
-          ].includes(registration.status);
+          const canCancel = CANCELABLE_REGISTRATION_STATUSES.includes(
+            registration.status,
+          );
 
           return (
             <List.Item
