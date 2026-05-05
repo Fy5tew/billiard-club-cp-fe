@@ -13,6 +13,7 @@ export const ApiPath = {
   USER_PROFILE: '/users/:id',
   USER_PROFILE_PHOTO: 'users/:id/photo',
   TABLES: '/tables',
+  TABLES_SIMPLIFIED: '/tables/simplified',
   TABLE: '/tables/:id',
   TABLE_STATUS: '/tables/:id/status',
   TABLE_PHOTOS: '/tables/:id/photos',
@@ -49,6 +50,12 @@ export const ApiPath = {
   TOURNAMENT_REGISTRATION_REJECT: '/tournaments/registrations/:id/reject',
   TOURNAMENT_REGISTRATION_ATTENDED: '/tournaments/registrations/:id/attended',
   TOURNAMENT_REGISTRATION_NO_SHOW: '/tournaments/registrations/:id/no-show',
+  STATISTICS_DASHBOARD: '/statistics/dashboard',
+  STATISTICS_KPI: '/statistics/kpi',
+  STATISTICS_REVENUE_CHART: '/statistics/revenue-chart',
+  STATISTICS_BOOKINGS_CHART: '/statistics/bookings-chart',
+  STATISTICS_PEAK_HOURS: '/statistics/peak-hours',
+  STATISTICS_TABLE_UTILIZATION: '/statistics/table-utilization',
 } as const;
 
 export type ApiPath = EnumValue<typeof ApiPath>;

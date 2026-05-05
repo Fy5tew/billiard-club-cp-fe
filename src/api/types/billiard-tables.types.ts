@@ -40,6 +40,11 @@ export type BilliardTableResponseBody = {
   photos: BilliardTablePhotoResponseBody[];
 };
 
+export type SimplifiedBilliardTableResponseBody = Pick<
+  BilliardTableResponseBody,
+  'id' | 'title'
+>;
+
 export type CreateBilliardTableRequestBody = {
   title: string;
   description: string;

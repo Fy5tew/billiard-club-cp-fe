@@ -6,6 +6,7 @@ import type {
   BilliardTableResponseBody,
   CreateBilliardTableRequestBody,
   ReorderBilliardTablePhotosRequestBody,
+  SimplifiedBilliardTableResponseBody,
   UpdateBilliardTableRequestBody,
   UpdateBilliardTableStatusRequestBody,
 } from '../types/billiard-tables.types';
@@ -27,6 +28,15 @@ export class BilliardTablesService extends BaseService {
   ): Promise<BilliardTableResponseBody[]> {
     return await this.httpClient.get<BilliardTableResponseBody[]>(
       ApiPath.TABLES,
+      options,
+    );
+  }
+
+  public async getTablesSimplified(
+    options?: RequestOptions,
+  ): Promise<SimplifiedBilliardTableResponseBody[]> {
+    return await this.httpClient.get<SimplifiedBilliardTableResponseBody[]>(
+      ApiPath.TABLES_SIMPLIFIED,
       options,
     );
   }

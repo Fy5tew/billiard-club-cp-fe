@@ -13,6 +13,7 @@ export const useCreateBilliardTable = () => {
     },
     onSuccess: async () => {
       await queryClient.refetchQueries({ queryKey: ['tables'] });
+      await queryClient.refetchQueries({ queryKey: ['tables-simplified'] });
     },
   });
 };

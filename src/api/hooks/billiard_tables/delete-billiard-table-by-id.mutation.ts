@@ -13,6 +13,7 @@ export const useDeleteBilliardTableById = (id: BilliardTableId) => {
     },
     onSuccess: async () => {
       await queryClient.refetchQueries({ queryKey: ['tables'] });
+      await queryClient.refetchQueries({ queryKey: ['tables-simplified'] });
       await queryClient.removeQueries({ queryKey: ['tables', id] });
     },
   });

@@ -1,6 +1,7 @@
 import {
   AppstoreOutlined,
-  HomeFilled,
+  BarChartOutlined,
+  HomeOutlined,
   SolutionOutlined,
   TeamOutlined,
   TrophyOutlined,
@@ -8,18 +9,19 @@ import {
 import { Menu } from 'antd';
 import type { ItemType, MenuItemType } from 'antd/es/menu/interface';
 import type { FC } from 'react';
-import { useLocation } from 'react-router';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 
 import { AppRoute } from '@/constants/app-route.constants';
 import { useCurrentUserBilliardTablesPermissions } from '@/hooks/current-user-billiard-tables-permissions.hook';
 import { useCurrentUserBookingsPermissions } from '@/hooks/current-user-bookings-permissions.hook';
+import { useCurrentUserStatisticsPermissions } from '@/hooks/current-user-statistics-permissions.hook';
 import { useCurrentUserTournamentsPermissions } from '@/hooks/current-user-tournaments-permissions.hook';
 import { useCurrentUserUsersPermissions } from '@/hooks/current-user-users-permissions.hook';
 
 export const Navbar: FC = () => {
   const location = useLocation();
   const { canViewUsers } = useCurrentUserUsersPermissions();
+  const { canViewStatistics } = useCurrentUserStatisticsPermissions();
   const { canViewTables } = useCurrentUserBilliardTablesPermissions();
   const { canViewSelfBookings, canViewBookings } =
     useCurrentUserBookingsPermissions();
@@ -32,7 +34,7 @@ export const Navbar: FC = () => {
   const menuItems: ItemType<MenuItemType>[] = [
     {
       key: AppRoute.HOME,
-      icon: <HomeFilled />,
+      icon: <HomeOutlined />,
       label: <Link to={AppRoute.HOME}>Главная</Link>,
     },
     canViewTables && {
@@ -54,7 +56,7 @@ export const Navbar: FC = () => {
       !canViewBookings && {
         key: AppRoute.MY_BOOKINGS,
         icon: <SolutionOutlined />,
-        label: <Link to={AppRoute.MY_BOOKINGS}>Мои Бронирования</Link>,
+        label: <Link to={AppRoute.MY_BOOKINGS}>Мои бронирования</Link>,
       },
     canViewOwnTournamentRegistrations &&
       !canStartTournament && {
@@ -68,6 +70,11 @@ export const Navbar: FC = () => {
       key: AppRoute.USERS,
       icon: <TeamOutlined />,
       label: <Link to={AppRoute.USERS}>Пользователи</Link>,
+    },
+    canViewStatistics && {
+      key: AppRoute.STATISTICS,
+      icon: <BarChartOutlined />,
+      label: <Link to={AppRoute.STATISTICS}>Статистика</Link>,
     },
   ].filter((item) => !!item);
 

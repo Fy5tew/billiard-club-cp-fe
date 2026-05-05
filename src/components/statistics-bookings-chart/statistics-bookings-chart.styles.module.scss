@@ -1,0 +1,90 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 20px;
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 8px;
+  background: var(--ant-color-bg-container);
+}
+
+.chart {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  width: 100%;
+  height: 220px;
+  margin-top: 8px;
+  padding: 0;
+}
+
+.emptyState {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 272px;
+  margin-top: 8px;
+}
+
+.emptyState :global(.ant-empty) {
+  margin: 0;
+}
+
+.barGroup {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 0;
+  height: 100%;
+}
+
+.barTrack {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  width: 100%;
+  min-width: 8px;
+  border-radius: 6px;
+  background: #f0f2f5;
+}
+
+.bar {
+  width: 100%;
+  border-radius: 6px 6px 0 0;
+  background: #52c41a;
+}
+
+.axisLabels {
+  display: flex;
+  gap: 8px;
+  min-height: 18px;
+  margin-top: 10px;
+  margin-bottom: 8px;
+  color: var(--ant-color-text-tertiary);
+  font-size: 12px;
+}
+
+.axisLabels span {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: visible;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.hiddenAxisLabel {
+  visibility: hidden;
+}
+
+.tooltip :global(.ant-tooltip-inner) {
+  min-width: 168px;
+  padding: 8px 10px;
+}
+
+.tooltipContent {
+  display: grid;
+  gap: 2px;
+  line-height: 1.35;
+}

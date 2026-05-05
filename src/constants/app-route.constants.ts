@@ -23,6 +23,7 @@ export const AppRoute = {
   MY_TOURNAMENT_REGISTRATIONS: '/tournaments/my/registrations',
   CREATE_TOURNAMENT: '/tournaments/create',
   EDIT_TOURNAMENT: '/tournaments/:id/edit',
+  STATISTICS: '/admin/statistics',
   NOT_FOUND: '/404',
   FORBIDDEN: '/403',
 } as const;

@@ -1,0 +1,60 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 8px;
+  background: var(--ant-color-bg-container);
+}
+
+.grid {
+  overflow-x: auto;
+}
+
+.emptyState {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  margin-top: 8px;
+}
+
+.emptyState :global(.ant-empty) {
+  margin: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 44px repeat(24, minmax(18px, 1fr));
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.hour {
+  display: none;
+}
+
+.weekday {
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 12px;
+  line-height: 22px;
+}
+
+.cell {
+  height: 22px;
+  min-width: 18px;
+  border-radius: 4px;
+  background: #1677ff;
+}
+
+.tooltip :global(.ant-tooltip-inner) {
+  min-width: 168px;
+  padding: 8px 10px;
+}
+
+.tooltipContent {
+  display: grid;
+  gap: 2px;
+  line-height: 1.35;
+}

@@ -16,6 +16,7 @@ export const useUpdateBilliardTableById = (id: BilliardTableId) => {
     },
     onSuccess: async () => {
       await queryClient.refetchQueries({ queryKey: ['tables'] });
+      await queryClient.refetchQueries({ queryKey: ['tables-simplified'] });
       await queryClient.refetchQueries({ queryKey: ['tables', id] });
     },
   });

@@ -1,0 +1,65 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 8px;
+  background: var(--ant-color-bg-container);
+}
+
+.profitability {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.emptyState {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  margin-top: 8px;
+}
+
+.emptyState :global(.ant-empty) {
+  margin: 0;
+}
+
+.profitabilityRow {
+  display: grid;
+  grid-template-columns: minmax(120px, 180px) 1fr 92px;
+  align-items: center;
+  gap: 12px;
+}
+
+.tableName,
+.revenue {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tableLink {
+  overflow: hidden;
+  color: inherit;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-decoration: underline;
+}
+
+.track {
+  height: 10px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #f0f2f5;
+}
+
+.bar {
+  height: 100%;
+  border-radius: 6px;
+  background: #faad14;
+}

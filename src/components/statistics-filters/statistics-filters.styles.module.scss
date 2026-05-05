@@ -1,0 +1,79 @@
+.panel {
+  display: grid;
+  gap: 20px;
+  padding-top: 4px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.periodField {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  color: var(--ant-color-text-secondary);
+  font-size: 13px;
+}
+
+.presets {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.presetGroups {
+  display: grid;
+  gap: 10px;
+}
+
+.presetGroup {
+  display: grid;
+  align-content: start;
+  align-items: center;
+}
+
+.presetButton {
+  width: 100%;
+  height: auto;
+  min-height: 36px;
+  padding-right: 10px;
+  padding-left: 10px;
+  white-space: normal;
+}
+
+.fieldsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: end;
+}
+
+.control {
+  width: 100%;
+}
+
+.range {
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .presetGroup {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .presets {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .fieldsGrid {
+    grid-template-columns: 1fr;
+  }
+}

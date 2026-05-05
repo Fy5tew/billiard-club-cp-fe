@@ -24,6 +24,7 @@ import { MyTournamentRegistrationsPage } from './pages/my-tournament-registratio
 import { NotFoundPage } from './pages/not-found';
 import { ProfilePage } from './pages/profile';
 import { RegisterPage } from './pages/register';
+import { StatisticsPage } from './pages/statistics';
 import { TournamentPage } from './pages/tournament';
 import { TournamentsPage } from './pages/tournaments';
 import { UserPage } from './pages/user';
@@ -88,6 +89,7 @@ export const routes = (
             path={AppRoute.EDIT_TOURNAMENT}
             element={<EditTournamentPage />}
           />
+          <Route path={AppRoute.STATISTICS} element={<StatisticsPage />} />
         </Route>
       </Route>
 
