@@ -1,0 +1,445 @@
+$slot-edge-size: 5px;
+$slot-marker-width: 18px;
+
+@mixin slot-side-borders($color) {
+  box-shadow:
+    inset 1px 0 0 $color,
+    inset -1px 0 0 $color;
+}
+
+@mixin slot-edge-marker($angle, $position, $marker-color, $background-color) {
+  background:
+    linear-gradient($angle, $marker-color 0 50%, transparent 50%) $position /
+      $slot-marker-width 100% no-repeat,
+    $background-color;
+}
+
+@mixin slot-top-edge($border-color, $edge-color) {
+  @include slot-side-borders($border-color);
+  box-shadow:
+    inset 1px 0 0 $border-color,
+    inset -1px 0 0 $border-color,
+    inset 0 $slot-edge-size 0 $edge-color;
+}
+
+@mixin slot-bottom-edge($border-color, $edge-color) {
+  @include slot-side-borders($border-color);
+  box-shadow:
+    inset 1px 0 0 $border-color,
+    inset -1px 0 0 $border-color,
+    inset 0 -#{$slot-edge-size} 0 $edge-color;
+}
+
+.selector {
+  display: grid;
+  gap: 10px;
+}
+
+.summary {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.legendItem {
+  align-items: center;
+  color: var(--ant-color-text-secondary);
+  display: inline-flex;
+  font-size: 12px;
+  gap: 6px;
+}
+
+.legendMark {
+  border-radius: 4px;
+  display: inline-block;
+  height: 10px;
+  width: 18px;
+}
+
+.legendAvailable {
+  background: var(--ant-color-fill-secondary);
+}
+
+.legendBooked {
+  background: var(--ant-color-error);
+}
+
+.legendSelected {
+  background: var(--ant-color-primary);
+}
+
+.hint {
+  align-items: center;
+  background: var(--ant-color-warning-bg);
+  border: 1px solid var(--ant-color-warning-border);
+  border-radius: 6px;
+  color: var(--ant-color-warning-text);
+  display: inline-flex;
+  font-size: 12px;
+  gap: 6px;
+  padding: 8px 10px;
+}
+
+.hintIcon {
+  color: var(--ant-color-warning);
+  flex: 0 0 auto;
+}
+
+.gridWrapper {
+  background: var(--ant-color-bg-container);
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 8px;
+  display: grid;
+  gap: 6px;
+  overflow-x: hidden;
+  padding: 8px 10px 10px;
+}
+
+.timeHeader {
+  align-items: center;
+  background: var(--ant-color-bg-container);
+  display: grid;
+  gap: 4px;
+  grid-template-columns: 28px minmax(0, 1fr);
+}
+
+.hourLabels {
+  color: var(--ant-color-text-tertiary);
+  display: grid;
+  font-size: 10px;
+  font-weight: 500;
+  gap: 4px;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  text-align: center;
+}
+
+.minuteGrid {
+  display: grid;
+  gap: 4px;
+}
+
+.minuteRow {
+  align-items: center;
+  display: grid;
+  gap: 4px;
+  grid-template-columns: 28px minmax(0, 1fr);
+}
+
+.minuteLabel {
+  color: var(--ant-color-text-tertiary);
+  font-size: 10px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.minuteSlots {
+  display: grid;
+  gap: 4px;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+.slot {
+  appearance: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: not-allowed;
+  height: 22px;
+  padding: 0;
+  position: relative;
+  transition:
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+
+  &::before,
+  &::after {
+    background: transparent;
+    content: '';
+    height: 4px;
+    left: 0;
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+  }
+
+  &::before {
+    top: -4px;
+  }
+
+  &::after {
+    bottom: -4px;
+  }
+}
+
+.emptySlot {
+  min-height: 22px;
+}
+
+.availableSlot {
+  background: var(--ant-color-fill-secondary);
+  box-shadow: inset 0 0 0 1px var(--ant-color-border-secondary);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--ant-color-fill);
+    transform: translateY(-1px);
+  }
+}
+
+.bookedSlot {
+  background: var(--ant-color-error-bg);
+  @include slot-side-borders(var(--ant-color-error-border));
+}
+
+.bookedStartSlot,
+.bookedEndSlot {
+  background: var(--ant-color-error-bg);
+  @include slot-side-borders(var(--ant-color-error-border));
+}
+
+.bookedStartSlot {
+  @include slot-edge-marker(
+    135deg,
+    left top,
+    var(--ant-color-error),
+    var(--ant-color-error-bg)
+  );
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  @include slot-top-edge(var(--ant-color-error-border), var(--ant-color-error));
+}
+
+.bookedEndSlot {
+  @include slot-edge-marker(
+    315deg,
+    right bottom,
+    var(--ant-color-error),
+    var(--ant-color-error-bg)
+  );
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  @include slot-bottom-edge(
+    var(--ant-color-error-border),
+    var(--ant-color-error)
+  );
+}
+
+.bookedMiddleSlot {
+  background: var(--ant-color-error-bg);
+  border-radius: 0;
+  @include slot-side-borders(var(--ant-color-error-border));
+}
+
+.bookedConnectedBeforeSlot {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+
+  &::before {
+    background: var(--ant-color-error-bg);
+    @include slot-side-borders(var(--ant-color-error-border));
+  }
+}
+
+.bookedConnectedAfterSlot {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+
+  &::after {
+    background: var(--ant-color-error-bg);
+    @include slot-side-borders(var(--ant-color-error-border));
+  }
+}
+
+.pastSlot {
+  background: var(--ant-color-fill-quaternary);
+}
+
+.selectedSlot {
+  background: var(--ant-color-primary);
+  box-shadow: inset 0 0 0 1px var(--ant-color-primary);
+}
+
+.selectedMiddleSlot {
+  background: var(--ant-color-primary-bg);
+  border-radius: 0;
+  @include slot-side-borders(var(--ant-color-primary-border));
+
+  &:hover {
+    background: var(--ant-color-primary-bg-hover);
+  }
+}
+
+.selectedStartSlot {
+  @include slot-edge-marker(
+    135deg,
+    left top,
+    var(--ant-color-primary-active),
+    var(--ant-color-primary-bg)
+  );
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  @include slot-top-edge(
+    var(--ant-color-primary-border),
+    var(--ant-color-primary-active)
+  );
+
+  &:hover {
+    @include slot-edge-marker(
+      135deg,
+      left top,
+      var(--ant-color-primary-active),
+      var(--ant-color-primary-bg-hover)
+    );
+    @include slot-top-edge(
+      var(--ant-color-primary-border),
+      var(--ant-color-primary-active)
+    );
+    transform: none;
+  }
+}
+
+.selectedEndSlot {
+  @include slot-edge-marker(
+    315deg,
+    right bottom,
+    var(--ant-color-primary-active),
+    var(--ant-color-primary-bg)
+  );
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  @include slot-bottom-edge(
+    var(--ant-color-primary-border),
+    var(--ant-color-primary-active)
+  );
+
+  &:hover {
+    @include slot-edge-marker(
+      315deg,
+      right bottom,
+      var(--ant-color-primary-active),
+      var(--ant-color-primary-bg-hover)
+    );
+    @include slot-bottom-edge(
+      var(--ant-color-primary-border),
+      var(--ant-color-primary-active)
+    );
+    transform: none;
+  }
+}
+
+.selectedConnectedBeforeSlot {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+
+  &::before {
+    background: var(--ant-color-primary-bg);
+    @include slot-side-borders(var(--ant-color-primary-border));
+  }
+}
+
+.selectionPreviewSlot {
+  background: var(--ant-color-primary-bg);
+  box-shadow: inset 0 0 0 1px var(--ant-color-primary-border);
+
+  &:hover {
+    background: var(--ant-color-primary-bg-hover);
+    transform: none;
+  }
+}
+
+.selectionStartSlot {
+  @include slot-edge-marker(
+    135deg,
+    left top,
+    var(--ant-color-primary-active),
+    var(--ant-color-primary-bg)
+  );
+  @include slot-top-edge(
+    var(--ant-color-primary-border),
+    var(--ant-color-primary-active)
+  );
+
+  &:hover {
+    @include slot-edge-marker(
+      135deg,
+      left top,
+      var(--ant-color-primary-active),
+      var(--ant-color-primary-bg-hover)
+    );
+    transform: none;
+  }
+}
+
+.selectedStartSlot.selectionStartSlot {
+  @include slot-top-edge(
+    var(--ant-color-primary-border),
+    var(--ant-color-primary-active)
+  );
+}
+
+.selectedSlot:hover,
+.selectedMiddleSlot:hover,
+.selectedStartSlot:hover,
+.selectedEndSlot:hover {
+  transform: none;
+}
+
+.selectedConnectedAfterSlot {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+
+  &::after {
+    background: var(--ant-color-primary-bg);
+    @include slot-side-borders(var(--ant-color-primary-border));
+  }
+}
+
+.tooltipContent {
+  display: grid;
+  gap: 2px;
+  line-height: 1.35;
+}
+
+.loadingSlot {
+  animation: slot-loading-pulse 1.2s ease-in-out infinite;
+  background: linear-gradient(
+    90deg,
+    var(--ant-color-fill-secondary) 0%,
+    var(--ant-color-fill) 50%,
+    var(--ant-color-fill-secondary) 100%
+  );
+  background-size: 200% 100%;
+  border-radius: 4px;
+  display: block;
+  height: 22px;
+}
+
+@keyframes slot-loading-pulse {
+  0% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+@media (max-width: 640px) {
+  .gridWrapper {
+    overflow-x: auto;
+  }
+
+  .hourLabels,
+  .minuteSlots {
+    grid-auto-columns: minmax(32px, 1fr);
+  }
+}

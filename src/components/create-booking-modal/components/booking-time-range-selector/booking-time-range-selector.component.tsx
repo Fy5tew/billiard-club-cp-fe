@@ -1,134 +1,373 @@
-import { Form, TimePicker } from 'antd';
-import dayjs, { Dayjs } from 'dayjs';
+import { InfoCircleOutlined } from '@ant-design/icons';
+import { Form, Typography } from 'antd';
+import dayjs from 'dayjs';
 import type { FC } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useBookedSlotsForBilliardTable } from '@/api/hooks/bookings/booked-slots-for-billiard-table.query';
 
-import type { BookingTimeRangeSelectorProps } from './booking-time-range-selector.types';
+import { BookingTimeRangeSelectorSummary } from './booking-time-range-selector-summary.component';
+import {
+  BOOKING_MAX_DURATION_HOURS,
+  BOOKING_MAX_DURATION_MINUTES,
+  BOOKING_MIN_DURATION_MINUTES,
+  BOOKING_SLOT_STEP_MINUTES,
+  BOOKING_WORK_END_MINUTES,
+} from './booking-time-range-selector.constants';
+import styles from './booking-time-range-selector.styles.module.scss';
+import type {
+  BookingTimeRangeSelectorProps,
+  BookingTimeRangeValue,
+} from './booking-time-range-selector.types';
+import {
+  createBookingTime,
+  formatBookingSlotTime,
+  getBookedSlotVisualState,
+  getBookingRangeSummary,
+  getBookingSlotCellClassName,
+  getBookingSlotTooltipStatus,
+  getBookingTimeMinutes,
+  getSelectedSlotVisualState,
+  getVisibleBookingHourSlotGroups,
+  isBookingRangeAvailable,
+  isBookingSlotInRange,
+  isBookingSlotPast,
+  mapBookedSlotsToRanges,
+} from './booking-time-range-selector.utils';
+import { BookingTimeRangeSlotButton } from './booking-time-range-slot-button.component';
 import type { CreateBookingForm } from '../../create-booking-modal.types';
 
-const WORK_START_HOUR = 9;
-const WORK_END_HOUR = 24;
+const quarterLabels = [':00', ':15', ':30', ':45'];
+
+const TimeRangeFormField: FC = () => {
+  return null;
+};
+
+const renderLoadingMinuteRow = (quarterLabel: string, hourLabels: string[]) => {
+  return (
+    <div className={styles.minuteRow} key={quarterLabel}>
+      <span className={styles.minuteLabel}>{quarterLabel}</span>
+      <div className={styles.minuteSlots}>
+        {hourLabels.map((hourLabel) => (
+          <span
+            className={styles.loadingSlot}
+            key={`${hourLabel}-${quarterLabel}`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+};
 
 export const BookingTimeRangeSelector: FC<BookingTimeRangeSelectorProps> = ({
   tableId,
 }) => {
   const form = Form.useFormInstance<CreateBookingForm>();
+  const [hoveredEndMinutes, setHoveredEndMinutes] = useState<number | null>(
+    null,
+  );
+  const selectedDate =
+    Form.useWatch('date', form) ?? form.getFieldValue('date') ?? dayjs();
+  const rawRangeValue = Form.useWatch(
+    'timeRange',
+    form,
+  ) as BookingTimeRangeValue;
+  const rawRangeEndMinutes = rawRangeValue?.[1]
+    ? getBookingTimeMinutes(rawRangeValue[1], selectedDate)
+    : null;
+  const rangeValue =
+    rawRangeValue?.[0] &&
+    rawRangeValue[0].isSame(selectedDate, 'day') &&
+    (!rawRangeValue[1] ||
+      rawRangeValue[1].isSame(selectedDate, 'day') ||
+      rawRangeEndMinutes === BOOKING_WORK_END_MINUTES)
+      ? rawRangeValue
+      : null;
+  const {
+    data: bookedSlots,
+    isFetching: isSlotsFetching,
+    isPending: isSlotsLoading,
+  } = useBookedSlotsForBilliardTable(tableId, {
+    date: selectedDate.toISOString(),
+  });
+  const bookedRanges = mapBookedSlotsToRanges(bookedSlots, selectedDate);
+  const hourSlotGroups = getVisibleBookingHourSlotGroups(selectedDate);
+  const hourLabels = hourSlotGroups.map(({ hourStartMinutes }) =>
+    formatBookingSlotTime(hourStartMinutes),
+  );
+  const selectedStartMinutes = rangeValue?.[0]
+    ? getBookingTimeMinutes(rangeValue[0], selectedDate)
+    : null;
+  const selectedEndMinutes = rangeValue?.[1]
+    ? getBookingTimeMinutes(rangeValue[1], selectedDate)
+    : null;
+  const previewEndMinutes =
+    selectedStartMinutes !== null &&
+    selectedEndMinutes === null &&
+    hoveredEndMinutes !== null &&
+    hoveredEndMinutes > selectedStartMinutes &&
+    isBookingRangeAvailable(
+      selectedStartMinutes,
+      hoveredEndMinutes,
+      selectedDate,
+      bookedRanges,
+      true,
+    )
+      ? hoveredEndMinutes
+      : null;
+  const rangeSummary = getBookingRangeSummary(rangeValue, selectedDate);
 
-  const rangeValue = Form.useWatch('timeRange', form);
-  const hasStartValue = !!rangeValue?.[0];
+  useEffect(() => {
+    setHoveredEndMinutes(null);
 
-  const { data: bookedSlots, isPending: isSlotsLoading } =
-    useBookedSlotsForBilliardTable(tableId, {
-      date: form.getFieldValue('date').toISOString(),
-    });
+    if (rawRangeValue?.[0] && !rawRangeValue[0].isSame(selectedDate, 'day')) {
+      form.setFieldValue('timeRange', null);
+    }
+  }, [form, rawRangeValue, selectedDate]);
 
-  const isDisabledTime = (
-    _: any,
-    type: 'start' | 'end',
-    info: { from?: Dayjs },
+  const setTimeRange = (startMinutes: number, endMinutes: number | null) => {
+    form.setFieldValue('timeRange', [
+      createBookingTime(selectedDate, startMinutes),
+      endMinutes === null ? null : createBookingTime(selectedDate, endMinutes),
+    ]);
+  };
+
+  const clearTimeRange = () => {
+    setHoveredEndMinutes(null);
+    form.setFieldValue('timeRange', null);
+  };
+
+  const handleSlotClick = (slotStartMinutes: number) => {
+    const slotEndMinutes = slotStartMinutes + BOOKING_SLOT_STEP_MINUTES;
+    const isAvailable = isBookingRangeAvailable(
+      slotStartMinutes,
+      slotEndMinutes,
+      selectedDate,
+      bookedRanges,
+    );
+
+    if (!isAvailable) {
+      return;
+    }
+
+    if (
+      selectedStartMinutes === slotStartMinutes &&
+      selectedEndMinutes === slotEndMinutes
+    ) {
+      clearTimeRange();
+      return;
+    }
+
+    if (
+      selectedStartMinutes === slotStartMinutes &&
+      selectedEndMinutes === null
+    ) {
+      clearTimeRange();
+      return;
+    }
+
+    if (selectedStartMinutes === null || selectedEndMinutes !== null) {
+      setHoveredEndMinutes(null);
+      setTimeRange(slotStartMinutes, null);
+      return;
+    }
+
+    if (slotStartMinutes < selectedStartMinutes) {
+      setHoveredEndMinutes(null);
+      setTimeRange(slotStartMinutes, null);
+      return;
+    }
+
+    const isRangeAvailable = isBookingRangeAvailable(
+      selectedStartMinutes,
+      slotEndMinutes,
+      selectedDate,
+      bookedRanges,
+      true,
+    );
+
+    if (!isRangeAvailable) {
+      setHoveredEndMinutes(null);
+      setTimeRange(slotStartMinutes, null);
+      return;
+    }
+
+    setHoveredEndMinutes(null);
+    setTimeRange(selectedStartMinutes, slotEndMinutes);
+  };
+
+  const validateTimeRange = async (
+    _: unknown,
+    value: BookingTimeRangeValue,
   ) => {
-    const currentDate = dayjs().utc(true);
-    const selectedDate: Dayjs = form.getFieldValue('date');
-    const selectedStartTime = info.from || form.getFieldValue('timeRange')?.[0];
+    if (!value?.[0] || !value[1]) {
+      throw new Error('Выберите интервал');
+    }
 
-    const isCurrentDay =
-      selectedDate && currentDate.isSame(selectedDate, 'day');
+    const startMinutes = getBookingTimeMinutes(value[0], selectedDate);
+    const endMinutes = getBookingTimeMinutes(value[1], selectedDate);
 
-    const bookedRanges =
-      bookedSlots?.map((slot) => ({
-        start:
-          dayjs.utc(slot.start).hour() * 60 + dayjs.utc(slot.start).minute(),
-        end: dayjs.utc(slot.end).hour() * 60 + dayjs.utc(slot.end).minute(),
-      })) || [];
+    if (endMinutes - startMinutes < BOOKING_MIN_DURATION_MINUTES) {
+      throw new Error(
+        `Минимальная длительность брони: ${BOOKING_MIN_DURATION_MINUTES} минут`,
+      );
+    }
 
-    const isTimePointDisabled = (totalMins: number) => {
-      if (totalMins < WORK_START_HOUR * 60 || totalMins >= WORK_END_HOUR * 60)
-        return true;
+    if (endMinutes - startMinutes > BOOKING_MAX_DURATION_MINUTES) {
+      throw new Error(
+        `Максимальная длительность брони: ${BOOKING_MAX_DURATION_HOURS} часов`,
+      );
+    }
 
-      if (
-        isCurrentDay &&
-        totalMins < currentDate.hour() * 60 + currentDate.minute()
+    if (
+      !isBookingRangeAvailable(
+        startMinutes,
+        endMinutes,
+        selectedDate,
+        bookedRanges,
+        true,
       )
-        return true;
+    ) {
+      throw new Error('Выберите доступный интервал');
+    }
+  };
 
-      if (type === 'start') {
-        return bookedRanges.some(
-          (slot) => totalMins >= slot.start && totalMins < slot.end,
-        );
-      } else {
-        if (!selectedStartTime) return false;
-        const startMins =
-          selectedStartTime.hour() * 60 + selectedStartTime.minute();
+  const renderSlot = (slotStartMinutes: number) => {
+    const slotEndMinutes = slotStartMinutes + BOOKING_SLOT_STEP_MINUTES;
+    const bookedRange = bookedRanges.find((range) =>
+      isBookingSlotInRange(
+        slotStartMinutes,
+        slotEndMinutes,
+        range.start,
+        range.end,
+      ),
+    );
+    const isPast = isBookingSlotPast(selectedDate, slotStartMinutes);
+    const isAvailable = isBookingRangeAvailable(
+      slotStartMinutes,
+      slotEndMinutes,
+      selectedDate,
+      bookedRanges,
+    );
+    const selectedSlotState = getSelectedSlotVisualState({
+      previewEndMinutes,
+      selectedEndMinutes,
+      selectedStartMinutes,
+      slotEndMinutes,
+      slotStartMinutes,
+    });
+    const bookedSlotState = getBookedSlotVisualState({
+      bookedRange,
+      slotEndMinutes,
+      slotStartMinutes,
+    });
+    const slotClassName = getBookingSlotCellClassName({
+      isAvailable,
+      isPast,
+      ...bookedSlotState,
+      ...selectedSlotState,
+    });
+    const tooltipStatus = getBookingSlotTooltipStatus(
+      bookedSlotState.isBooked,
+      isPast,
+      isAvailable,
+    );
+    const slotLabel = `${formatBookingSlotTime(
+      slotStartMinutes,
+    )} - ${formatBookingSlotTime(slotEndMinutes)}`;
 
-        if (totalMins <= startMins) return true;
+    return (
+      <BookingTimeRangeSlotButton
+        key={slotStartMinutes}
+        ariaLabel={`${slotLabel}: ${tooltipStatus}`}
+        className={slotClassName}
+        disabled={!isAvailable}
+        slotLabel={slotLabel}
+        tooltipStatus={tooltipStatus}
+        onMouseEnter={() => setHoveredEndMinutes(slotEndMinutes)}
+        onClick={() => handleSlotClick(slotStartMinutes)}
+      />
+    );
+  };
 
-        const nextBooking = bookedRanges
-          .filter((slot) => slot.start >= startMins)
-          .sort((a, b) => a.start - b.start)[0];
+  const renderMinuteRow = (quarterLabel: string, quarterIndex: number) => {
+    return (
+      <div className={styles.minuteRow} key={quarterLabel}>
+        <span className={styles.minuteLabel}>{quarterLabel}</span>
+        <div className={styles.minuteSlots}>
+          {hourSlotGroups.map(({ hourStartMinutes, slots }) => {
+            const slotStartMinutes = slots[quarterIndex];
 
-        if (nextBooking && totalMins > nextBooking.start) return true;
+            if (slotStartMinutes === undefined) {
+              return (
+                <span
+                  className={styles.emptySlot}
+                  key={`${hourStartMinutes}-${quarterLabel}`}
+                />
+              );
+            }
 
-        return bookedRanges.some(
-          (slot) => totalMins > slot.start && totalMins < slot.end,
-        );
-      }
-    };
-
-    return {
-      disabledHours: () => {
-        const hours = Array.from({ length: 24 }, (_, i) => i);
-        return hours.filter((h) => {
-          const possibleMinutes = [0, 15, 30, 45];
-          const hasAnyValidMinute = possibleMinutes.some(
-            (m) => !isTimePointDisabled(h * 60 + m),
-          );
-          return !hasAnyValidMinute;
-        });
-      },
-
-      disabledMinutes: (selectedHour: number) => {
-        const minutes = [0, 15, 30, 45];
-        return minutes.filter((m) =>
-          isTimePointDisabled(selectedHour * 60 + m),
-        );
-      },
-    };
+            return renderSlot(slotStartMinutes);
+          })}
+        </div>
+      </div>
+    );
   };
 
   return (
-    <Form.Item
-      name="timeRange"
-      label="Выберите время (9:00 - 23:30)"
-      rules={[
-        { required: true, message: 'Выберите интервал' },
-        {
-          validator: (_, value) => {
-            if (value && value[0] && value[1] && value[0].isSame(value[1])) {
-              return Promise.reject(
-                new Error('Время начала и конца не может совпадать'),
-              );
-            }
-            return Promise.resolve();
-          },
-        },
-      ]}
-    >
-      <TimePicker.RangePicker
-        format="HH:mm"
-        placeholder={['Начало бронирования', 'Конец бронирования']}
-        minuteStep={15}
-        disabledTime={isDisabledTime}
-        onCalendarChange={(values) => {
-          if (values && values[0] && !values[1]) {
-            form.setFieldValue('timeRange', [values[0], null]);
-          }
-        }}
-        allowClear={false}
-        disabled={isSlotsLoading || [false, !hasStartValue]}
-        hideDisabledOptions
-        style={{ width: '100%' }}
-      />
+    <Form.Item label="Выберите время">
+      <Form.Item
+        name="timeRange"
+        noStyle
+        rules={[{ validator: validateTimeRange }]}
+      >
+        <TimeRangeFormField />
+      </Form.Item>
+      <div className={styles.selector}>
+        <BookingTimeRangeSelectorSummary rangeSummary={rangeSummary} />
+        {isSlotsLoading || isSlotsFetching ? (
+          <div className={styles.gridWrapper}>
+            <div className={styles.timeHeader}>
+              <span />
+              <div className={styles.hourLabels}>
+                {hourLabels.map((hourLabel) => (
+                  <span key={hourLabel}>{hourLabel}</span>
+                ))}
+              </div>
+            </div>
+            <div className={styles.minuteGrid}>
+              {quarterLabels.map((quarterLabel) =>
+                renderLoadingMinuteRow(quarterLabel, hourLabels),
+              )}
+            </div>
+          </div>
+        ) : (
+          <div
+            className={styles.gridWrapper}
+            onMouseLeave={() => setHoveredEndMinutes(null)}
+          >
+            <div className={styles.timeHeader}>
+              <span />
+              <div className={styles.hourLabels}>
+                {hourSlotGroups.map(({ hourStartMinutes }) => (
+                  <span key={hourStartMinutes}>
+                    {formatBookingSlotTime(hourStartMinutes)}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className={styles.minuteGrid}>
+              {quarterLabels.map(renderMinuteRow)}
+            </div>
+          </div>
+        )}
+        <Typography.Text className={styles.hint} type="secondary">
+          <InfoCircleOutlined className={styles.hintIcon} />
+          Длительность бронирования может составлять от{' '}
+          {BOOKING_MIN_DURATION_MINUTES} минут до {BOOKING_MAX_DURATION_HOURS}{' '}
+          часов.
+        </Typography.Text>
+      </div>
     </Form.Item>
   );
 };

@@ -5,9 +5,11 @@ import type { FC } from 'react';
 import { useCreateBooking } from '@/api/hooks/bookings/create-booking.mutation';
 
 import type { CreateSelfBookingModalProps } from './create-self-booking-modal.types';
+import styles from '../../create-booking-modal.styles.module.scss';
 import type { CreateBookingForm } from '../../create-booking-modal.types';
 import { BookingDateSelector } from '../booking-date-selector/booking-date-selector.component';
 import { BookingTimeRangeSelector } from '../booking-time-range-selector/booking-time-range-selector.component';
+import { getBookingTimeMinutes } from '../booking-time-range-selector/booking-time-range-selector.utils';
 
 export const CreateSelfBookingModal: FC<CreateSelfBookingModalProps> = ({
   visible,
@@ -16,6 +18,9 @@ export const CreateSelfBookingModal: FC<CreateSelfBookingModalProps> = ({
   tableTitle,
 }) => {
   const [form] = Form.useForm<CreateBookingForm>();
+  const selectedDate =
+    Form.useWatch('date', form) ?? dayjs().utc(true).startOf('day');
+  const timeSelectorKey = selectedDate.format('YYYY-MM-DD');
 
   const { mutateAsync: createBooking, isPending: isMutationPending } =
     useCreateBooking();
@@ -27,14 +32,12 @@ export const CreateSelfBookingModal: FC<CreateSelfBookingModalProps> = ({
       const [startTime, endTime] = timeRange;
 
       const finalStart = dayjs(date)
-        .hour(startTime.hour())
-        .minute(startTime.minute())
+        .add(getBookingTimeMinutes(startTime, date), 'minute')
         .second(0)
         .utc(true);
 
       const finalEnd = dayjs(date)
-        .hour(endTime.hour())
-        .minute(endTime.minute())
+        .add(getBookingTimeMinutes(endTime, date), 'minute')
         .second(0)
         .utc(true);
 
@@ -58,6 +61,7 @@ export const CreateSelfBookingModal: FC<CreateSelfBookingModalProps> = ({
   return (
     <Modal
       title={`Забронировать '${tableTitle}'`}
+      className={styles.modal}
       open={visible}
       okText="Забронировать"
       onOk={handleOk}
@@ -65,7 +69,7 @@ export const CreateSelfBookingModal: FC<CreateSelfBookingModalProps> = ({
       onCancel={onCancel}
       confirmLoading={isMutationPending}
       destroyOnHidden
-      width={450}
+      width={720}
     >
       <Form
         form={form}
@@ -73,7 +77,7 @@ export const CreateSelfBookingModal: FC<CreateSelfBookingModalProps> = ({
         initialValues={{ date: dayjs().utc(true).startOf('day') }}
       >
         <BookingDateSelector />
-        <BookingTimeRangeSelector tableId={tableId} />
+        <BookingTimeRangeSelector key={timeSelectorKey} tableId={tableId} />
       </Form>
     </Modal>
   );
