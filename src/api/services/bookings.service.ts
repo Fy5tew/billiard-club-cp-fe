@@ -4,6 +4,7 @@ import type { BilliardTableId } from '../types/billiard-tables.types';
 import type {
   BookedSlotResponseBody,
   BookingId,
+  BookingsQueryParams,
   BookingResponseBody,
   CreateBookingManualRequestBody,
   CreateBookingRequestBody,
@@ -160,11 +161,12 @@ export class BookingsService extends BaseService {
   }
 
   public async getBookings(
+    params?: BookingsQueryParams,
     options?: RequestOptions,
   ): Promise<FullBookingResponseBody[]> {
     return await this.httpClient.get<FullBookingResponseBody[]>(
       ApiPath.BOOKINGS,
-      options,
+      { ...options, params },
     );
   }
 

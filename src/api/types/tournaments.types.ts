@@ -46,6 +46,17 @@ export type TournamentDto = {
   approvedRegistrationsCount: number;
 };
 
+export type TournamentsQueryParams = Partial<{
+  search: string;
+  status: TournamentStatus;
+  startDateFrom: string;
+  startDateTo: string;
+  registrationDeadlineFrom: string;
+  registrationDeadlineTo: string;
+  minEntryFee: number;
+  maxEntryFee: number;
+}>;
+
 export type CreateTournamentDto = Pick<
   TournamentDto,
   | 'title'

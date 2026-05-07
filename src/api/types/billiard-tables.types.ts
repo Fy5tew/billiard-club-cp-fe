@@ -45,6 +45,14 @@ export type SimplifiedBilliardTableResponseBody = Pick<
   'id' | 'title'
 >;
 
+export type BilliardTablesQueryParams = Partial<{
+  search: string;
+  status: BilliardTableStatus;
+  type: BilliardTableType;
+  minHourlyPrice: number;
+  maxHourlyPrice: number;
+}>;
+
 export type CreateBilliardTableRequestBody = {
   title: string;
   description: string;

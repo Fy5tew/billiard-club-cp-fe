@@ -1,18 +1,43 @@
-import { Card, Flex, List, Tabs, Typography, type TabsProps } from 'antd';
-import { useState, type FC } from 'react';
-import { useNavigate } from 'react-router';
+import {
+  Button,
+  Card,
+  Flex,
+  List,
+  Modal,
+  Tabs,
+  Typography,
+  type TabsProps,
+} from 'antd';
+import { useMemo, type FC } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
 
+import { useBilliardTablesSimplified } from '@/api/hooks/billiard_tables/billiard-tables-simplified.query';
 import { useBookings } from '@/api/hooks/bookings/bookings.query';
+import { useUsersSimplified } from '@/api/hooks/users/users-simplified.query';
 import {
   BookingStatus,
   type FullBookingResponseBody,
 } from '@/api/types/booking.types';
 import { BookingCard } from '@/components/booking-card';
+import { FilterButton } from '@/components/filter-button';
 import { Loader } from '@/components/loader';
 import { AppRoute } from '@/constants/app-route.constants';
+import { useListPageFilters } from '@/hooks/list-page-filters.hook';
 import { bookingStatusToText } from '@/utils/booking-status-to-text.util';
+import {
+  isValidMaxRangeValue,
+  isValidMinRangeValue,
+} from '@/utils/numeric-range-filter.util';
 
+import { BookingsFilters } from './bookings-filters.component';
 import styles from './bookings.styles.module.scss';
+import {
+  getBookingsFiltersFromSearchParams,
+  getDefaultBookingsFilters,
+  hasBookingsAdditionalFilters,
+  mapBookingsFiltersToQueryParams,
+  mapBookingsFiltersToSearchParams,
+} from './bookings.utils';
 
 const TABS: TabsProps['items'] = [
   {
@@ -39,18 +64,90 @@ const TABS: TabsProps['items'] = [
 
 export const BookingsPage: FC = () => {
   const navigate = useNavigate();
-  const { data: bookings, isPending, isError } = useBookings();
-  const [selectedTab, setSelectedTab] = useState<BookingStatus>(
-    BookingStatus.Pending,
+  const [searchParams, setSearchParams] = useSearchParams();
+  const searchParamsString = searchParams.toString();
+  const appliedFilters = useMemo(
+    () =>
+      getBookingsFiltersFromSearchParams(
+        new URLSearchParams(searchParamsString),
+      ),
+    [searchParamsString],
   );
+  const {
+    draftFilters,
+    isFiltersModalOpen,
+    setDraftFilters,
+    updateAppliedFilters,
+    handleFiltersApply,
+    handleFiltersModalClose,
+    handleFiltersModalOpen,
+    handleFiltersReset,
+  } = useListPageFilters({
+    appliedFilters,
+    getDefaultFilters: getDefaultBookingsFilters,
+    mapFiltersToSearchParams: mapBookingsFiltersToSearchParams,
+    setSearchParams,
+  });
+
+  const queryParams = useMemo(
+    () => mapBookingsFiltersToQueryParams(appliedFilters),
+    [appliedFilters],
+  );
+  const bookingsQuery = useBookings(queryParams);
+  const tablesQuery = useBilliardTablesSimplified();
+  const usersQuery = useUsersSimplified();
 
   const handleCardClick = ({ id }: FullBookingResponseBody) => {
     void navigate(AppRoute.BOOKING.replace(':id', id));
   };
 
-  const handleTabChange = (newTab: string) => {
-    setSelectedTab(Number(newTab) as BookingStatus);
+  const handleTabChange = (status: string) => {
+    updateAppliedFilters({
+      ...appliedFilters,
+      status: Number(status) as BookingStatus,
+    });
   };
+
+  const handleBilliardTableChange = (billiardTableId?: string) => {
+    setDraftFilters((current) => ({ ...current, billiardTableId }));
+  };
+
+  const handleUserChange = (userId?: string) => {
+    setDraftFilters((current) => ({ ...current, userId }));
+  };
+
+  const handleBookingDateRangeChange = (
+    bookingDateRange?: typeof draftFilters.bookingDateRange,
+  ) => {
+    setDraftFilters((current) => ({ ...current, bookingDateRange }));
+  };
+
+  const handleCreatedDateRangeChange = (
+    createdDateRange?: typeof draftFilters.createdDateRange,
+  ) => {
+    setDraftFilters((current) => ({ ...current, createdDateRange }));
+  };
+
+  const handleMinTotalCostChange = (minTotalCost?: number) => {
+    if (!isValidMinRangeValue(minTotalCost, draftFilters.maxTotalCost)) {
+      return;
+    }
+
+    setDraftFilters((current) => ({ ...current, minTotalCost }));
+  };
+
+  const handleMaxTotalCostChange = (maxTotalCost?: number) => {
+    if (!isValidMaxRangeValue(draftFilters.minTotalCost, maxTotalCost)) {
+      return;
+    }
+
+    setDraftFilters((current) => ({ ...current, maxTotalCost }));
+  };
+
+  const isPending =
+    bookingsQuery.isPending || tablesQuery.isPending || usersQuery.isPending;
+  const isError =
+    bookingsQuery.isError || tablesQuery.isError || usersQuery.isError;
 
   if (isPending) {
     return <Loader />;
@@ -66,9 +163,10 @@ export const BookingsPage: FC = () => {
     );
   }
 
-  const filteredBookings = bookings.filter(
-    ({ status }) => status === selectedTab,
-  );
+  const bookings = bookingsQuery.data ?? [];
+  const emptyTitle = hasBookingsAdditionalFilters(appliedFilters)
+    ? 'По выбранным фильтрам ничего не найдено'
+    : 'Список бронирований пуст';
 
   return (
     <Card
@@ -78,19 +176,21 @@ export const BookingsPage: FC = () => {
       }}
     >
       <Flex justify="space-between" gap="large" style={{ marginBottom: 24 }}>
-        <Typography.Title style={{ margin: 0 }}>
-          Бронирования
-        </Typography.Title>{' '}
+        <Typography.Title style={{ margin: 0 }}>Бронирования</Typography.Title>
+        <FilterButton
+          hasActiveFilters={hasBookingsAdditionalFilters(appliedFilters)}
+          onClick={handleFiltersModalOpen}
+        />
       </Flex>
       <Tabs
         items={TABS}
-        activeKey={String(selectedTab)}
+        activeKey={String(appliedFilters.status)}
         onChange={handleTabChange}
       />
-      {!filteredBookings?.length ? (
+      {!bookings.length ? (
         <Flex align="center" justify="center" flex={1}>
           <Typography.Title level={2} type="secondary">
-            Список бронирований пуст
+            {emptyTitle}
           </Typography.Title>
         </Flex>
       ) : (
@@ -112,7 +212,7 @@ export const BookingsPage: FC = () => {
               xl: 3,
               xxl: 3,
             }}
-            dataSource={filteredBookings}
+            dataSource={bookings}
             renderItem={(booking) => (
               <List.Item>
                 <BookingCard booking={booking} onClick={handleCardClick} />
@@ -121,6 +221,37 @@ export const BookingsPage: FC = () => {
           />
         </div>
       )}
+      <Modal
+        open={isFiltersModalOpen}
+        title="Фильтры"
+        width={720}
+        footer={
+          <Flex justify="space-between" gap="small">
+            <Button danger onClick={handleFiltersReset}>
+              Сбросить
+            </Button>
+            <Flex gap="small">
+              <Button onClick={handleFiltersModalClose}>Отмена</Button>
+              <Button type="primary" onClick={handleFiltersApply}>
+                Применить
+              </Button>
+            </Flex>
+          </Flex>
+        }
+        onCancel={handleFiltersModalClose}
+      >
+        <BookingsFilters
+          filters={draftFilters}
+          tables={tablesQuery.data ?? []}
+          users={usersQuery.data ?? []}
+          onBilliardTableChange={handleBilliardTableChange}
+          onUserChange={handleUserChange}
+          onBookingDateRangeChange={handleBookingDateRangeChange}
+          onCreatedDateRangeChange={handleCreatedDateRangeChange}
+          onMinTotalCostChange={handleMinTotalCostChange}
+          onMaxTotalCostChange={handleMaxTotalCostChange}
+        />
+      </Modal>
     </Card>
   );
 };

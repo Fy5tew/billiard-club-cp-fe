@@ -8,24 +8,29 @@ import type {
   TournamentId,
   TournamentRegistrationDto,
   TournamentRegistrationId,
+  TournamentsQueryParams,
   UpdateTournamentDto,
 } from '../types/tournaments.types';
 
 export class TournamentsService extends BaseService {
   public async getPublicList(
+    params?: TournamentsQueryParams,
     options?: RequestOptions,
   ): Promise<TournamentDto[]> {
     return await this.httpClient.get<TournamentDto[]>(
       ApiPath.PUBLIC_TOURNAMENTS,
-      options,
+      { ...options, params },
     );
   }
 
-  public async getList(options?: RequestOptions): Promise<TournamentDto[]> {
-    return await this.httpClient.get<TournamentDto[]>(
-      ApiPath.TOURNAMENTS,
-      options,
-    );
+  public async getList(
+    params?: TournamentsQueryParams,
+    options?: RequestOptions,
+  ): Promise<TournamentDto[]> {
+    return await this.httpClient.get<TournamentDto[]>(ApiPath.TOURNAMENTS, {
+      ...options,
+      params,
+    });
   }
 
   public async getPublicById(

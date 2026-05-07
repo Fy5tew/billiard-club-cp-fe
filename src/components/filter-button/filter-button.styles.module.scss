@@ -1,0 +1,10 @@
+.button {
+  :global(.ant-badge-dot) {
+    box-shadow: none;
+  }
+}
+
+.iconBadge {
+  display: inline-flex;
+  line-height: 1;
+}

@@ -6,6 +6,7 @@ import type {
   UpdateProfileRequestBody,
   UpdateUserRequestBody,
   UserId,
+  UsersQueryParams,
   UserResponseBody,
 } from '../types/users.types';
 
@@ -106,11 +107,11 @@ export class UsersService extends BaseService {
     );
   }
 
-  public async getUsers(options?: RequestOptions) {
-    return await this.httpClient.get<UserResponseBody[]>(
-      ApiPath.USERS,
-      options,
-    );
+  public async getUsers(params?: UsersQueryParams, options?: RequestOptions) {
+    return await this.httpClient.get<UserResponseBody[]>(ApiPath.USERS, {
+      ...options,
+      params,
+    });
   }
 
   public async getUsersSimplified(options?: RequestOptions) {

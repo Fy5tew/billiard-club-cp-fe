@@ -1,4 +1,3 @@
-import { FilterOutlined } from '@ant-design/icons';
 import {
   Alert,
   Button,
@@ -10,11 +9,12 @@ import {
   Skeleton,
   Typography,
 } from 'antd';
-import { useEffect, useMemo, useState, type FC } from 'react';
+import { useMemo, type FC } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
 import { useBilliardTablesSimplified } from '@/api/hooks/billiard_tables/billiard-tables-simplified.query';
 import { useStatisticsDashboard } from '@/api/hooks/statistics/statistics-dashboard.query';
+import { FilterButton } from '@/components/filter-button';
 import { StatisticsBookingsChart } from '@/components/statistics-bookings-chart';
 import { StatisticsFilters } from '@/components/statistics-filters';
 import { StatisticsKpiCards } from '@/components/statistics-kpi-cards';
@@ -22,6 +22,7 @@ import { StatisticsPeakHours } from '@/components/statistics-peak-hours';
 import { StatisticsRevenueChart } from '@/components/statistics-revenue-chart';
 import { StatisticsTableUtilization } from '@/components/statistics-table-utilization';
 import { AppRoute } from '@/constants/app-route.constants';
+import { useListPageFilters } from '@/hooks/list-page-filters.hook';
 
 import styles from './statistics.styles.module.scss';
 import {
@@ -34,6 +35,7 @@ import {
   getPeriodRange,
   getStatisticsFiltersFromSearchParams,
   getStatisticsPeriodTitle,
+  hasStatisticsFilters,
   mapFiltersToQueryParams,
   mapFiltersToSearchParams,
   resolveStatisticsDateRange,
@@ -41,41 +43,44 @@ import {
 
 export const StatisticsPage: FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [filters, setFilters] = useState<StatisticsFiltersState>(() =>
-    getStatisticsFiltersFromSearchParams(searchParams),
-  );
-  const [draftFilters, setDraftFilters] =
-    useState<StatisticsFiltersState>(filters);
-  const [isFiltersModalOpen, setIsFiltersModalOpen] = useState(false);
   const searchParamsString = searchParams.toString();
-
-  useEffect(() => {
-    const nextFilters = getStatisticsFiltersFromSearchParams(
-      new URLSearchParams(searchParamsString),
-    );
-
-    setFilters(nextFilters);
-
-    if (!isFiltersModalOpen) {
-      setDraftFilters(nextFilters);
-    }
-  }, [searchParamsString, isFiltersModalOpen]);
+  const appliedFilters = useMemo(
+    () =>
+      getStatisticsFiltersFromSearchParams(
+        new URLSearchParams(searchParamsString),
+      ),
+    [searchParamsString],
+  );
+  const {
+    draftFilters,
+    isFiltersModalOpen,
+    setDraftFilters,
+    handleFiltersApply,
+    handleFiltersModalClose,
+    handleFiltersModalOpen,
+    handleFiltersReset,
+  } = useListPageFilters({
+    appliedFilters,
+    getDefaultFilters: getDefaultStatisticsFilters,
+    mapFiltersToSearchParams,
+    setSearchParams,
+  });
 
   const queryParams = useMemo(
-    () => mapFiltersToQueryParams(filters),
-    [filters],
+    () => mapFiltersToQueryParams(appliedFilters),
+    [appliedFilters],
   );
   const dashboardQuery = useStatisticsDashboard(queryParams);
   const tablesQuery = useBilliardTablesSimplified();
   const displayFilters = useMemo(
     () => ({
-      ...filters,
-      dateRange: resolveStatisticsDateRange(filters),
+      ...appliedFilters,
+      dateRange: resolveStatisticsDateRange(appliedFilters),
     }),
-    [filters],
+    [appliedFilters],
   );
   const selectedTable = tablesQuery.data?.find(
-    (table) => table.id === filters.tableId,
+    (table) => table.id === appliedFilters.tableId,
   );
   const statisticsTitle = getStatisticsPeriodTitle(displayFilters);
   const statisticsDateRange = formatStatisticsDateRange(
@@ -112,27 +117,6 @@ export const StatisticsPage: FC = () => {
     setDraftFilters((current) => ({ ...current, tableId }));
   };
 
-  const handleFiltersModalOpen = () => {
-    setDraftFilters(displayFilters);
-    setIsFiltersModalOpen(true);
-  };
-
-  const handleFiltersModalClose = () => {
-    setIsFiltersModalOpen(false);
-  };
-
-  const handleFiltersReset = () => {
-    setDraftFilters(getDefaultStatisticsFilters());
-  };
-
-  const handleFiltersApply = () => {
-    setFilters(draftFilters);
-    setSearchParams(mapFiltersToSearchParams(draftFilters), {
-      replace: true,
-    });
-    setIsFiltersModalOpen(false);
-  };
-
   const isLoading = dashboardQuery.isPending || tablesQuery.isPending;
   const isError = dashboardQuery.isError || tablesQuery.isError;
 
@@ -165,9 +149,10 @@ export const StatisticsPage: FC = () => {
             )}
           </Typography.Text>
         </div>
-        <Button icon={<FilterOutlined />} onClick={handleFiltersModalOpen}>
-          Фильтры
-        </Button>
+        <FilterButton
+          hasActiveFilters={hasStatisticsFilters(appliedFilters)}
+          onClick={handleFiltersModalOpen}
+        />
       </Flex>
       <Modal
         open={isFiltersModalOpen}

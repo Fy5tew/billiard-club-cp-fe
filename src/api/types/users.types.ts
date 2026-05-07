@@ -37,6 +37,14 @@ export type SimplifiedUserResponseBody = Pick<
   'id' | 'name' | 'surname' | 'email'
 >;
 
+export type UsersQueryParams = Partial<{
+  name: string;
+  surname: string;
+  email: string;
+  role: UserRole;
+  status: UserStatus;
+}>;
+
 export type UpdateUserRequestBody = Pick<
   UserResponseBody,
   'name' | 'surname' | 'role' | 'status'

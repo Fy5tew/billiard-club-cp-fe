@@ -3,6 +3,7 @@ import { ApiPath } from '../constants/api-path.constants';
 import type {
   BilliardTableId,
   BilliardTablePhotoId,
+  BilliardTablesQueryParams,
   BilliardTableResponseBody,
   CreateBilliardTableRequestBody,
   ReorderBilliardTablePhotosRequestBody,
@@ -24,11 +25,12 @@ export class BilliardTablesService extends BaseService {
   }
 
   public async getTables(
+    params?: BilliardTablesQueryParams,
     options?: RequestOptions,
   ): Promise<BilliardTableResponseBody[]> {
     return await this.httpClient.get<BilliardTableResponseBody[]>(
       ApiPath.TABLES,
-      options,
+      { ...options, params },
     );
   }
 

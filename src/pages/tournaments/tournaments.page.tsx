@@ -1,21 +1,34 @@
-﻿import { Button, Card, Flex, List, Typography } from 'antd';
+import { Button, Card, Flex, List, Modal, Typography } from 'antd';
 import { Tabs, type TabsProps } from 'antd';
-import dayjs from 'dayjs';
-import { useState, type FC } from 'react';
-import { useNavigate } from 'react-router';
+import { useMemo, type FC } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
 
 import { useTournaments } from '@/api/hooks/tournaments/tournaments.query';
 import {
   TournamentStatus,
   type TournamentDto,
 } from '@/api/types/tournaments.types';
+import { FilterButton } from '@/components/filter-button';
 import { Loader } from '@/components/loader';
 import { TournamentCard } from '@/components/tournament-card';
 import { AppRoute } from '@/constants/app-route.constants';
 import { useCurrentUserTournamentsPermissions } from '@/hooks/current-user-tournaments-permissions.hook';
+import { useListPageFilters } from '@/hooks/list-page-filters.hook';
+import {
+  isValidMaxRangeValue,
+  isValidMinRangeValue,
+} from '@/utils/numeric-range-filter.util';
 import { tournamentStatusToText } from '@/utils/tournament-status-to-text.util';
 
+import { TournamentsFilters } from './tournaments-filters.component';
 import styles from './tournaments.styles.module.scss';
+import {
+  getDefaultTournamentsFilters,
+  getTournamentsFiltersFromSearchParams,
+  hasTournamentsAdditionalFilters,
+  mapTournamentsFiltersToQueryParams,
+  mapTournamentsFiltersToSearchParams,
+} from './tournaments.utils';
 
 const TABS: TabsProps['items'] = [
   {
@@ -46,19 +59,94 @@ const TABS: TabsProps['items'] = [
 
 export const TournamentsPage: FC = () => {
   const navigate = useNavigate();
-  const { data: tournaments, isPending, isError } = useTournaments();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const searchParamsString = searchParams.toString();
   const { canCreateTournament, canCreateTournamentRegistration } =
     useCurrentUserTournamentsPermissions();
-  const [selectedTab, setSelectedTab] = useState<TournamentStatus>(
-    TournamentStatus.Published,
+  const canSelectStatus = !canCreateTournamentRegistration;
+  const appliedFilters = useMemo(
+    () =>
+      getTournamentsFiltersFromSearchParams(
+        new URLSearchParams(searchParamsString),
+        canSelectStatus,
+      ),
+    [canSelectStatus, searchParamsString],
   );
+  const {
+    draftFilters,
+    isFiltersModalOpen,
+    setDraftFilters,
+    updateAppliedFilters,
+    handleFiltersApply,
+    handleFiltersModalClose,
+    handleFiltersModalOpen,
+    handleFiltersReset,
+  } = useListPageFilters({
+    appliedFilters,
+    getDefaultFilters: getDefaultTournamentsFilters,
+    mapFiltersToSearchParams: (filters) =>
+      mapTournamentsFiltersToSearchParams(filters, canSelectStatus),
+    setSearchParams,
+  });
+
+  const queryParams = useMemo(
+    () =>
+      mapTournamentsFiltersToQueryParams(appliedFilters, {
+        canSelectStatus,
+        restrictToOpenRegistration: canCreateTournamentRegistration,
+      }),
+    [appliedFilters, canCreateTournamentRegistration, canSelectStatus],
+  );
+  const {
+    data: tournaments = [],
+    isPending,
+    isError,
+  } = useTournaments(queryParams);
 
   const handleTournamentClick = ({ id }: TournamentDto) => {
     void navigate(AppRoute.TOURNAMENT.replace(':id', id));
   };
 
-  const handleTabChange = (newTab: string) => {
-    setSelectedTab(Number(newTab) as TournamentStatus);
+  const handleTabChange = (status: string) => {
+    updateAppliedFilters({
+      ...appliedFilters,
+      status: Number(status) as TournamentStatus,
+    });
+  };
+
+  const handleSearchChange = (search?: string) => {
+    setDraftFilters((current) => ({ ...current, search }));
+  };
+
+  const handleStartDateRangeChange = (
+    startDateRange?: typeof draftFilters.startDateRange,
+  ) => {
+    setDraftFilters((current) => ({ ...current, startDateRange }));
+  };
+
+  const handleRegistrationDeadlineRangeChange = (
+    registrationDeadlineRange?: typeof draftFilters.registrationDeadlineRange,
+  ) => {
+    setDraftFilters((current) => ({
+      ...current,
+      registrationDeadlineRange,
+    }));
+  };
+
+  const handleMinEntryFeeChange = (minEntryFee?: number) => {
+    if (!isValidMinRangeValue(minEntryFee, draftFilters.maxEntryFee)) {
+      return;
+    }
+
+    setDraftFilters((current) => ({ ...current, minEntryFee }));
+  };
+
+  const handleMaxEntryFeeChange = (maxEntryFee?: number) => {
+    if (!isValidMaxRangeValue(draftFilters.minEntryFee, maxEntryFee)) {
+      return;
+    }
+
+    setDraftFilters((current) => ({ ...current, maxEntryFee }));
   };
 
   if (isPending) {
@@ -69,14 +157,9 @@ export const TournamentsPage: FC = () => {
     return <h1>Something went wrong</h1>;
   }
 
-  const filteredTournaments = canCreateTournamentRegistration
-    ? tournaments.filter(({ registrationDeadline, status }) => {
-        return (
-          status === TournamentStatus.Published &&
-          dayjs(registrationDeadline).isAfter(dayjs())
-        );
-      })
-    : tournaments.filter(({ status }) => status === selectedTab);
+  const emptyTitle = hasTournamentsAdditionalFilters(appliedFilters)
+    ? 'По выбранным фильтрам ничего не найдено'
+    : 'Турниров пока нет';
 
   return (
     <Card
@@ -87,23 +170,29 @@ export const TournamentsPage: FC = () => {
     >
       <Flex justify="space-between" gap="large">
         <Typography.Title>Турниры</Typography.Title>
-        {canCreateTournament && (
-          <Button onClick={() => navigate(AppRoute.CREATE_TOURNAMENT)}>
-            Создать турнир
-          </Button>
-        )}
+        <Flex gap="small">
+          <FilterButton
+            hasActiveFilters={hasTournamentsAdditionalFilters(appliedFilters)}
+            onClick={handleFiltersModalOpen}
+          />
+          {canCreateTournament && (
+            <Button onClick={() => navigate(AppRoute.CREATE_TOURNAMENT)}>
+              Создать турнир
+            </Button>
+          )}
+        </Flex>
       </Flex>
-      {!canCreateTournamentRegistration && (
+      {canSelectStatus && (
         <Tabs
           items={TABS}
-          activeKey={String(selectedTab)}
+          activeKey={String(appliedFilters.status)}
           onChange={handleTabChange}
         />
       )}
 
-      {!filteredTournaments.length ? (
+      {!tournaments.length ? (
         <Flex align="center" justify="center" flex={1}>
-          <Typography.Title level={3}>Турниров пока нет</Typography.Title>
+          <Typography.Title level={3}>{emptyTitle}</Typography.Title>
         </Flex>
       ) : (
         <div className={styles.listWrap}>
@@ -117,7 +206,7 @@ export const TournamentsPage: FC = () => {
               xl: 3,
               xxl: 3,
             }}
-            dataSource={filteredTournaments}
+            dataSource={tournaments}
             renderItem={(tournament) => (
               <List.Item>
                 <TournamentCard
@@ -129,6 +218,37 @@ export const TournamentsPage: FC = () => {
           />
         </div>
       )}
+      <Modal
+        open={isFiltersModalOpen}
+        title="Фильтры"
+        width={720}
+        footer={
+          <Flex justify="space-between" gap="small">
+            <Button danger onClick={handleFiltersReset}>
+              Сбросить
+            </Button>
+            <Flex gap="small">
+              <Button onClick={handleFiltersModalClose}>Отмена</Button>
+              <Button type="primary" onClick={handleFiltersApply}>
+                Применить
+              </Button>
+            </Flex>
+          </Flex>
+        }
+        onCancel={handleFiltersModalClose}
+      >
+        <TournamentsFilters
+          filters={draftFilters}
+          showRegistrationDeadlineRange={canSelectStatus}
+          onSearchChange={handleSearchChange}
+          onStartDateRangeChange={handleStartDateRangeChange}
+          onRegistrationDeadlineRangeChange={
+            handleRegistrationDeadlineRangeChange
+          }
+          onMinEntryFeeChange={handleMinEntryFeeChange}
+          onMaxEntryFeeChange={handleMaxEntryFeeChange}
+        />
+      </Modal>
     </Card>
   );
 };

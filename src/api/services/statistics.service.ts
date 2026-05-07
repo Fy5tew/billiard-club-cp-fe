@@ -16,8 +16,8 @@ export class StatisticsService extends BaseService {
     options?: RequestOptions,
   ): Promise<StatisticsDashboardResponseBody> {
     return await this.httpClient.get<StatisticsDashboardResponseBody>(
-      this.withQuery(ApiPath.STATISTICS_DASHBOARD, params),
-      options,
+      ApiPath.STATISTICS_DASHBOARD,
+      { ...options, params },
     );
   }
 
@@ -26,8 +26,8 @@ export class StatisticsService extends BaseService {
     options?: RequestOptions,
   ): Promise<StatisticsKpiResponseBody> {
     return await this.httpClient.get<StatisticsKpiResponseBody>(
-      this.withQuery(ApiPath.STATISTICS_KPI, params),
-      options,
+      ApiPath.STATISTICS_KPI,
+      { ...options, params },
     );
   }
 
@@ -36,8 +36,8 @@ export class StatisticsService extends BaseService {
     options?: RequestOptions,
   ): Promise<StatisticsChartResponseBody> {
     return await this.httpClient.get<StatisticsChartResponseBody>(
-      this.withQuery(ApiPath.STATISTICS_REVENUE_CHART, params),
-      options,
+      ApiPath.STATISTICS_REVENUE_CHART,
+      { ...options, params },
     );
   }
 
@@ -46,8 +46,8 @@ export class StatisticsService extends BaseService {
     options?: RequestOptions,
   ): Promise<StatisticsChartResponseBody> {
     return await this.httpClient.get<StatisticsChartResponseBody>(
-      this.withQuery(ApiPath.STATISTICS_BOOKINGS_CHART, params),
-      options,
+      ApiPath.STATISTICS_BOOKINGS_CHART,
+      { ...options, params },
     );
   }
 
@@ -56,8 +56,8 @@ export class StatisticsService extends BaseService {
     options?: RequestOptions,
   ): Promise<StatisticsPeakHourResponseBody[]> {
     return await this.httpClient.get<StatisticsPeakHourResponseBody[]>(
-      this.withQuery(ApiPath.STATISTICS_PEAK_HOURS, params),
-      options,
+      ApiPath.STATISTICS_PEAK_HOURS,
+      { ...options, params },
     );
   }
 
@@ -66,22 +66,8 @@ export class StatisticsService extends BaseService {
     options?: RequestOptions,
   ): Promise<StatisticsTableUtilizationResponseBody[]> {
     return await this.httpClient.get<StatisticsTableUtilizationResponseBody[]>(
-      this.withQuery(ApiPath.STATISTICS_TABLE_UTILIZATION, params),
-      options,
+      ApiPath.STATISTICS_TABLE_UTILIZATION,
+      { ...options, params: params },
     );
-  }
-
-  private withQuery(path: string, params: StatisticsQueryParams): string {
-    const queryParams = new URLSearchParams();
-
-    Object.entries(params).forEach(([key, value]) => {
-      if (value) {
-        queryParams.set(key, value);
-      }
-    });
-
-    const queryString = queryParams.toString();
-
-    return queryString ? `${path}?${queryString}` : path;
   }
 }

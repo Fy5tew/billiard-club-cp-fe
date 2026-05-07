@@ -39,7 +39,21 @@ export type FullBookingResponseBody = {
   startTime: string;
   endTime: string;
   totalCost: number;
+  createdAt: string;
+  updatedAt: string;
 };
+
+export type BookingsQueryParams = Partial<{
+  status: BookingStatus;
+  userId: UserId;
+  billiardTableId: BilliardTableId;
+  startDateFrom: string;
+  startDateTo: string;
+  createdFrom: string;
+  createdTo: string;
+  minTotalCost: number;
+  maxTotalCost: number;
+}>;
 
 export type CreateBookingRequestBody = {
   billiardTableId: BilliardTableId;

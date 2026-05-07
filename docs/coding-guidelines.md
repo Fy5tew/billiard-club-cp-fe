@@ -32,6 +32,12 @@ Examples:
 - Utilities: `*.util.ts`
 - Styles: `*.styles.module.scss`
 
+## Encoding
+
+- Preserve the existing file encoding when editing frontend files that contain Cyrillic text.
+- Do not bulk-rewrite a file in a different encoding just to refactor logic or replace a small fragment.
+- If a file contains Russian UI copy, prefer small targeted edits over full-file rewrites.
+
 ## Export Pattern
 
 - Folder entrypoints commonly use `index.ts`

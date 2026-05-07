@@ -156,6 +156,20 @@ export const mapFiltersToQueryParams = (
   };
 };
 
+export const hasStatisticsFilters = (
+  filters: StatisticsFiltersState,
+): boolean => {
+  const defaultFilters = getDefaultStatisticsFilters();
+  const resolvedDateRange = resolveStatisticsDateRange(filters);
+  const defaultDateRange = resolveStatisticsDateRange(defaultFilters);
+
+  return Boolean(
+    filters.tableId ||
+      !resolvedDateRange[0].isSame(defaultDateRange[0], 'day') ||
+      !resolvedDateRange[1].isSame(defaultDateRange[1], 'day'),
+  );
+};
+
 export const formatStatisticsDateRange = (
   dateRange: StatisticsFiltersState['dateRange'],
 ): string => {
