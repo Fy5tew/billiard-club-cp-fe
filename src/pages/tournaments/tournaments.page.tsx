@@ -8,8 +8,8 @@ import {
   TournamentStatus,
   type TournamentDto,
 } from '@/api/types/tournaments.types';
+import { CardGridSkeleton } from '@/components/content-skeletons';
 import { FilterButton } from '@/components/filter-button';
-import { Loader } from '@/components/loader';
 import { TournamentCard } from '@/components/tournament-card';
 import { AppRoute } from '@/constants/app-route.constants';
 import { useCurrentUserTournamentsPermissions } from '@/hooks/current-user-tournaments-permissions.hook';
@@ -97,11 +97,10 @@ export const TournamentsPage: FC = () => {
       }),
     [appliedFilters, canCreateTournamentRegistration, canSelectStatus],
   );
-  const {
-    data: tournaments = [],
-    isPending,
-    isError,
-  } = useTournaments(queryParams);
+  const tournamentsQuery = useTournaments(queryParams);
+  const tournaments = tournamentsQuery.data ?? [];
+  const isTournamentsLoading = tournamentsQuery.isFetching;
+  const isError = tournamentsQuery.isError && !tournamentsQuery.data;
 
   const handleTournamentClick = ({ id }: TournamentDto) => {
     void navigate(AppRoute.TOURNAMENT.replace(':id', id));
@@ -149,10 +148,6 @@ export const TournamentsPage: FC = () => {
     setDraftFilters((current) => ({ ...current, maxEntryFee }));
   };
 
-  if (isPending) {
-    return <Loader />;
-  }
-
   if (isError) {
     return <h1>Something went wrong</h1>;
   }
@@ -189,35 +184,52 @@ export const TournamentsPage: FC = () => {
           onChange={handleTabChange}
         />
       )}
-
-      {!tournaments.length ? (
-        <Flex align="center" justify="center" flex={1}>
-          <Typography.Title level={3}>{emptyTitle}</Typography.Title>
-        </Flex>
-      ) : (
-        <div className={styles.listWrap}>
-          <List
-            grid={{
-              gutter: 16,
-              xs: 1,
-              sm: 1,
-              md: 2,
-              lg: 2,
-              xl: 3,
-              xxl: 3,
-            }}
-            dataSource={tournaments}
-            renderItem={(tournament) => (
-              <List.Item>
-                <TournamentCard
-                  tournament={tournament}
-                  onClick={handleTournamentClick}
-                />
-              </List.Item>
-            )}
-          />
+      <div className={styles.content}>
+        <div className={styles.scrollArea}>
+          {isTournamentsLoading ? (
+            <CardGridSkeleton
+              cardCount={6}
+              cardHeight={208}
+              grid={{
+                gutter: 16,
+                xs: 1,
+                sm: 1,
+                md: 2,
+                lg: 2,
+                xl: 3,
+                xxl: 3,
+              }}
+            />
+          ) : !tournaments.length ? (
+            <Flex align="center" justify="center" className={styles.emptyState}>
+              <Typography.Title level={3}>{emptyTitle}</Typography.Title>
+            </Flex>
+          ) : (
+            <div className={styles.listWrap}>
+              <List
+                grid={{
+                  gutter: 16,
+                  xs: 1,
+                  sm: 1,
+                  md: 2,
+                  lg: 2,
+                  xl: 3,
+                  xxl: 3,
+                }}
+                dataSource={tournaments}
+                renderItem={(tournament) => (
+                  <List.Item>
+                    <TournamentCard
+                      tournament={tournament}
+                      onClick={handleTournamentClick}
+                    />
+                  </List.Item>
+                )}
+              />
+            </div>
+          )}
         </div>
-      )}
+      </div>
       <Modal
         open={isFiltersModalOpen}
         title="Фильтры"

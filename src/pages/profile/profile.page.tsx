@@ -6,7 +6,6 @@ import { useNavigate } from 'react-router';
 import { useMyBookings } from '@/api/hooks/bookings/my-bookings.query';
 import { useCurrentUser } from '@/api/hooks/users/current-user.query';
 import { useDeleteProfile } from '@/api/hooks/users/delete-profile.mutation';
-import { Loader } from '@/components/loader';
 import { UserPanel } from '@/components/user-panel';
 import { AppRoute } from '@/constants/app-route.constants';
 import { useCurrentUserBookingsPermissions } from '@/hooks/current-user-bookings-permissions.hook';
@@ -51,10 +50,6 @@ export const ProfilePage: FC = () => {
     });
   };
 
-  if (isPendingUser || isPendingBookings) {
-    return <Loader />;
-  }
-
   if (isUserError || isBookingsError) {
     return <h1>Something went wrong...</h1>;
   }
@@ -64,10 +59,11 @@ export const ProfilePage: FC = () => {
       title="Ваш профиль"
       user={user}
       bookingsTitle="Ваши Бронирования"
-      bookingsByUser={bookingsByUser}
+      bookingsByUser={bookingsByUser ?? []}
       canViewBookings={!canViewBookings && canViewSelfBookings}
       canEdit={canEditProfile}
       canDelete={canDeleteProfile}
+      isLoading={isPendingUser || isPendingBookings}
       onEdit={handleEdit}
       onDelete={handleDelete}
     />

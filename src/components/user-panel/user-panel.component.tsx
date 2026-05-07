@@ -12,20 +12,24 @@ import {
   Avatar,
   Button,
   Card,
+  Divider,
   Flex,
+  List,
   Space,
   Tag,
   theme,
   Tooltip,
   Typography,
-  List,
-  Divider,
 } from 'antd';
 import type { FC } from 'react';
 import { useNavigate } from 'react-router';
 
 import type { FullBookingResponseBody } from '@/api/types/booking.types';
 import { BookingCard } from '@/components/booking-card';
+import {
+  CardGridSkeleton,
+  DetailPanelSkeleton,
+} from '@/components/content-skeletons';
 import { AppRoute } from '@/constants/app-route.constants';
 import { userRoleToColor } from '@/utils/user-role-to-color.util';
 import { userRoleToText } from '@/utils/user-role-to-text.util';
@@ -43,17 +47,82 @@ export const UserPanel: FC<UserPanelProps> = ({
   canViewBookings,
   canEdit,
   canDelete,
+  isLoading = false,
   onEdit,
   onDelete,
 }) => {
   const { token } = theme.useToken();
   const navigate = useNavigate();
 
-  const { id, name, surname, email, status, role, photoUrl } = user;
-
   const handleBookingClick = (booking: FullBookingResponseBody) => {
     void navigate(AppRoute.BOOKING.replace(':id', booking.id));
   };
+
+  if (isLoading) {
+    return (
+      <Card
+        className={styles.panel}
+        styles={{
+          body: {
+            height: '100%',
+            overflowY: 'auto',
+            display: 'flex',
+            flexDirection: 'column',
+          },
+        }}
+      >
+        <Flex vertical gap="large">
+          <Flex justify="space-between" align="center">
+            <Typography.Title style={{ margin: 0 }}>{title}</Typography.Title>
+            <Space>
+              {canEdit && (
+                <Button size="large" type="text" disabled>
+                  <EditTwoTone />
+                </Button>
+              )}
+              {canDelete && (
+                <Button danger size="large" type="text" disabled>
+                  <DeleteTwoTone twoToneColor={token.colorError} />
+                </Button>
+              )}
+            </Space>
+          </Flex>
+          <DetailPanelSkeleton sectionCount={2} />
+          {canViewBookings && (
+            <>
+              <Divider style={{ margin: '12px 0' }} />
+              <Flex vertical gap="middle">
+                <Space>
+                  <CalendarTwoTone />
+                  <Typography.Title level={3} style={{ margin: 0 }}>
+                    {bookingsTitle}
+                  </Typography.Title>
+                </Space>
+                <CardGridSkeleton
+                  cardCount={3}
+                  cardHeight={244}
+                  grid={{
+                    gutter: 16,
+                    xs: 1,
+                    sm: 2,
+                    md: 2,
+                    lg: 3,
+                    xl: 3,
+                  }}
+                />
+              </Flex>
+            </>
+          )}
+        </Flex>
+      </Card>
+    );
+  }
+
+  if (!user) {
+    return null;
+  }
+
+  const { id, name, surname, email, status, role, photoUrl } = user;
 
   return (
     <Card

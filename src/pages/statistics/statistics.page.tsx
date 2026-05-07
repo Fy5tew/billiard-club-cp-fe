@@ -1,19 +1,10 @@
-import {
-  Alert,
-  Button,
-  Card,
-  Col,
-  Flex,
-  Modal,
-  Row,
-  Skeleton,
-  Typography,
-} from 'antd';
+import { Alert, Button, Card, Col, Flex, Modal, Row, Typography } from 'antd';
 import { useMemo, type FC } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
 import { useBilliardTablesSimplified } from '@/api/hooks/billiard_tables/billiard-tables-simplified.query';
 import { useStatisticsDashboard } from '@/api/hooks/statistics/statistics-dashboard.query';
+import { StatisticsDashboardSkeleton } from '@/components/content-skeletons';
 import { FilterButton } from '@/components/filter-button';
 import { StatisticsBookingsChart } from '@/components/statistics-bookings-chart';
 import { StatisticsFilters } from '@/components/statistics-filters';
@@ -117,8 +108,8 @@ export const StatisticsPage: FC = () => {
     setDraftFilters((current) => ({ ...current, tableId }));
   };
 
-  const isLoading = dashboardQuery.isPending || tablesQuery.isPending;
-  const isError = dashboardQuery.isError || tablesQuery.isError;
+  const isLoading = dashboardQuery.isFetching;
+  const isError = dashboardQuery.isError && !dashboardQuery.data;
 
   return (
     <Card
@@ -192,7 +183,7 @@ export const StatisticsPage: FC = () => {
         )}
         {isLoading && (
           <div className={styles.skeleton}>
-            <Skeleton active paragraph={{ rows: 12 }} />
+            <StatisticsDashboardSkeleton />
           </div>
         )}
         {!isLoading && !isError && dashboardQuery.data && (

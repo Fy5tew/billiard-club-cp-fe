@@ -1,16 +1,72 @@
-import { Table } from 'antd';
+import { Avatar, Skeleton, Table, Tag } from 'antd';
 import type { FC } from 'react';
+
+import type { UserResponseBody } from '@/api/types/users.types';
 
 import { usersColumns } from './users-table.columns';
 import type { UsersTableProps } from './users-table.types';
 
-export const UsersTable: FC<UsersTableProps> = ({ users, ...tableProps }) => {
+const SKELETON_ROW_COUNT = 4;
+
+const getSkeletonUsers = (): UserResponseBody[] => {
+  return Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => ({
+    id: `skeleton-${index}`,
+    name: '',
+    surname: '',
+    email: '',
+    role: 0,
+    status: 0,
+    photoUrl: '',
+  })) as UserResponseBody[];
+};
+
+export const UsersTable: FC<UsersTableProps> = ({
+  users,
+  isLoading = false,
+  ...tableProps
+}) => {
+  const columns = isLoading
+    ? usersColumns.map((column) => {
+        if (column.key === 'photo') {
+          return {
+            ...column,
+            sorter: false,
+            render: () => <Avatar shape="circle" size={32} />,
+          };
+        }
+
+        if (column.key === 'role' || column.key === 'status') {
+          return {
+            ...column,
+            sorter: false,
+            render: () => (
+              <Tag style={{ minWidth: 72, marginInlineEnd: 0 }}>&nbsp;</Tag>
+            ),
+          };
+        }
+
+        return {
+          ...column,
+          sorter: false,
+          render: () => (
+            <Skeleton.Input
+              active
+              size="small"
+              block
+              style={{ height: 16, maxWidth: '85%' }}
+            />
+          ),
+        };
+      })
+    : usersColumns;
+
   return (
     <Table
       {...tableProps}
-      columns={usersColumns}
-      dataSource={users}
+      columns={columns}
+      dataSource={isLoading ? getSkeletonUsers() : users}
       rowKey="id"
+      pagination={isLoading ? false : tableProps.pagination}
     />
   );
 };

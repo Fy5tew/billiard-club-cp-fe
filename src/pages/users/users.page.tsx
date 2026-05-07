@@ -4,7 +4,6 @@ import { useNavigate, useSearchParams } from 'react-router';
 
 import { useUsers } from '@/api/hooks/users/users.query';
 import { FilterButton } from '@/components/filter-button';
-import { Loader } from '@/components/loader';
 import { UsersTable } from '@/components/users-table';
 import { AppRoute } from '@/constants/app-route.constants';
 import { useListPageFilters } from '@/hooks/list-page-filters.hook';
@@ -53,7 +52,10 @@ export const UsersPage: FC = () => {
     () => mapUsersFiltersToQueryParams(appliedFilters),
     [appliedFilters],
   );
-  const { data: users = [], isPending, isError } = useUsers(queryParams);
+  const usersQuery = useUsers(queryParams);
+  const users = usersQuery.data ?? [];
+  const isUsersLoading = usersQuery.isFetching;
+  const isUsersError = usersQuery.isError && !usersQuery.data;
 
   const handleNameChange = (name?: string) => {
     setDraftFilters((current) => ({ ...current, name }));
@@ -81,41 +83,49 @@ export const UsersPage: FC = () => {
     }));
   };
 
-  if (isPending) {
-    return <Loader />;
-  }
-
-  if (isError) {
-    return <h1>Something went wrong</h1>;
-  }
-
   return (
-    <Card className={styles.panel}>
-      <Flex justify="space-between" gap="large" style={{ marginBottom: 24 }}>
+    <Card
+      className={styles.panel}
+      styles={{
+        body: { height: '100%', display: 'flex', flexDirection: 'column' },
+      }}
+    >
+      <Flex justify="space-between" gap="large" className={styles.header}>
         <Typography.Title style={{ margin: 0 }}>Пользователи</Typography.Title>
         <FilterButton
           hasActiveFilters={hasUsersFilters(appliedFilters)}
           onClick={handleFiltersModalOpen}
         />
       </Flex>
-      <UsersTable
-        users={users}
-        locale={{
-          emptyText: hasUsersFilters(appliedFilters)
-            ? 'По выбранным фильтрам ничего не найдено'
-            : 'Пользователи не найдены',
-        }}
-        pagination={{
-          current: currentPage,
-          pageSize: PAGE_SIZE,
-          hideOnSinglePage: true,
-          onChange: (page) => setCurrentPage(page),
-        }}
-        onRow={({ id }) => ({
-          onClick: () => navigate(AppRoute.USER.replace(':id', id)),
-          style: { cursor: 'pointer' },
-        })}
-      />
+      <div className={styles.content}>
+        {isUsersError ? (
+          <h1>Something went wrong</h1>
+        ) : (
+          <UsersTable
+            users={users}
+            isLoading={isUsersLoading}
+            locale={{
+              emptyText: hasUsersFilters(appliedFilters)
+                ? 'По выбранным фильтрам ничего не найдено'
+                : 'Пользователи не найдены',
+            }}
+            pagination={{
+              current: currentPage,
+              pageSize: PAGE_SIZE,
+              hideOnSinglePage: true,
+              onChange: (page) => setCurrentPage(page),
+            }}
+            onRow={
+              isUsersLoading
+                ? undefined
+                : ({ id }) => ({
+                    onClick: () => navigate(AppRoute.USER.replace(':id', id)),
+                    style: { cursor: 'pointer' },
+                  })
+            }
+          />
+        )}
+      </div>
       <Modal
         open={isFiltersModalOpen}
         title="Фильтры"

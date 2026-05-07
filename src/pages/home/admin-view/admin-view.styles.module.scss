@@ -1,0 +1,34 @@
+.panel {
+  flex: 1;
+  min-height: 0;
+}
+
+.pageTitle {
+  margin: 0 0 24px !important;
+  text-align: center;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sectionHeader {
+  margin-bottom: 16px;
+}
+
+.scrollArea {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+}
+
+.emptyState {
+  flex: 1;
+}

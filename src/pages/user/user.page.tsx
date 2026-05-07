@@ -6,7 +6,6 @@ import { Navigate, useNavigate, useParams } from 'react-router';
 import { useBookingByUserId } from '@/api/hooks/bookings/booking-by-user-id.query';
 import { useDeleteUserById } from '@/api/hooks/users/delete-user-by-id.mutation';
 import { useUserById } from '@/api/hooks/users/user-by-id.query';
-import { Loader } from '@/components/loader';
 import { UserPanel } from '@/components/user-panel';
 import { AppRoute } from '@/constants/app-route.constants';
 import { useCurrentUserBookingsPermissions } from '@/hooks/current-user-bookings-permissions.hook';
@@ -51,27 +50,22 @@ export const UserPage: FC = () => {
     });
   };
 
-  if (isPendingUser || isPendingBookings) {
-    return <Loader />;
-  }
-
-  if (!user) {
+  if (!user && !isPendingUser) {
     return <Navigate to={AppRoute.NOT_FOUND} />;
   }
 
   return (
-    <>
-      <UserPanel
-        title="Профиль пользователя"
-        user={user}
-        bookingsTitle="История бронирований пользователя"
-        bookingsByUser={bookingsByUser ?? []}
-        canViewBookings={canViewBookingsByUser}
-        canEdit={canEditUser}
-        canDelete={canDeleteUser}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
-      />
-    </>
+    <UserPanel
+      title="Профиль пользователя"
+      user={user}
+      bookingsTitle="История бронирований пользователя"
+      bookingsByUser={bookingsByUser ?? []}
+      canViewBookings={canViewBookingsByUser}
+      canEdit={canEditUser}
+      canDelete={canDeleteUser}
+      isLoading={isPendingUser || isPendingBookings}
+      onEdit={handleEdit}
+      onDelete={handleDelete}
+    />
   );
 };

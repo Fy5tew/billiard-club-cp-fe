@@ -32,8 +32,8 @@ import { BilliardTableStatus } from '@/api/types/billiard-tables.types';
 import type { FullBookingResponseBody } from '@/api/types/booking.types';
 import { BilliardTablePhotoGallery } from '@/components/billiard-table-photo-gallery';
 import { BookingCard } from '@/components/booking-card';
+import { DetailPanelSkeleton } from '@/components/content-skeletons';
 import { CreateBookingModal } from '@/components/create-booking-modal';
-import { Loader } from '@/components/loader';
 import { AppRoute } from '@/constants/app-route.constants';
 import { PRICE_SYMBOL } from '@/constants/content.constants';
 import { useCurrentUserBilliardTablesPermissions } from '@/hooks/current-user-billiard-tables-permissions.hook';
@@ -100,7 +100,21 @@ export const BilliardTablePage: FC = () => {
   };
 
   if (isPending) {
-    return <Loader />;
+    return (
+      <Card
+        className={styles.panel}
+        styles={{
+          body: {
+            height: '100%',
+            overflowY: 'auto',
+            display: 'flex',
+            flexDirection: 'column',
+          },
+        }}
+      >
+        <DetailPanelSkeleton sectionCount={4} />
+      </Card>
+    );
   }
 
   if (!table) {

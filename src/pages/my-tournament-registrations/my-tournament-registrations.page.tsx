@@ -7,7 +7,7 @@ import { useCancelTournamentRegistrationById } from '@/api/hooks/tournaments/can
 import { useMyTournamentRegistrations } from '@/api/hooks/tournaments/my-tournament-registrations.query';
 import { useTournaments } from '@/api/hooks/tournaments/tournaments.query';
 import { TournamentRegistrationStatus } from '@/api/types/tournaments.types';
-import { Loader } from '@/components/loader';
+import { RowsSkeleton } from '@/components/content-skeletons';
 import { AppRoute } from '@/constants/app-route.constants';
 import { registrationStatusToColor } from '@/utils/registration-status-to-color.util';
 import { registrationStatusToText } from '@/utils/registration-status-to-text.util';
@@ -21,17 +21,12 @@ const CANCELABLE_REGISTRATION_STATUSES: TournamentRegistrationStatus[] = [
 
 export const MyTournamentRegistrationsPage: FC = () => {
   const navigate = useNavigate();
-  const {
-    data: registrations,
-    isPending,
-    isError,
-  } = useMyTournamentRegistrations();
+  const registrationsQuery = useMyTournamentRegistrations();
+  const registrations = registrationsQuery.data ?? [];
   const { data: tournaments } = useTournaments();
   const cancelRegistrationMutation = useCancelTournamentRegistrationById();
-
-  if (isPending) {
-    return <Loader />;
-  }
+  const isLoading = registrationsQuery.isFetching;
+  const isError = registrationsQuery.isError && !registrationsQuery.data;
 
   if (isError) {
     return <h1>Something went wrong</h1>;
@@ -45,80 +40,84 @@ export const MyTournamentRegistrationsPage: FC = () => {
         </Typography.Title>
       </Flex>
 
-      <List
-        dataSource={registrations}
-        locale={{ emptyText: 'У вас пока нет регистраций на турниры' }}
-        renderItem={(registration) => {
-          const tournament = tournaments?.find(
-            (item) => item.id === registration.tournamentId,
-          );
-          const canCancel = CANCELABLE_REGISTRATION_STATUSES.includes(
-            registration.status,
-          );
+      {isLoading ? (
+        <RowsSkeleton rowCount={5} />
+      ) : (
+        <List
+          dataSource={registrations}
+          locale={{ emptyText: 'У вас пока нет регистраций на турниры' }}
+          renderItem={(registration) => {
+            const tournament = tournaments?.find(
+              (item) => item.id === registration.tournamentId,
+            );
+            const canCancel = CANCELABLE_REGISTRATION_STATUSES.includes(
+              registration.status,
+            );
 
-          return (
-            <List.Item
-              actions={[
-                <Button
-                  key="open"
-                  type="link"
-                  onClick={() =>
-                    navigate(
-                      AppRoute.TOURNAMENT.replace(
-                        ':id',
-                        registration.tournamentId,
-                      ),
-                    )
-                  }
-                >
-                  Открыть турнир
-                </Button>,
-                canCancel ? (
+            return (
+              <List.Item
+                actions={[
                   <Button
-                    key="cancel"
-                    danger
-                    loading={cancelRegistrationMutation.isPending}
-                    onClick={async () => {
-                      try {
-                        await cancelRegistrationMutation.mutateAsync({
-                          id: registration.id,
-                          tournamentId: registration.tournamentId,
-                        });
-                        notification.success({
-                          message: 'Регистрация отменена',
-                        });
-                      } catch (error) {
-                        const axiosError = error as AxiosError<{
-                          message?: string;
-                        }>;
-
-                        notification.error({
-                          message: 'Не удалось отменить регистрацию',
-                          description:
-                            axiosError.response?.data?.message ??
-                            'Попробуйте ещё раз позже',
-                        });
-                      }
-                    }}
+                    key="open"
+                    type="link"
+                    onClick={() =>
+                      navigate(
+                        AppRoute.TOURNAMENT.replace(
+                          ':id',
+                          registration.tournamentId,
+                        ),
+                      )
+                    }
                   >
-                    Отменить регистрацию
-                  </Button>
-                ) : (
-                  <span key="stub" />
-                ),
-              ]}
-            >
-              <List.Item.Meta
-                title={tournament?.title ?? registration.tournamentId}
-                description={`Турнир: ${registration.tournamentId}`}
-              />
-              <Tag color={registrationStatusToColor(registration.status)}>
-                {registrationStatusToText(registration.status)}
-              </Tag>
-            </List.Item>
-          );
-        }}
-      />
+                    Открыть турнир
+                  </Button>,
+                  canCancel ? (
+                    <Button
+                      key="cancel"
+                      danger
+                      loading={cancelRegistrationMutation.isPending}
+                      onClick={async () => {
+                        try {
+                          await cancelRegistrationMutation.mutateAsync({
+                            id: registration.id,
+                            tournamentId: registration.tournamentId,
+                          });
+                          notification.success({
+                            message: 'Регистрация отменена',
+                          });
+                        } catch (error) {
+                          const axiosError = error as AxiosError<{
+                            message?: string;
+                          }>;
+
+                          notification.error({
+                            message: 'Не удалось отменить регистрацию',
+                            description:
+                              axiosError.response?.data?.message ??
+                              'Попробуйте ещё раз позже',
+                          });
+                        }
+                      }}
+                    >
+                      Отменить регистрацию
+                    </Button>
+                  ) : (
+                    <span key="stub" />
+                  ),
+                ]}
+              >
+                <List.Item.Meta
+                  title={tournament?.title ?? registration.tournamentId}
+                  description={`Турнир: ${registration.tournamentId}`}
+                />
+                <Tag color={registrationStatusToColor(registration.status)}>
+                  {registrationStatusToText(registration.status)}
+                </Tag>
+              </List.Item>
+            );
+          }}
+        />
+      )}
     </Card>
   );
 };

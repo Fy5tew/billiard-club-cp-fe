@@ -19,8 +19,8 @@ import {
   type FullBookingResponseBody,
 } from '@/api/types/booking.types';
 import { BookingCard } from '@/components/booking-card';
+import { CardGridSkeleton } from '@/components/content-skeletons';
 import { FilterButton } from '@/components/filter-button';
-import { Loader } from '@/components/loader';
 import { AppRoute } from '@/constants/app-route.constants';
 import { useListPageFilters } from '@/hooks/list-page-filters.hook';
 import { bookingStatusToText } from '@/utils/booking-status-to-text.util';
@@ -96,6 +96,9 @@ export const BookingsPage: FC = () => {
   const bookingsQuery = useBookings(queryParams);
   const tablesQuery = useBilliardTablesSimplified();
   const usersQuery = useUsersSimplified();
+  const bookings = bookingsQuery.data ?? [];
+  const isBookingsLoading = bookingsQuery.isFetching;
+  const isError = bookingsQuery.isError && !bookingsQuery.data;
 
   const handleCardClick = ({ id }: FullBookingResponseBody) => {
     void navigate(AppRoute.BOOKING.replace(':id', id));
@@ -144,15 +147,6 @@ export const BookingsPage: FC = () => {
     setDraftFilters((current) => ({ ...current, maxTotalCost }));
   };
 
-  const isPending =
-    bookingsQuery.isPending || tablesQuery.isPending || usersQuery.isPending;
-  const isError =
-    bookingsQuery.isError || tablesQuery.isError || usersQuery.isError;
-
-  if (isPending) {
-    return <Loader />;
-  }
-
   if (isError) {
     return (
       <Flex align="center" justify="center" style={{ height: '100%' }}>
@@ -163,7 +157,6 @@ export const BookingsPage: FC = () => {
     );
   }
 
-  const bookings = bookingsQuery.data ?? [];
   const emptyTitle = hasBookingsAdditionalFilters(appliedFilters)
     ? 'По выбранным фильтрам ничего не найдено'
     : 'Список бронирований пуст';
@@ -187,40 +180,49 @@ export const BookingsPage: FC = () => {
         activeKey={String(appliedFilters.status)}
         onChange={handleTabChange}
       />
-      {!bookings.length ? (
-        <Flex align="center" justify="center" flex={1}>
-          <Typography.Title level={2} type="secondary">
-            {emptyTitle}
-          </Typography.Title>
-        </Flex>
-      ) : (
-        <div
-          style={{
-            flex: 1,
-            overflowY: 'auto',
-            overflowX: 'hidden',
-            padding: '4px',
-          }}
-        >
-          <List
-            grid={{
-              gutter: 16,
-              xs: 1,
-              sm: 1,
-              md: 2,
-              lg: 2,
-              xl: 3,
-              xxl: 3,
-            }}
-            dataSource={bookings}
-            renderItem={(booking) => (
-              <List.Item>
-                <BookingCard booking={booking} onClick={handleCardClick} />
-              </List.Item>
-            )}
-          />
+      <div className={styles.content}>
+        <div className={styles.scrollArea}>
+          {isBookingsLoading ? (
+            <CardGridSkeleton
+              cardCount={6}
+              cardHeight={244}
+              grid={{
+                gutter: 16,
+                xs: 1,
+                sm: 1,
+                md: 2,
+                lg: 2,
+                xl: 3,
+                xxl: 3,
+              }}
+            />
+          ) : !bookings.length ? (
+            <Flex align="center" justify="center" className={styles.emptyState}>
+              <Typography.Title level={2} type="secondary">
+                {emptyTitle}
+              </Typography.Title>
+            </Flex>
+          ) : (
+            <List
+              grid={{
+                gutter: 16,
+                xs: 1,
+                sm: 1,
+                md: 2,
+                lg: 2,
+                xl: 3,
+                xxl: 3,
+              }}
+              dataSource={bookings}
+              renderItem={(booking) => (
+                <List.Item>
+                  <BookingCard booking={booking} onClick={handleCardClick} />
+                </List.Item>
+              )}
+            />
+          )}
         </div>
-      )}
+      </div>
       <Modal
         open={isFiltersModalOpen}
         title="Фильтры"

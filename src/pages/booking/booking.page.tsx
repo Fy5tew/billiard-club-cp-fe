@@ -36,7 +36,7 @@ import { Navigate, useNavigate, useParams } from 'react-router';
 import { useBookingById } from '@/api/hooks/bookings/booking-by-id.query';
 import { useCurrentUser } from '@/api/hooks/users/current-user.query';
 import { BookingStatus } from '@/api/types/booking.types';
-import { Loader } from '@/components/loader';
+import { DetailPanelSkeleton } from '@/components/content-skeletons';
 import { AppRoute } from '@/constants/app-route.constants';
 import { PRICE_SYMBOL } from '@/constants/content.constants';
 import { bookingStatusToColor } from '@/utils/booking-status-to-color.util';
@@ -79,7 +79,23 @@ export const BookingPage: FC = () => {
   const [expiry, setExpiry] = useState('');
   const [cvc, setCvc] = useState('');
 
-  if (isPending) return <Loader />;
+  if (isPending) {
+    return (
+      <Card
+        className={styles.panel}
+        styles={{
+          body: {
+            height: '100%',
+            overflowY: 'auto',
+            display: 'flex',
+            flexDirection: 'column',
+          },
+        }}
+      >
+        <DetailPanelSkeleton sectionCount={4} />
+      </Card>
+    );
+  }
   if (!booking) return <Navigate to={AppRoute.NOT_FOUND} />;
 
   const { user, billiardTable, startTime, endTime, totalCost } = booking;

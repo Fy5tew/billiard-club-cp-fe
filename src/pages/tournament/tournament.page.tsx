@@ -38,7 +38,7 @@ import {
   TournamentStatus,
   type TournamentRegistrationDto,
 } from '@/api/types/tournaments.types';
-import { Loader } from '@/components/loader';
+import { DetailPanelSkeleton } from '@/components/content-skeletons';
 import { TournamentRegistrationTable } from '@/components/tournament-registration-table';
 import { AppRoute } from '@/constants/app-route.constants';
 import { useCurrentUserTournamentsPermissions } from '@/hooks/current-user-tournaments-permissions.hook';
@@ -207,7 +207,17 @@ export const TournamentPage: FC = () => {
   }, [registrations, users]);
 
   if (isPending) {
-    return <Loader />;
+    return (
+      <div className={styles.page}>
+        <div className={styles.panel}>
+          <Flex vertical gap="large" className={styles.content}>
+            <div className={styles.scrollArea}>
+              <DetailPanelSkeleton sectionCount={4} />
+            </div>
+          </Flex>
+        </div>
+      </div>
+    );
   }
 
   if (isError || !tournament) {

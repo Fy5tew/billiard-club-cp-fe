@@ -1,0 +1,77 @@
+.cardGrid {
+  width: 100%;
+}
+
+.cardSkeleton {
+  height: 100%;
+}
+
+.cardBody {
+  display: grid;
+  gap: 16px;
+}
+
+.cardMeta {
+  display: grid;
+  gap: 12px;
+}
+
+.rows {
+  display: grid;
+  gap: 12px;
+}
+
+.rowCard {
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 8px;
+  padding: 16px;
+  background: var(--ant-color-bg-container);
+}
+
+.stats {
+  display: grid;
+  gap: 16px;
+}
+
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+}
+
+.chartGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.chartCard {
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 8px;
+  padding: 20px;
+  background: var(--ant-color-bg-container);
+}
+
+.detailPanel {
+  display: grid;
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+}
+
+.detailSection {
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 8px;
+  padding: 20px;
+  background: var(--ant-color-bg-container);
+}
+
+.detailHeader {
+  margin-bottom: 16px;
+}
+
+@media (max-width: 992px) {
+  .chartGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -5,6 +5,7 @@ import { UserRole } from '@/api/types/users.types';
 import { Loader } from '@/components/loader';
 
 import { AdminView } from './admin-view/admin-view.component';
+import styles from './home.styles.module.scss';
 import { UserView } from './user-view/user-view.component';
 
 const ADMIN_VIEW_ROLES: UserRole[] = [UserRole.Admin, UserRole.Manager];
@@ -17,8 +18,16 @@ export const HomePage: FC = () => {
   }
 
   if (ADMIN_VIEW_ROLES.includes(currentUser?.role as UserRole)) {
-    return <AdminView />;
+    return (
+      <div className={styles.page}>
+        <AdminView />
+      </div>
+    );
   }
 
-  return <UserView />;
+  return (
+    <div className={styles.page}>
+      <UserView />
+    </div>
+  );
 };

@@ -1,7 +1,18 @@
 .panel {
   flex: 1;
+  min-height: 0;
 }
 
 .wrapper {
   height: 100%;
+}
+
+.scrollArea {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
 }

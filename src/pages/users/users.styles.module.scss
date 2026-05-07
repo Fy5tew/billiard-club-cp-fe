@@ -1,3 +1,13 @@
 .panel {
   flex: 1;
+  min-height: 0;
+}
+
+.header {
+  margin-bottom: 24px;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
 }

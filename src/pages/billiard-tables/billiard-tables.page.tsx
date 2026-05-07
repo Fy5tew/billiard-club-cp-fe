@@ -17,8 +17,8 @@ import {
   type BilliardTableResponseBody,
 } from '@/api/types/billiard-tables.types';
 import { BilliardTableCard } from '@/components/billiard-table-card';
+import { CardGridSkeleton } from '@/components/content-skeletons';
 import { FilterButton } from '@/components/filter-button';
-import { Loader } from '@/components/loader';
 import { AppRoute } from '@/constants/app-route.constants';
 import { useCurrentUserBilliardTablesPermissions } from '@/hooks/current-user-billiard-tables-permissions.hook';
 import { useListPageFilters } from '@/hooks/list-page-filters.hook';
@@ -87,11 +87,10 @@ export const BilliardTablesPage: FC = () => {
     () => mapBilliardTablesFiltersToQueryParams(appliedFilters),
     [appliedFilters],
   );
-  const {
-    data: tables = [],
-    isPending,
-    isError,
-  } = useBilliardTables(queryParams);
+  const tablesQuery = useBilliardTables(queryParams);
+  const tables = tablesQuery.data ?? [];
+  const isTablesLoading = tablesQuery.isFetching;
+  const isError = tablesQuery.isError && !tablesQuery.data;
 
   const handleCreateButtonClick = () => {
     void navigate(AppRoute.CREATE_BILLIARD_TABLE);
@@ -135,10 +134,6 @@ export const BilliardTablesPage: FC = () => {
     setDraftFilters((current) => ({ ...current, maxHourlyPrice }));
   };
 
-  if (isPending) {
-    return <Loader />;
-  }
-
   if (isError) {
     return <h1>Something went wrong</h1>;
   }
@@ -177,38 +172,47 @@ export const BilliardTablesPage: FC = () => {
           onChange={handleTabChange}
         />
       )}
-      {!tables.length ? (
-        <Flex align="center" justify="center" flex={1}>
-          <Typography.Title level={3}>{emptyTitle}</Typography.Title>
-        </Flex>
-      ) : (
-        <div
-          style={{
-            flex: 1,
-            overflowY: 'auto',
-            overflowX: 'hidden',
-            padding: '4px',
-          }}
-        >
-          <List
-            grid={{
-              gutter: 16,
-              xs: 1,
-              sm: 2,
-              md: 2,
-              lg: 3,
-              xl: 3,
-              xxl: 3,
-            }}
-            dataSource={tables}
-            renderItem={(table) => (
-              <List.Item>
-                <BilliardTableCard table={table} onClick={handleCardClick} />
-              </List.Item>
-            )}
-          />
+      <div className={styles.content}>
+        <div className={styles.scrollArea}>
+          {isTablesLoading ? (
+            <CardGridSkeleton
+              cardCount={6}
+              cardHeight={224}
+              grid={{
+                gutter: 16,
+                xs: 1,
+                sm: 2,
+                md: 2,
+                lg: 3,
+                xl: 3,
+                xxl: 3,
+              }}
+            />
+          ) : !tables.length ? (
+            <Flex align="center" justify="center" className={styles.emptyState}>
+              <Typography.Title level={3}>{emptyTitle}</Typography.Title>
+            </Flex>
+          ) : (
+            <List
+              grid={{
+                gutter: 16,
+                xs: 1,
+                sm: 2,
+                md: 2,
+                lg: 3,
+                xl: 3,
+                xxl: 3,
+              }}
+              dataSource={tables}
+              renderItem={(table) => (
+                <List.Item>
+                  <BilliardTableCard table={table} onClick={handleCardClick} />
+                </List.Item>
+              )}
+            />
+          )}
         </div>
-      )}
+      </div>
       <Modal
         open={isFiltersModalOpen}
         title="Фильтры"
