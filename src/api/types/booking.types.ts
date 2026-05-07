@@ -3,6 +3,7 @@ import type { EnumValue } from '@/types/utility.types';
 import type {
   BilliardTableId,
   BilliardTableResponseBody,
+  BilliardTableType,
 } from './billiard-tables.types';
 import type { UserId, UserResponseBody } from './users.types';
 
@@ -66,6 +67,19 @@ export type CreateBookingManualRequestBody = {
   userId: UserId;
   startTime: string;
   endTime: string;
+};
+
+export type AvailableBilliardTablesQueryParams = {
+  type: BilliardTableType;
+  startTime: string;
+  endTime: string;
+};
+
+export type AvailableBilliardTableResponseBody = Pick<
+  BilliardTableResponseBody,
+  'id' | 'title' | 'type' | 'hourlyPrice'
+> & {
+  totalCost: number;
 };
 
 export type UpdateBookingStatusRequestBody = {

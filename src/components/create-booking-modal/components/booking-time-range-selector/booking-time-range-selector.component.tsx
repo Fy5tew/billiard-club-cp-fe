@@ -61,6 +61,7 @@ const renderLoadingMinuteRow = (quarterLabel: string, hourLabels: string[]) => {
 
 export const BookingTimeRangeSelector: FC<BookingTimeRangeSelectorProps> = ({
   tableId,
+  hourlyPrice,
 }) => {
   const form = Form.useFormInstance<CreateBookingForm>();
   const [hoveredEndMinutes, setHoveredEndMinutes] = useState<number | null>(
@@ -115,7 +116,11 @@ export const BookingTimeRangeSelector: FC<BookingTimeRangeSelectorProps> = ({
     )
       ? hoveredEndMinutes
       : null;
-  const rangeSummary = getBookingRangeSummary(rangeValue, selectedDate);
+  const rangeSummary = getBookingRangeSummary(
+    rangeValue,
+    selectedDate,
+    hourlyPrice,
+  );
 
   useEffect(() => {
     setHoveredEndMinutes(null);
@@ -325,7 +330,7 @@ export const BookingTimeRangeSelector: FC<BookingTimeRangeSelectorProps> = ({
       </Form.Item>
       <div className={styles.selector}>
         <BookingTimeRangeSelectorSummary rangeSummary={rangeSummary} />
-        {isSlotsLoading || isSlotsFetching ? (
+        {tableId && (isSlotsLoading || isSlotsFetching) ? (
           <div className={styles.gridWrapper}>
             <div className={styles.timeHeader}>
               <span />

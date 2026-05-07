@@ -2,6 +2,8 @@ import { BaseService } from './base.service';
 import { ApiPath } from '../constants/api-path.constants';
 import type { BilliardTableId } from '../types/billiard-tables.types';
 import type {
+  AvailableBilliardTableResponseBody,
+  AvailableBilliardTablesQueryParams,
   BookedSlotResponseBody,
   BookingId,
   BookingsQueryParams,
@@ -34,6 +36,16 @@ export class BookingsService extends BaseService {
       CreateBookingManualRequestBody,
       BookingResponseBody
     >(ApiPath.BOOKINGS_MANUAL, data, options);
+  }
+
+  public async getAvailableTables(
+    params: AvailableBilliardTablesQueryParams,
+    options?: RequestOptions,
+  ): Promise<AvailableBilliardTableResponseBody[]> {
+    return await this.httpClient.get<AvailableBilliardTableResponseBody[]>(
+      ApiPath.AVAILABLE_BOOKING_TABLES,
+      { ...options, params },
+    );
   }
 
   public async getBookedSlotsForBilliardTable(

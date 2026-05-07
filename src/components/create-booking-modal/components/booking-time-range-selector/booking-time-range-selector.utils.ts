@@ -1,6 +1,7 @@
 import dayjs, { type Dayjs } from 'dayjs';
 
 import type { BookedSlotResponseBody } from '@/api/types/booking.types';
+import { PRICE_SYMBOL } from '@/constants/content.constants';
 
 import {
   BOOKING_MAX_DURATION_MINUTES,
@@ -108,6 +109,7 @@ export const formatBookingDuration = (durationMinutes: number): string => {
 export const getBookingRangeSummary = (
   rangeValue: BookingTimeRangeValue,
   selectedDate?: Dayjs,
+  hourlyPrice?: number,
 ): string => {
   if (!rangeValue?.[0]) {
     return 'Интервал не выбран';
@@ -125,8 +127,13 @@ export const getBookingRangeSummary = (
   }
 
   const duration = rangeValue[1].diff(rangeValue[0], 'minute');
+  const durationHours = duration / 60;
+  const totalCost = hourlyPrice
+    ? Math.round(durationHours * hourlyPrice)
+    : null;
+  const costPart = totalCost ? `, ${totalCost} ${PRICE_SYMBOL}` : '';
 
-  return `${start} - ${end} (${formatBookingDuration(duration)})`;
+  return `${start} - ${end} (${formatBookingDuration(duration)}${costPart})`;
 };
 
 export const getBookingSlotTooltipStatus = (
@@ -171,6 +178,28 @@ export const getBookingTimeMinutes = (
   }
 
   return value.hour() * 60 + value.minute();
+};
+
+export const getBookingDateTimeRange = (
+  date: Dayjs,
+  rangeValue: [Dayjs, Dayjs],
+) => {
+  const [startTime, endTime] = rangeValue;
+  const startDate = dayjs(date)
+    .add(getBookingTimeMinutes(startTime, date), 'minute')
+    .second(0)
+    .millisecond(0)
+    .utc(true);
+  const endDate = dayjs(date)
+    .add(getBookingTimeMinutes(endTime, date), 'minute')
+    .second(0)
+    .millisecond(0)
+    .utc(true);
+
+  return {
+    startTime: startDate.toISOString(),
+    endTime: endDate.toISOString(),
+  };
 };
 
 export const mapBookedSlotsToRanges = (

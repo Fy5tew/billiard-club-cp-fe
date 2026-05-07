@@ -9,6 +9,7 @@ export type CreateBookingModalProps = {
   onCancel: () => void;
   tableId: BilliardTableId;
   tableTitle: string;
+  hourlyPrice: number;
 };
 
 export type CreateBookingForm = {

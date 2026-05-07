@@ -21,6 +21,7 @@ export const ApiPath = {
   TABLE_PHOTOS_REORDER: '/tables/:id/photos/reorder',
   BOOKINGS: '/bookings',
   BOOKINGS_MANUAL: '/bookings/manual',
+  AVAILABLE_BOOKING_TABLES: '/bookings/available-tables',
   UPCOMING_BOOKINGS: '/bookings/upcoming',
   MY_BOOKINGS: '/bookings/my',
   FREE_SLOTS_FOR_BILLIARD_TABLE: '/bookings/slots/:billiardTableId',

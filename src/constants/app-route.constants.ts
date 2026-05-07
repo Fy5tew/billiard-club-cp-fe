@@ -16,6 +16,7 @@ export const AppRoute = {
   EDIT_BILLIARD_TABLE: '/tables/:id/edit',
   CREATE_BILLIARD_TABLE: '/tables/create',
   BOOKINGS: '/bookings',
+  CREATE_BOOKING: '/bookings/create',
   MY_BOOKINGS: '/bookings/my',
   BOOKING: '/bookings/:id',
   TOURNAMENTS: '/tournaments',

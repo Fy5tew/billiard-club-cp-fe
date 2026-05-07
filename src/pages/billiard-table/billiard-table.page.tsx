@@ -260,6 +260,7 @@ export const BilliardTablePage: FC = () => {
         visible={isBookingModalOpen}
         tableId={table.id}
         tableTitle={table.title}
+        hourlyPrice={table.hourlyPrice}
         onCancel={handleCloseBookingModal}
       />
     </>

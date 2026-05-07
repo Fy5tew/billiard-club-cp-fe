@@ -1,7 +1,8 @@
 import type { Dayjs } from 'dayjs';
 
 export type BookingTimeRangeSelectorProps = {
-  tableId: string;
+  tableId?: string;
+  hourlyPrice?: number;
 };
 
 export type BookingTimeRangeValue = [Dayjs, Dayjs | null] | null | undefined;

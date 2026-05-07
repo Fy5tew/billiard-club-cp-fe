@@ -104,6 +104,10 @@ export const BookingsPage: FC = () => {
     void navigate(AppRoute.BOOKING.replace(':id', id));
   };
 
+  const handleCreateBookingClick = () => {
+    void navigate(AppRoute.CREATE_BOOKING);
+  };
+
   const handleTabChange = (status: string) => {
     updateAppliedFilters({
       ...appliedFilters,
@@ -168,12 +172,17 @@ export const BookingsPage: FC = () => {
         body: { height: '100%', display: 'flex', flexDirection: 'column' },
       }}
     >
-      <Flex justify="space-between" gap="large" style={{ marginBottom: 24 }}>
+      <Flex justify="space-between" gap="large" className={styles.header}>
         <Typography.Title style={{ margin: 0 }}>Бронирования</Typography.Title>
-        <FilterButton
-          hasActiveFilters={hasBookingsAdditionalFilters(appliedFilters)}
-          onClick={handleFiltersModalOpen}
-        />
+        <Flex gap="small">
+          <Button type="primary" onClick={handleCreateBookingClick}>
+            Создать бронь
+          </Button>
+          <FilterButton
+            hasActiveFilters={hasBookingsAdditionalFilters(appliedFilters)}
+            onClick={handleFiltersModalOpen}
+          />
+        </Flex>
       </Flex>
       <Tabs
         items={TABS}

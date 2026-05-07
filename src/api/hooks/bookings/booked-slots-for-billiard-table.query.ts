@@ -5,7 +5,7 @@ import type { BilliardTableId } from '@/api/types/billiard-tables.types';
 import type { GetBookedSlotsQueryParams } from '@/api/types/booking.types';
 
 export const useBookedSlotsForBilliardTable = (
-  id: BilliardTableId,
+  id: BilliardTableId | undefined,
   params: GetBookedSlotsQueryParams,
 ) => {
   const { bookingsService } = useApi();
@@ -13,9 +13,10 @@ export const useBookedSlotsForBilliardTable = (
   return useQuery({
     queryKey: ['booked-slots', id, params.date],
     queryFn: async ({ signal }) => {
-      return await bookingsService.getBookedSlotsForBilliardTable(id, params, {
+      return await bookingsService.getBookedSlotsForBilliardTable(id!, params, {
         abortSignal: signal,
       });
     },
+    enabled: !!id,
   });
 };

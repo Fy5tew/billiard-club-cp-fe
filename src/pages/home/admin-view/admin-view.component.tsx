@@ -20,6 +20,10 @@ export const AdminView: FC = () => {
     void navigate(AppRoute.BOOKINGS);
   };
 
+  const handleCreateBookingClick = () => {
+    void navigate(AppRoute.CREATE_BOOKING);
+  };
+
   const handleCardClick = ({ id }: FullBookingResponseBody) => {
     void navigate(AppRoute.BOOKING.replace(':id', id));
   };
@@ -44,9 +48,14 @@ export const AdminView: FC = () => {
           <Typography.Title level={2} style={{ margin: 0 }}>
             Предстоящие бронирования
           </Typography.Title>
-          <Button onClick={handleAllBookingsBottonClick}>
-            Все бронирования
-          </Button>
+          <Flex gap="small">
+            <Button type="primary" onClick={handleCreateBookingClick}>
+              Создать бронь
+            </Button>
+            <Button onClick={handleAllBookingsBottonClick}>
+              Все бронирования
+            </Button>
+          </Flex>
         </Flex>
         <div className={styles.scrollArea}>
           {isUpcomingBookingsLoading ? (

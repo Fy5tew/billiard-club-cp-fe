@@ -5,4 +5,5 @@ export type CreateSelfBookingModalProps = {
   onCancel: () => void;
   tableId: BilliardTableId;
   tableTitle: string;
+  hourlyPrice: number;
 };

@@ -1,0 +1,74 @@
+.panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+
+.content {
+  min-height: 0;
+}
+
+.pageTitle {
+  margin: 0 !important;
+}
+
+.section {
+  width: 100%;
+}
+
+.userSelectorCard {
+  margin-bottom: 8px;
+}
+
+.availableTableCard {
+  height: 100%;
+  border: 1px solid transparent;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.selectedTableCard {
+  border-color: #1677ff;
+  box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.16);
+}
+
+.tableTitle {
+  margin-top: 0 !important;
+  margin-bottom: 8px !important;
+}
+
+.tableMeta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.stateBlock {
+  padding: 24px 0;
+}
+
+.summary {
+  display: grid;
+  gap: 12px;
+}
+
+.summaryRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.footer {
+  padding-bottom: 4px;
+}
+
+@media (max-width: 768px) {
+  .tableMeta,
+  .summaryRow {
+    flex-direction: column;
+    gap: 4px;
+  }
+}

@@ -22,6 +22,11 @@ export const UserView: FC = () => {
   const { data: currentUser } = useCurrentUser();
 
   const isLoggedIn = !!currentUser;
+  const handlePrimaryActionClick = () => {
+    void navigate(
+      isLoggedIn ? AppRoute.CREATE_BOOKING : AppRoute.BILLIARD_TABLES,
+    );
+  };
 
   return (
     <Card
@@ -58,9 +63,9 @@ export const UserView: FC = () => {
               type="primary"
               size="large"
               icon={<ArrowRightOutlined />}
-              onClick={() => navigate(AppRoute.BILLIARD_TABLES)}
+              onClick={handlePrimaryActionClick}
             >
-              Выбрать стол
+              {isLoggedIn ? 'Подобрать стол' : 'Выбрать стол'}
             </Button>
             {!isLoggedIn && (
               <Button

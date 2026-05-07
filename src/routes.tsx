@@ -11,6 +11,7 @@ import { BilliardTablesPage } from './pages/billiard-tables';
 import { BookingPage } from './pages/booking';
 import { BookingsPage } from './pages/bookings';
 import { CreateBilliardTablePage } from './pages/create-billiard-table';
+import { CreateBookingPage } from './pages/create-booking';
 import { CreateTournamentPage } from './pages/create-tournament';
 import { EditBilliardTablePage } from './pages/edit-billiard-table';
 import { EditProfilePage } from './pages/edit-profile';
@@ -58,6 +59,10 @@ export const routes = (
           <Route path={AppRoute.PROFILE} element={<ProfilePage />} />
           <Route path={AppRoute.EDIT_PROFILE} element={<EditProfilePage />} />
           <Route path={AppRoute.MY_BOOKINGS} element={<MyBookingsPage />} />
+          <Route
+            path={AppRoute.CREATE_BOOKING}
+            element={<CreateBookingPage />}
+          />
           <Route path={AppRoute.BOOKING} element={<BookingPage />} />
           <Route
             path={AppRoute.MY_TOURNAMENT_REGISTRATIONS}

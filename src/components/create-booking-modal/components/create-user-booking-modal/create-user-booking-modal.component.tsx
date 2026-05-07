@@ -9,7 +9,7 @@ import styles from '../../create-booking-modal.styles.module.scss';
 import type { CreateBookingForm } from '../../create-booking-modal.types';
 import { BookingDateSelector } from '../booking-date-selector/booking-date-selector.component';
 import { BookingTimeRangeSelector } from '../booking-time-range-selector/booking-time-range-selector.component';
-import { getBookingTimeMinutes } from '../booking-time-range-selector/booking-time-range-selector.utils';
+import { getBookingDateTimeRange } from '../booking-time-range-selector/booking-time-range-selector.utils';
 import { BookingUserSelector } from '../booking-user-selector/booking-user-selector.component';
 
 export const CreateUserBookingModal: FC<CreateUserBookingModalProps> = ({
@@ -17,6 +17,7 @@ export const CreateUserBookingModal: FC<CreateUserBookingModalProps> = ({
   onCancel,
   tableId,
   tableTitle,
+  hourlyPrice,
 }) => {
   const [form] = Form.useForm<CreateBookingForm>();
   const selectedDate =
@@ -30,23 +31,13 @@ export const CreateUserBookingModal: FC<CreateUserBookingModalProps> = ({
     try {
       const values = await form.validateFields();
       const { date, timeRange, userId } = values;
-      const [startTime, endTime] = timeRange;
-
-      const finalStart = dayjs(date)
-        .add(getBookingTimeMinutes(startTime, date), 'minute')
-        .second(0)
-        .utc(true);
-
-      const finalEnd = dayjs(date)
-        .add(getBookingTimeMinutes(endTime, date), 'minute')
-        .second(0)
-        .utc(true);
+      const { startTime, endTime } = getBookingDateTimeRange(date, timeRange);
 
       await createBookingManual({
         billiardTableId: tableId,
         userId,
-        startTime: finalStart.toISOString(),
-        endTime: finalEnd.toISOString(),
+        startTime,
+        endTime,
       });
 
       notification.success({ message: 'Бронирование успешно добавлено!' });
@@ -80,7 +71,11 @@ export const CreateUserBookingModal: FC<CreateUserBookingModalProps> = ({
       >
         <BookingUserSelector />
         <BookingDateSelector />
-        <BookingTimeRangeSelector key={timeSelectorKey} tableId={tableId} />
+        <BookingTimeRangeSelector
+          key={timeSelectorKey}
+          tableId={tableId}
+          hourlyPrice={hourlyPrice}
+        />
       </Form>
     </Modal>
   );
