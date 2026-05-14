@@ -1,4 +1,4 @@
-import { DatePicker, Input, InputNumber, Typography } from 'antd';
+﻿import { DatePicker, Input, InputNumber, Typography } from 'antd';
 import type { FC } from 'react';
 
 import styles from '@/components/list-filters/list-filters.styles.module.scss';
@@ -21,7 +21,7 @@ type TournamentsFiltersProps = {
   onMaxEntryFeeChange: (value?: number) => void;
 };
 
-export const TournamentsFilters: FC<TournamentsFiltersProps> = ({
+const TournamentsFilters: FC<TournamentsFiltersProps> = ({
   filters,
   showRegistrationDeadlineRange,
   onSearchChange,
@@ -107,3 +107,6 @@ export const TournamentsFilters: FC<TournamentsFiltersProps> = ({
     </section>
   );
 };
+
+export { TournamentsFilters };
+export default TournamentsFilters;

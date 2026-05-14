@@ -1,12 +1,16 @@
 import { Button, Card, Flex, List, Tag, Typography, notification } from 'antd';
 import type { AxiosError } from 'axios';
+import dayjs from 'dayjs';
 import type { FC } from 'react';
 import { useNavigate } from 'react-router';
 
 import { useCancelTournamentRegistrationById } from '@/api/hooks/tournaments/cancel-tournament-registration-by-id.mutation';
 import { useMyTournamentRegistrations } from '@/api/hooks/tournaments/my-tournament-registrations.query';
 import { useTournaments } from '@/api/hooks/tournaments/tournaments.query';
-import { TournamentRegistrationStatus } from '@/api/types/tournaments.types';
+import {
+  TournamentRegistrationStatus,
+  TournamentStatus,
+} from '@/api/types/tournaments.types';
 import { RowsSkeleton } from '@/components/content-skeletons';
 import { AppRoute } from '@/constants/app-route.constants';
 import { registrationStatusToColor } from '@/utils/registration-status-to-color.util';
@@ -50,9 +54,14 @@ export const MyTournamentRegistrationsPage: FC = () => {
             const tournament = tournaments?.find(
               (item) => item.id === registration.tournamentId,
             );
-            const canCancel = CANCELABLE_REGISTRATION_STATUSES.includes(
-              registration.status,
-            );
+            const canCancelBeforeStart =
+              tournament?.status !== TournamentStatus.InProgress &&
+              tournament?.status !== TournamentStatus.Completed &&
+              tournament?.status !== TournamentStatus.Cancelled &&
+              dayjs().isBefore(dayjs(tournament?.startAt));
+            const canCancel =
+              canCancelBeforeStart &&
+              CANCELABLE_REGISTRATION_STATUSES.includes(registration.status);
 
             return (
               <List.Item

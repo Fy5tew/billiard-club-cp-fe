@@ -21,10 +21,12 @@ import { Navigate, useNavigate, useParams } from 'react-router';
 import { useApproveTournamentRegistrationById } from '@/api/hooks/tournaments/approve-tournament-registration-by-id.mutation';
 import { useCancelTournamentById } from '@/api/hooks/tournaments/cancel-tournament-by-id.mutation';
 import { useCancelTournamentRegistrationById } from '@/api/hooks/tournaments/cancel-tournament-registration-by-id.mutation';
+import { useCloseRegistrationById } from '@/api/hooks/tournaments/close-registration-by-id.mutation';
 import { useCompleteTournamentById } from '@/api/hooks/tournaments/complete-tournament-by-id.mutation';
 import { useMarkRegistrationAttendedById } from '@/api/hooks/tournaments/mark-registration-attended-by-id.mutation';
 import { useMarkRegistrationNoShowById } from '@/api/hooks/tournaments/mark-registration-no-show-by-id.mutation';
 import { useMyTournamentRegistrations } from '@/api/hooks/tournaments/my-tournament-registrations.query';
+import { useOpenRegistrationById } from '@/api/hooks/tournaments/open-registration-by-id.mutation';
 import { usePublishTournamentById } from '@/api/hooks/tournaments/publish-tournament-by-id.mutation';
 import { useRegisterForTournamentById } from '@/api/hooks/tournaments/register-for-tournament-by-id.mutation';
 import { useRegisterUserForTournamentById } from '@/api/hooks/tournaments/register-user-for-tournament-by-id.mutation';
@@ -132,6 +134,8 @@ export const TournamentPage: FC = () => {
 
   const publishMutation = usePublishTournamentById();
   const cancelMutation = useCancelTournamentById();
+  const closeRegistrationMutation = useCloseRegistrationById();
+  const openRegistrationMutation = useOpenRegistrationById();
   const registerMutation = useRegisterForTournamentById();
   const registerUserMutation = useRegisterUserForTournamentById();
   const cancelRegistrationMutation = useCancelTournamentRegistrationById();
@@ -157,10 +161,20 @@ export const TournamentPage: FC = () => {
       tournament?.status ?? TournamentStatus.Draft,
     );
 
+  const canCloseRegistrationCurrentTournament =
+    canManageTournamentRegistrations &&
+    tournament?.status === TournamentStatus.Published &&
+    dayjs().isBefore(dayjs(tournament?.startAt));
+  const canOpenRegistrationCurrentTournament =
+    canManageTournamentRegistrations &&
+    tournament?.status === TournamentStatus.RegistrationClosed &&
+    dayjs().isBefore(dayjs(tournament?.startAt));
+
   const canRegisterForCurrentTournament =
     canCreateTournamentRegistration &&
     tournament?.status === TournamentStatus.Published &&
-    !ownRegistration;
+    (!ownRegistration ||
+      ownRegistration.status === TournamentRegistrationStatus.Cancelled);
 
   const canRegisterUserForCurrentTournament =
     canCreateTournamentRegistrationForUser &&
@@ -169,10 +183,12 @@ export const TournamentPage: FC = () => {
   const canCancelCurrentRegistration =
     canCancelOwnTournamentRegistration &&
     !!ownRegistration &&
+    dayjs().isBefore(dayjs(tournament?.startAt)) &&
     CANCELABLE_REGISTRATION_STATUSES.includes(ownRegistration.status);
 
   const canStartCurrentTournament =
     canStartTournament &&
+    !dayjs().isBefore(dayjs(tournament?.startAt)) &&
     STARTABLE_TOURNAMENT_STATUSES.includes(
       tournament?.status ?? TournamentStatus.Draft,
     );
@@ -180,9 +196,22 @@ export const TournamentPage: FC = () => {
   const canCompleteCurrentTournament =
     canCompleteTournament && tournament?.status === TournamentStatus.InProgress;
 
+  const hasTournamentActions = Boolean(
+    canPublishCurrentTournament ||
+      canCancelCurrentTournament ||
+      canCloseRegistrationCurrentTournament ||
+      canOpenRegistrationCurrentTournament ||
+      canRegisterForCurrentTournament ||
+      canCancelCurrentRegistration ||
+      canStartCurrentTournament ||
+      canCompleteCurrentTournament,
+  );
+
   const isActionPending =
     publishMutation.isPending ||
     cancelMutation.isPending ||
+    closeRegistrationMutation.isPending ||
+    openRegistrationMutation.isPending ||
     registerMutation.isPending ||
     registerUserMutation.isPending ||
     cancelRegistrationMutation.isPending ||
@@ -321,6 +350,9 @@ export const TournamentPage: FC = () => {
     ? formatTournamentDate(tournament.publishedAt)
     : 'Нет';
   const approvedRegistrationsCount = tournament.approvedRegistrationsCount ?? 0;
+  const pendingRegistrationsCount = tournament.pendingRegistrationsCount ?? 0;
+  const canReRegisterAfterCancel =
+    ownRegistration?.status === TournamentRegistrationStatus.Cancelled;
 
   return (
     <Spin
@@ -341,9 +373,6 @@ export const TournamentPage: FC = () => {
                 <Typography.Title level={2} className={styles.title}>
                   {tournament.title}
                 </Typography.Title>
-                <Typography.Text type="secondary">
-                  ID: {tournament.id}
-                </Typography.Text>
               </div>
               <div className={styles.headerAside}>
                 {canEditCurrentTournament && (
@@ -371,127 +400,167 @@ export const TournamentPage: FC = () => {
             </Flex>
           </div>
 
-          <div className={styles.actions}>
-            <div className={styles.actionsGroup}>
-              {canPublishCurrentTournament && (
-                <Button
-                  type="primary"
-                  onClick={async () => {
-                    try {
-                      await publishMutation.mutateAsync(tournament.id);
-                      notification.success({ message: 'Турнир опубликован' });
-                    } catch (error) {
-                      handleError(error);
+          {hasTournamentActions && (
+            <div className={styles.actions}>
+              <div className={styles.actionsGroup}>
+                {canPublishCurrentTournament && (
+                  <Button
+                    type="primary"
+                    onClick={async () => {
+                      try {
+                        await publishMutation.mutateAsync(tournament.id);
+                        notification.success({ message: 'Турнир опубликован' });
+                      } catch (error) {
+                        handleError(error);
+                      }
+                    }}
+                  >
+                    Опубликовать
+                  </Button>
+                )}
+                {canCancelCurrentTournament && (
+                  <Button
+                    danger
+                    onClick={() =>
+                      confirmAction(
+                        'Отменить турнир?',
+                        'Отменить турнир',
+                        async () => {
+                          try {
+                            await cancelMutation.mutateAsync(tournament.id);
+                            notification.success({ message: 'Турнир отменён' });
+                          } catch (error) {
+                            handleError(error);
+                          }
+                        },
+                      )
                     }
-                  }}
-                >
-                  Опубликовать
-                </Button>
-              )}
-              {canCancelCurrentTournament && (
-                <Button
-                  danger
-                  onClick={() =>
-                    confirmAction(
-                      'Отменить турнир?',
-                      'Отменить турнир',
-                      async () => {
-                        try {
-                          await cancelMutation.mutateAsync(tournament.id);
-                          notification.success({ message: 'Турнир отменён' });
-                        } catch (error) {
-                          handleError(error);
-                        }
-                      },
-                    )
-                  }
-                >
-                  Отменить
-                </Button>
-              )}
-              {canRegisterForCurrentTournament && (
-                <Button
-                  type="primary"
-                  onClick={async () => {
-                    try {
-                      await registerMutation.mutateAsync(tournament.id);
-                      notification.success({
-                        message: 'Заявка на турнир отправлена',
-                      });
-                    } catch (error) {
-                      handleError(error);
+                  >
+                    Отменить
+                  </Button>
+                )}
+                {canCloseRegistrationCurrentTournament && (
+                  <Button
+                    onClick={async () => {
+                      try {
+                        await closeRegistrationMutation.mutateAsync(
+                          tournament.id,
+                        );
+                        notification.success({
+                          message: 'Регистрация на турнир закрыта',
+                        });
+                      } catch (error) {
+                        handleError(error);
+                      }
+                    }}
+                  >
+                    Закрыть регистрацию
+                  </Button>
+                )}
+                {canOpenRegistrationCurrentTournament && (
+                  <Button
+                    onClick={async () => {
+                      try {
+                        await openRegistrationMutation.mutateAsync(
+                          tournament.id,
+                        );
+                        notification.success({
+                          message: 'Регистрация на турнир открыта',
+                        });
+                      } catch (error) {
+                        handleError(error);
+                      }
+                    }}
+                  >
+                    Открыть регистрацию
+                  </Button>
+                )}
+                {canRegisterForCurrentTournament && (
+                  <Button
+                    type="primary"
+                    onClick={async () => {
+                      try {
+                        await registerMutation.mutateAsync(tournament.id);
+                        notification.success({
+                          message: 'Заявка на турнир отправлена',
+                        });
+                      } catch (error) {
+                        handleError(error);
+                      }
+                    }}
+                  >
+                    {canReRegisterAfterCancel
+                      ? 'Подать заявку снова'
+                      : 'Подать заявку'}
+                  </Button>
+                )}
+                {canCancelCurrentRegistration && ownRegistration && (
+                  <Button
+                    danger
+                    onClick={() =>
+                      confirmAction(
+                        'Отменить вашу регистрацию?',
+                        'Отменить регистрацию',
+                        async () => {
+                          try {
+                            await cancelRegistrationMutation.mutateAsync({
+                              id: ownRegistration.id,
+                              tournamentId: id,
+                            });
+                            notification.success({
+                              message: 'Регистрация отменена',
+                            });
+                          } catch (error) {
+                            handleError(error);
+                          }
+                        },
+                      )
                     }
-                  }}
-                >
-                  Зарегистрироваться
-                </Button>
-              )}
-              {canCancelCurrentRegistration && ownRegistration && (
-                <Button
-                  danger
-                  onClick={() =>
-                    confirmAction(
-                      'Отменить вашу регистрацию?',
-                      'Отменить регистрацию',
-                      async () => {
-                        try {
-                          await cancelRegistrationMutation.mutateAsync({
-                            id: ownRegistration.id,
-                            tournamentId: id,
-                          });
-                          notification.success({
-                            message: 'Регистрация отменена',
-                          });
-                        } catch (error) {
-                          handleError(error);
-                        }
-                      },
-                    )
-                  }
-                >
-                  Отменить регистрацию
-                </Button>
-              )}
-              {canStartCurrentTournament && (
-                <Button
-                  onClick={async () => {
-                    try {
-                      await startMutation.mutateAsync(tournament.id);
-                      notification.success({ message: 'Турнир запущен' });
-                    } catch (error) {
-                      handleError(error);
-                    }
-                  }}
-                >
-                  Запустить
-                </Button>
-              )}
-              {canCompleteCurrentTournament && (
-                <Button
-                  onClick={async () => {
-                    try {
-                      await completeMutation.mutateAsync(tournament.id);
-                      notification.success({ message: 'Турнир завершён' });
-                    } catch (error) {
-                      handleError(error);
-                    }
-                  }}
-                >
-                  Завершить
-                </Button>
+                  >
+                    Отменить регистрацию
+                  </Button>
+                )}
+                {canStartCurrentTournament && (
+                  <Button
+                    onClick={async () => {
+                      try {
+                        await startMutation.mutateAsync(tournament.id);
+                        notification.success({ message: 'Турнир запущен' });
+                      } catch (error) {
+                        handleError(error);
+                      }
+                    }}
+                  >
+                    Запустить
+                  </Button>
+                )}
+                {canCompleteCurrentTournament && (
+                  <Button
+                    onClick={async () => {
+                      try {
+                        await completeMutation.mutateAsync(tournament.id);
+                        notification.success({ message: 'Турнир завершён' });
+                      } catch (error) {
+                        handleError(error);
+                      }
+                    }}
+                  >
+                    Завершить
+                  </Button>
+                )}
+              </div>
+              {canRegisterUserForCurrentTournament && (
+                <div className={styles.actionsAside}>
+                  <Button
+                    type="primary"
+                    onClick={() => setIsRegisterUserModalOpen(true)}
+                  >
+                    Записать пользователя
+                  </Button>
+                </div>
               )}
             </div>
-            {canRegisterUserForCurrentTournament && (
-              <div className={styles.actionsAside}>
-                <Button
-                  type="primary"
-                  onClick={() => setIsRegisterUserModalOpen(true)}
-                >
-                  Записать пользователя
-                </Button>
-              </div>
-            )}
-          </div>
+          )}
 
           <div className={styles.scrollArea}>
             {ownRegistration && (
@@ -537,8 +606,12 @@ export const TournamentPage: FC = () => {
                 </Typography.Title>
                 <div className={styles.detailsList}>
                   <DetailItem
-                    label="Участники"
+                    label="Заявок подтверждено"
                     value={`${approvedRegistrationsCount} / ${tournament.maxParticipants}`}
+                  />
+                  <DetailItem
+                    label="Заявок на рассмотрении"
+                    value={pendingRegistrationsCount}
                   />
                   <DetailItem
                     label="Взнос"
@@ -589,7 +662,8 @@ export const TournamentPage: FC = () => {
                 <TournamentRegistrationTable
                   registrations={registrations ?? []}
                   tournamentStatus={tournament.status}
-                  registrationDeadline={tournament.registrationDeadline}
+                  tournamentStartAt={tournament.startAt}
+                  maxParticipants={tournament.maxParticipants}
                   isLoading={isRegistrationsPending}
                   isActionLoading={isActionPending}
                   onApprove={(registration) =>

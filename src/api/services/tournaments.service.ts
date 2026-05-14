@@ -87,6 +87,28 @@ export class TournamentsService extends BaseService {
     );
   }
 
+  public async closeRegistration(
+    id: TournamentId,
+    options?: RequestOptions,
+  ): Promise<TournamentDto> {
+    return await this.httpClient.post<undefined, TournamentDto>(
+      ApiPath.TOURNAMENT_CLOSE_REGISTRATION.replace(':id', id),
+      undefined,
+      options,
+    );
+  }
+
+  public async openRegistration(
+    id: TournamentId,
+    options?: RequestOptions,
+  ): Promise<TournamentDto> {
+    return await this.httpClient.post<undefined, TournamentDto>(
+      ApiPath.TOURNAMENT_OPEN_REGISTRATION.replace(':id', id),
+      undefined,
+      options,
+    );
+  }
+
   public async cancel(
     id: TournamentId,
     options?: RequestOptions,

@@ -7,7 +7,8 @@ import type { UserResponseBody } from '@/api/types/users.types';
 export type TournamentRegistrationTableProps = {
   registrations: TournamentRegistrationDto[];
   tournamentStatus: TournamentStatus;
-  registrationDeadline: string;
+  tournamentStartAt: string;
+  maxParticipants: number;
   isLoading?: boolean;
   isActionLoading?: boolean;
   onApprove?: (registration: TournamentRegistrationDto) => void;

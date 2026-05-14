@@ -20,7 +20,7 @@ import {
 } from '@/utils/numeric-range-filter.util';
 import { tournamentStatusToText } from '@/utils/tournament-status-to-text.util';
 
-import { TournamentsFilters } from './tournaments-filters.component';
+import TournamentsFilters from './tournaments-filters.component';
 import styles from './tournaments.styles.module.scss';
 import {
   getDefaultTournamentsFilters,
@@ -30,7 +30,30 @@ import {
   mapTournamentsFiltersToSearchParams,
 } from './tournaments.utils';
 
-const TABS: TabsProps['items'] = [
+const TABS_PUBLIC: TabsProps['items'] = [
+  {
+    key: String(TournamentStatus.Cancelled),
+    label: tournamentStatusToText(TournamentStatus.Cancelled),
+  },
+  {
+    key: String(TournamentStatus.Published),
+    label: tournamentStatusToText(TournamentStatus.Published),
+  },
+  {
+    key: String(TournamentStatus.RegistrationClosed),
+    label: tournamentStatusToText(TournamentStatus.RegistrationClosed),
+  },
+  {
+    key: String(TournamentStatus.InProgress),
+    label: tournamentStatusToText(TournamentStatus.InProgress),
+  },
+  {
+    key: String(TournamentStatus.Completed),
+    label: tournamentStatusToText(TournamentStatus.Completed),
+  },
+];
+
+const TABS_PRIVATE: TabsProps['items'] = [
   {
     key: String(TournamentStatus.Cancelled),
     label: tournamentStatusToText(TournamentStatus.Cancelled),
@@ -57,21 +80,44 @@ const TABS: TabsProps['items'] = [
   },
 ];
 
+const PUBLIC_ALLOWED_STATUSES: TournamentStatus[] = [
+  TournamentStatus.Published,
+  TournamentStatus.RegistrationClosed,
+  TournamentStatus.InProgress,
+  TournamentStatus.Completed,
+  TournamentStatus.Cancelled,
+];
+
 export const TournamentsPage: FC = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const searchParamsString = searchParams.toString();
-  const { canCreateTournament, canCreateTournamentRegistration } =
-    useCurrentUserTournamentsPermissions();
-  const canSelectStatus = !canCreateTournamentRegistration;
-  const appliedFilters = useMemo(
-    () =>
-      getTournamentsFiltersFromSearchParams(
-        new URLSearchParams(searchParamsString),
-        canSelectStatus,
-      ),
-    [canSelectStatus, searchParamsString],
-  );
+  const {
+    canCreateTournament,
+    canCreateTournamentRegistration,
+    canManageTournamentRegistrations,
+  } = useCurrentUserTournamentsPermissions();
+  const canSelectStatus =
+    canCreateTournament || canManageTournamentRegistrations;
+
+  const appliedFilters = useMemo(() => {
+    const raw = getTournamentsFiltersFromSearchParams(
+      new URLSearchParams(searchParamsString),
+      true,
+    );
+
+    if (canSelectStatus) {
+      return raw;
+    }
+
+    return {
+      ...raw,
+      status: PUBLIC_ALLOWED_STATUSES.includes(raw.status)
+        ? raw.status
+        : TournamentStatus.Published,
+    };
+  }, [canSelectStatus, searchParamsString]);
+
   const {
     draftFilters,
     isFiltersModalOpen,
@@ -85,7 +131,7 @@ export const TournamentsPage: FC = () => {
     appliedFilters,
     getDefaultFilters: getDefaultTournamentsFilters,
     mapFiltersToSearchParams: (filters) =>
-      mapTournamentsFiltersToSearchParams(filters, canSelectStatus),
+      mapTournamentsFiltersToSearchParams(filters, true),
     setSearchParams,
   });
 
@@ -97,6 +143,7 @@ export const TournamentsPage: FC = () => {
       }),
     [appliedFilters, canCreateTournamentRegistration, canSelectStatus],
   );
+
   const tournamentsQuery = useTournaments(queryParams);
   const tournaments = tournamentsQuery.data ?? [];
   const isTournamentsLoading = tournamentsQuery.isFetching;
@@ -177,13 +224,13 @@ export const TournamentsPage: FC = () => {
           )}
         </Flex>
       </Flex>
-      {canSelectStatus && (
-        <Tabs
-          items={TABS}
-          activeKey={String(appliedFilters.status)}
-          onChange={handleTabChange}
-        />
-      )}
+
+      <Tabs
+        items={canSelectStatus ? TABS_PRIVATE : TABS_PUBLIC}
+        activeKey={String(appliedFilters.status)}
+        onChange={handleTabChange}
+      />
+
       <div className={styles.content}>
         <div className={styles.scrollArea}>
           {isTournamentsLoading ? (
@@ -230,6 +277,7 @@ export const TournamentsPage: FC = () => {
           )}
         </div>
       </div>
+
       <Modal
         open={isFiltersModalOpen}
         title="Фильтры"

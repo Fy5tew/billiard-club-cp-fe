@@ -1,10 +1,18 @@
 ﻿import {
+  CheckCircleOutlined,
+  ClockCircleOutlined,
+  CloseCircleOutlined,
+  MoreOutlined,
+  UserOutlined,
+} from '@ant-design/icons';
+import {
   Button,
+  Dropdown,
   Empty,
-  Space,
   Table,
   Tag,
   Typography,
+  type MenuProps,
   type TableColumnsType,
 } from 'antd';
 import dayjs from 'dayjs';
@@ -32,7 +40,8 @@ export const TournamentRegistrationTable: FC<
 > = ({
   registrations,
   tournamentStatus,
-  registrationDeadline,
+  tournamentStartAt,
+  maxParticipants,
   isLoading,
   isActionLoading,
   onApprove,
@@ -41,21 +50,25 @@ export const TournamentRegistrationTable: FC<
   onNoShow,
   onUserClick,
 }) => {
-  const isBeforeRegistrationDeadline =
-    dayjs(registrationDeadline).isAfter(dayjs());
+  const isBeforeTournamentStart = dayjs(tournamentStartAt).isAfter(dayjs());
   const isTournamentInProgress =
     tournamentStatus === TournamentStatus.InProgress;
 
   const canApproveRegistration = (registration: TournamentRegistrationDto) => {
+    const hasAvailableSlots =
+      registration.approvedRegistrationsCount < maxParticipants;
+
     return (
-      isBeforeRegistrationDeadline &&
-      registration.status === TournamentRegistrationStatus.Pending
+      isBeforeTournamentStart &&
+      hasAvailableSlots &&
+      (registration.status === TournamentRegistrationStatus.Pending ||
+        registration.status === TournamentRegistrationStatus.Rejected)
     );
   };
 
   const canRejectRegistration = (registration: TournamentRegistrationDto) => {
     return (
-      isBeforeRegistrationDeadline &&
+      isBeforeTournamentStart &&
       REJECTABLE_REGISTRATION_STATUSES.includes(registration.status)
     );
   };
@@ -65,6 +78,50 @@ export const TournamentRegistrationTable: FC<
       isTournamentInProgress &&
       registration.status === TournamentRegistrationStatus.Approved
     );
+  };
+
+  const getActionItems = (
+    registration: TournamentRegistrationDto,
+  ): NonNullable<MenuProps['items']> => {
+    const items: NonNullable<MenuProps['items']> = [];
+
+    if (onApprove && canApproveRegistration(registration)) {
+      items.push({
+        key: 'approve',
+        icon: <CheckCircleOutlined className={styles.actionApproveIcon} />,
+        label: <span className={styles.actionApproveLabel}>Подтвердить</span>,
+        onClick: () => onApprove(registration),
+      });
+    }
+
+    if (onReject && canRejectRegistration(registration)) {
+      items.push({
+        key: 'reject',
+        icon: <CloseCircleOutlined className={styles.actionRejectIcon} />,
+        label: <span className={styles.actionRejectLabel}>Отклонить</span>,
+        onClick: () => onReject(registration),
+      });
+    }
+
+    if (onAttended && canMarkAttendance(registration)) {
+      items.push({
+        key: 'attended',
+        icon: <UserOutlined className={styles.actionAttendIcon} />,
+        label: <span className={styles.actionAttendLabel}>Отметить явку</span>,
+        onClick: () => onAttended(registration),
+      });
+    }
+
+    if (onNoShow && canMarkAttendance(registration)) {
+      items.push({
+        key: 'no-show',
+        icon: <ClockCircleOutlined className={styles.actionNoShowIcon} />,
+        label: <span className={styles.actionNoShowLabel}>Не явился</span>,
+        onClick: () => onNoShow(registration),
+      });
+    }
+
+    return items;
   };
 
   const columns: TableColumnsType<TournamentRegistrationDto> = [
@@ -134,51 +191,30 @@ export const TournamentRegistrationTable: FC<
       ),
     },
     {
-      title: 'Действия',
+      title: '',
       key: 'actions',
-      width: 300,
-      render: (_, registration) => (
-        <Space className={styles.actionButtons}>
-          {onApprove && canApproveRegistration(registration) && (
+      width: 40,
+      align: 'center',
+      render: (_, registration) => {
+        const actionItems = getActionItems(registration);
+
+        if (actionItems.length === 0) {
+          return <Typography.Text type="secondary">—</Typography.Text>;
+        }
+
+        return (
+          <Dropdown menu={{ items: actionItems }} trigger={['click']}>
             <Button
               size="small"
-              type="primary"
+              type="text"
+              className={styles.actionMenuButton}
               loading={isActionLoading}
-              onClick={() => onApprove(registration)}
-            >
-              Подтвердить
-            </Button>
-          )}
-          {onReject && canRejectRegistration(registration) && (
-            <Button
-              size="small"
-              danger
-              loading={isActionLoading}
-              onClick={() => onReject(registration)}
-            >
-              Отклонить
-            </Button>
-          )}
-          {onAttended && canMarkAttendance(registration) && (
-            <Button
-              size="small"
-              loading={isActionLoading}
-              onClick={() => onAttended(registration)}
-            >
-              Отметить явку
-            </Button>
-          )}
-          {onNoShow && canMarkAttendance(registration) && (
-            <Button
-              size="small"
-              loading={isActionLoading}
-              onClick={() => onNoShow(registration)}
-            >
-              Не явился
-            </Button>
-          )}
-        </Space>
-      ),
+              aria-label="Открыть меню действий"
+              icon={<MoreOutlined />}
+            />
+          </Dropdown>
+        );
+      },
     },
   ];
 

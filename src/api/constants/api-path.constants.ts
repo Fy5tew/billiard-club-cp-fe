@@ -43,6 +43,8 @@ export const ApiPath = {
   TOURNAMENT_REGISTER: '/tournaments/:id/register',
   TOURNAMENT_REGISTER_MANUAL: '/tournaments/:id/register/manual',
   TOURNAMENT_PUBLISH: '/tournaments/:id/publish',
+  TOURNAMENT_CLOSE_REGISTRATION: '/tournaments/:id/close-registration',
+  TOURNAMENT_OPEN_REGISTRATION: '/tournaments/:id/open-registration',
   TOURNAMENT_CANCEL: '/tournaments/:id/cancel',
   TOURNAMENT_START: '/tournaments/:id/start',
   TOURNAMENT_COMPLETE: '/tournaments/:id/complete',

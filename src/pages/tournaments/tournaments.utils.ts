@@ -126,16 +126,18 @@ export const mapTournamentsFiltersToQueryParams = (
   const registrationDeadlineRange = mapDateRangeToQuery(
     filters.registrationDeadlineRange,
   );
+  const now = dayjs();
   const registrationDeadlineFrom = options.restrictToOpenRegistration
-    ? dayjs().startOf('day').toDate().toISOString()
+    ? now.toDate().toISOString()
     : registrationDeadlineRange.dateFrom;
+  const startDateFrom = options.restrictToOpenRegistration
+    ? now.toDate().toISOString()
+    : startDateRange.dateFrom;
 
   return {
     search: filters.search,
-    status: options.canSelectStatus
-      ? filters.status
-      : TournamentStatusValue.Published,
-    startDateFrom: startDateRange.dateFrom,
+    status: filters.status,
+    startDateFrom,
     startDateTo: startDateRange.dateTo,
     registrationDeadlineFrom,
     registrationDeadlineTo: registrationDeadlineRange.dateTo,

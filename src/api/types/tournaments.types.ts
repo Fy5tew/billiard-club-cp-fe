@@ -44,6 +44,7 @@ export type TournamentDto = {
   prizeDescription: string | null;
   publishedAt: string | null;
   approvedRegistrationsCount: number;
+  pendingRegistrationsCount: number;
 };
 
 export type TournamentsQueryParams = Partial<{
@@ -84,5 +85,6 @@ export type TournamentRegistrationDto = {
   status: TournamentRegistrationStatus;
   createdAt: string;
   approvedRegistrationsCount: number;
+  pendingRegistrationsCount: number;
   user: UserResponseBody | null;
 };

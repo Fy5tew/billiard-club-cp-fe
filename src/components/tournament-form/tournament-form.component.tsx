@@ -1,7 +1,8 @@
-﻿import { zodResolver } from '@hookform/resolvers/zod';
+import { zodResolver } from '@hookform/resolvers/zod';
 import { Button, DatePicker, Form, Input, InputNumber, Space } from 'antd';
+import dayjs, { type Dayjs } from 'dayjs';
 import type { FC } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { PRICE_SYMBOL } from '@/constants/content.constants';
 
@@ -15,6 +16,58 @@ import {
   type TournamentFormInputSchema,
   type TournamentFormSchema,
 } from './tournament-form.validation';
+
+const buildDisabledTimeBounds = (
+  current: Dayjs | null,
+  options: {
+    minMoments?: Dayjs[];
+    maxMoments?: Dayjs[];
+  },
+) => {
+  if (!current) {
+    return {};
+  }
+
+  const disabledHours = new Set<number>();
+  const disabledMinutesByHour = new Map<number, Set<number>>();
+
+  (options.minMoments ?? [])
+    .filter((moment) => current.isSame(moment, 'day'))
+    .forEach((moment) => {
+      for (let hour = 0; hour < moment.hour(); hour += 1) {
+        disabledHours.add(hour);
+      }
+
+      const hourMinutes = disabledMinutesByHour.get(moment.hour()) ?? new Set();
+      for (let minute = 0; minute <= moment.minute(); minute += 1) {
+        hourMinutes.add(minute);
+      }
+      disabledMinutesByHour.set(moment.hour(), hourMinutes);
+    });
+
+  (options.maxMoments ?? [])
+    .filter((moment) => current.isSame(moment, 'day'))
+    .forEach((moment) => {
+      for (let hour = moment.hour() + 1; hour < 24; hour += 1) {
+        disabledHours.add(hour);
+      }
+
+      const hourMinutes = disabledMinutesByHour.get(moment.hour()) ?? new Set();
+      for (let minute = moment.minute(); minute < 60; minute += 1) {
+        hourMinutes.add(minute);
+      }
+      disabledMinutesByHour.set(moment.hour(), hourMinutes);
+    });
+
+  return {
+    disabledHours: () =>
+      Array.from(disabledHours).sort((left, right) => left - right),
+    disabledMinutes: (selectedHour: number) =>
+      Array.from(
+        disabledMinutesByHour.get(selectedHour) ?? new Set<number>(),
+      ).sort((left, right) => left - right),
+  };
+};
 
 export const TournamentForm: FC<TournamentFormProps> = ({
   mode,
@@ -40,6 +93,38 @@ export const TournamentForm: FC<TournamentFormProps> = ({
     },
     resolver: zodResolver(tournamentFormSchema),
   });
+
+  const startAt = useWatch({ control, name: 'startAt' });
+  const endAt = useWatch({ control, name: 'endAt' });
+  const now = dayjs();
+
+  const disablePastDate = (current: Dayjs) => {
+    return current.endOf('day').isBefore(now);
+  };
+
+  const disableStartDate = (current: Dayjs) => {
+    if (disablePastDate(current)) {
+      return true;
+    }
+
+    return !!endAt && current.startOf('day').isAfter(endAt.endOf('day'));
+  };
+
+  const disableEndDate = (current: Dayjs) => {
+    if (disablePastDate(current)) {
+      return true;
+    }
+
+    return !!startAt && current.endOf('day').isBefore(startAt.startOf('day'));
+  };
+
+  const disableRegistrationDeadlineDate = (current: Dayjs) => {
+    if (disablePastDate(current)) {
+      return true;
+    }
+
+    return !!startAt && current.startOf('day').isAfter(startAt.endOf('day'));
+  };
 
   return (
     <Form
@@ -208,6 +293,13 @@ export const TournamentForm: FC<TournamentFormProps> = ({
                 placeholder="Выберите дату и время"
                 className={styles.fullWidth}
                 value={field.value ?? null}
+                disabledDate={disableStartDate}
+                disabledTime={(current) =>
+                  buildDisabledTimeBounds(current, {
+                    minMoments: [now],
+                    maxMoments: endAt ? [endAt] : [],
+                  })
+                }
                 onChange={(value) => field.onChange(value ?? undefined)}
               />
             )}
@@ -230,6 +322,12 @@ export const TournamentForm: FC<TournamentFormProps> = ({
                 placeholder="Выберите дату и время"
                 className={styles.fullWidth}
                 value={field.value ?? null}
+                disabledDate={disableEndDate}
+                disabledTime={(current) =>
+                  buildDisabledTimeBounds(current, {
+                    minMoments: [now, ...(startAt ? [startAt] : [])],
+                  })
+                }
                 onChange={(value) => field.onChange(value ?? undefined)}
               />
             )}
@@ -252,6 +350,13 @@ export const TournamentForm: FC<TournamentFormProps> = ({
                 placeholder="Выберите дату и время"
                 className={styles.fullWidth}
                 value={field.value ?? null}
+                disabledDate={disableRegistrationDeadlineDate}
+                disabledTime={(current) =>
+                  buildDisabledTimeBounds(current, {
+                    minMoments: [now],
+                    maxMoments: startAt ? [startAt] : [],
+                  })
+                }
                 onChange={(value) => field.onChange(value ?? undefined)}
               />
             )}
