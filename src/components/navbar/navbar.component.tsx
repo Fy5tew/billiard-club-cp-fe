@@ -2,6 +2,7 @@ import {
   AppstoreOutlined,
   BarChartOutlined,
   HomeOutlined,
+  ReadOutlined,
   SolutionOutlined,
   TeamOutlined,
   TrophyOutlined,
@@ -14,6 +15,7 @@ import { Link, useLocation } from 'react-router';
 import { AppRoute } from '@/constants/app-route.constants';
 import { useCurrentUserBilliardTablesPermissions } from '@/hooks/current-user-billiard-tables-permissions.hook';
 import { useCurrentUserBookingsPermissions } from '@/hooks/current-user-bookings-permissions.hook';
+import { useCurrentUserNewsPermissions } from '@/hooks/current-user-news-permissions.hook';
 import { useCurrentUserStatisticsPermissions } from '@/hooks/current-user-statistics-permissions.hook';
 import { useCurrentUserTournamentsPermissions } from '@/hooks/current-user-tournaments-permissions.hook';
 import { useCurrentUserUsersPermissions } from '@/hooks/current-user-users-permissions.hook';
@@ -26,6 +28,7 @@ export const Navbar: FC<NavbarProps> = ({ isCollapsed }) => {
   const location = useLocation();
   const { canViewUsers } = useCurrentUserUsersPermissions();
   const { canViewStatistics } = useCurrentUserStatisticsPermissions();
+  const { canViewNews } = useCurrentUserNewsPermissions();
   const { canViewTables } = useCurrentUserBilliardTablesPermissions();
   const { canViewSelfBookings, canViewBookings } =
     useCurrentUserBookingsPermissions();
@@ -59,6 +62,12 @@ export const Navbar: FC<NavbarProps> = ({ isCollapsed }) => {
       icon: <TrophyOutlined />,
       label: 'Турниры',
       path: AppRoute.TOURNAMENTS,
+    },
+    canViewNews && {
+      key: AppRoute.NEWS,
+      icon: <ReadOutlined />,
+      label: 'Новости',
+      path: AppRoute.NEWS,
     },
     canViewSelfBookings &&
       !canViewBookings && {

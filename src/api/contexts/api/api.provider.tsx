@@ -3,6 +3,7 @@ import { useMemo, type FC, type PropsWithChildren } from 'react';
 import { AuthService } from '@/api/services/auth.service';
 import { BilliardTablesService } from '@/api/services/billiard-tables.service';
 import { BookingsService } from '@/api/services/bookings.service';
+import { NewsService } from '@/api/services/news.service';
 import { StatisticsService } from '@/api/services/statistics.service';
 import { TournamentsService } from '@/api/services/tournaments.service';
 import { UsersService } from '@/api/services/users.service';
@@ -19,6 +20,7 @@ export const ApiProvider: FC<PropsWithChildren> = ({ children }) => {
       usersService: new UsersService(httpClient),
       billiardTablesService: new BilliardTablesService(httpClient),
       bookingsService: new BookingsService(httpClient),
+      newsService: new NewsService(httpClient),
       statisticsService: new StatisticsService(httpClient),
       tournamentsService: new TournamentsService(httpClient),
     }),

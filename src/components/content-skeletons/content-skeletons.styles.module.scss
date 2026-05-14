@@ -70,8 +70,98 @@
   margin-bottom: 16px;
 }
 
+.newsDetailCard {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  width: 100%;
+
+  :global(.ant-card-body) {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+}
+
+.newsDetailBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.newsDetailHeader {
+  align-items: flex-start;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.newsDetailHeaderMain {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.newsTitleSkeleton {
+  width: min(520px, 60%);
+}
+
+.newsMetaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.newsDetailHeaderSide {
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  gap: 12px;
+}
+
+.newsCoverSkeleton {
+  aspect-ratio: 16 / 7;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.newsCoverSkeletonInput {
+  height: 100% !important;
+  width: 100%;
+
+  :global(.ant-skeleton-input) {
+    height: 100% !important;
+  }
+}
+
+.newsSummarySkeleton {
+  max-width: 760px;
+}
+
+.newsContentSkeleton {
+  display: grid;
+  gap: 20px;
+}
+
 @media (max-width: 992px) {
   .chartGrid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .newsDetailHeader {
+    flex-direction: column;
+  }
+
+  .newsTitleSkeleton {
+    width: min(100%, 420px);
   }
 }

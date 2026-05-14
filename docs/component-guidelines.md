@@ -11,6 +11,9 @@
   - call query and mutation hooks
   - handle loading/error/empty states
   - compose shared components
+- Prefer content-shaped skeleton states while data is loading when the final layout is already known.
+  - Use the shared `src/components/content-skeletons/*` components where they fit.
+  - Prefer these skeletons over a generic full-page loader when the user is already inside a concrete screen and we can preserve the page structure during loading.
 
 Examples:
 
@@ -137,6 +140,8 @@ Examples:
 - Use DTO types from `src/api/types/*` instead of redefining API shapes.
 - Keep user interaction callbacks explicit in props.
 - Extract event handlers and computed props above the returned JSX.
+- Show skeleton loading states for content views where the eventual structure is known and can be represented safely.
+- Reuse `src/components/content-skeletons/content-skeletons.component.tsx` before inventing ad hoc loading placeholders.
 
 ## DON'Ts
 
@@ -146,6 +151,7 @@ Examples:
 - Do not move route guarding into individual pages when `PrivateLayout` already handles access.
 - Do not use inline styles for regular component styling when SCSS modules can express the same styling cleanly.
 - Do not hide callback definitions, filtering/sorting/mapping logic, or complex ternaries inside JSX.
+- Do not default to blank space or abrupt content popping for loading states when a skeleton can communicate the pending layout clearly.
 
 ## Not Found In Codebase
 

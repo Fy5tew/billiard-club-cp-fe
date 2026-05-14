@@ -39,7 +39,7 @@ Access is enforced through `PrivateLayout`:
 - `guestOnly`
   - for login/register/activation pages
 - `allowGuest`
-  - for public pages like home and tables
+  - for public pages like home, tables, tournaments, and news
 - `allowedRole`
   - for role-protected routes
 
@@ -59,6 +59,8 @@ Files:
   - bookings list
   - user details
   - edit table
+  - create news
+  - edit news
 - `UserRole.Admin`
   - users list
   - edit user

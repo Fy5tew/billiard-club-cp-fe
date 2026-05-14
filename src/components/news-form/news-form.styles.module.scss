@@ -1,0 +1,205 @@
+.form {
+  --news-side-column-width: minmax(280px, 360px);
+  --news-summary-height: 116px;
+  display: grid;
+  flex: 1;
+  gap: 16px;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+}
+
+.formExpanded {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.fieldsSection {
+  display: grid;
+  gap: 16px;
+}
+
+.fieldsSectionHidden {
+  display: none;
+}
+
+.headerGrid,
+.contentGrid {
+  display: grid;
+  gap: 16px;
+}
+
+.headerGrid {
+  grid-template-columns: minmax(0, 2fr) var(--news-side-column-width);
+}
+
+.contentGrid {
+  align-items: stretch;
+  grid-template-columns: minmax(0, 2fr) var(--news-side-column-width);
+}
+
+.sideColumn,
+.summaryColumn,
+.coverField,
+.coverUploadShell {
+  min-width: 0;
+}
+
+.summaryColumn,
+.coverField,
+.coverUploadShell {
+  align-self: stretch;
+}
+
+.coverField {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  margin-bottom: 0 !important;
+
+  :global(.ant-form-item-control) {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  :global(.ant-form-item-control-input) {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  :global(.ant-form-item-control-input-content) {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+.coverUploadShell {
+  display: flex;
+  flex: 1;
+  height: var(--news-summary-height);
+  min-height: 0;
+}
+
+.fullWidth {
+  width: 100%;
+
+  :global(.ant-select-selector) {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  :global(.ant-select-selection-overflow) {
+    flex-wrap: nowrap !important;
+  }
+
+  :global(.ant-select-selection-overflow-item) {
+    flex: 0 0 auto;
+  }
+}
+
+.summary {
+  min-height: var(--news-summary-height) !important;
+  resize: none !important;
+}
+
+.editorSection {
+  display: grid;
+  flex: 1;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.editorSectionExpanded {
+  display: grid;
+  flex: 1;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  overflow: hidden;
+}
+
+.editorHeader {
+  align-items: center;
+  display: flex;
+  min-height: 22px;
+}
+
+.editorLabel {
+  color: var(--ant-color-text);
+  font-size: 14px;
+  line-height: 1.5714285714285714;
+  margin: 0;
+}
+
+.requiredMark {
+  color: var(--ant-color-error);
+  font-family: SimSun, sans-serif;
+  font-size: 14px;
+  line-height: 1;
+  margin-right: 4px;
+}
+
+.editorControl {
+  display: flex;
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.editorControlExpanded {
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  overflow: hidden;
+}
+
+.editorSurfaceError {
+  border-color: var(--ant-color-error) !important;
+  box-shadow: 0 0 0 2px
+    color-mix(in srgb, var(--ant-color-error) 12%, transparent) !important;
+}
+
+.editorError {
+  color: var(--ant-color-error);
+  display: block;
+  flex: 0 0 auto;
+  font-size: 14px;
+  line-height: 1.5714285714285714;
+  margin-top: 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0;
+}
+
+@media (max-width: 1023px) {
+  .form {
+    grid-template-rows: auto auto auto;
+    overflow: visible;
+  }
+
+  .headerGrid,
+  .contentGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .editorControl {
+    min-height: 220px;
+    overflow: visible;
+  }
+}

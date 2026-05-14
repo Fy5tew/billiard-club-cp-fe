@@ -17,3 +17,7 @@ export type StatisticsDashboardSkeletonProps = {
 export type DetailPanelSkeletonProps = {
   sectionCount?: number;
 };
+
+export type NewsDetailSkeletonProps = {
+  showStatus?: boolean;
+};

@@ -1,0 +1,82 @@
+.panel {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+
+  :global(.ant-card-body) {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+}
+
+.header {
+  align-items: center;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  margin-bottom: 0.5em;
+}
+
+.title {
+  margin: 0 !important;
+}
+
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.headerActions {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  gap: 16px;
+  justify-content: flex-end;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.tabs {
+  min-width: 0;
+
+  :global(.ant-tabs) {
+    margin: 0;
+  }
+
+  :global(.ant-tabs-nav) {
+    margin: 0 0 16px !important;
+  }
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.scrollArea {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+@media (max-width: 767px) {
+  .header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .headerActions {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .tabs,
+  .tabs :global(.ant-tabs) {
+    width: 100%;
+  }
+}

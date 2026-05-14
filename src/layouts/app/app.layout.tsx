@@ -15,11 +15,11 @@ import {
 } from './app.utils';
 
 export const AppLayout: FC = () => {
-  const { data: currentUser, isLoading } = useCurrentUser();
+  const { isLoading } = useCurrentUser();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(
     getStoredSidebarCollapsed,
   );
-  const isLoggedIn = !!currentUser;
+  const isNavbarVisible = true;
   const sidebarClassName = isSidebarCollapsed
     ? `${styles.sidebar} ${styles.collapsedSidebar}`
     : styles.sidebar;
@@ -46,11 +46,11 @@ export const AppLayout: FC = () => {
     <Layout className={styles.appLayout}>
       <Header
         isSidebarCollapsed={isSidebarCollapsed}
-        isSidebarToggleVisible={isLoggedIn}
+        isSidebarToggleVisible={isNavbarVisible}
         onSidebarToggle={handleSidebarToggle}
       />
       <Layout>
-        {!!isLoggedIn && (
+        {isNavbarVisible && (
           <Layout.Sider
             className={sidebarClassName}
             collapsed={isSidebarCollapsed}

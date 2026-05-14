@@ -5,6 +5,7 @@ import styles from './content-skeletons.styles.module.scss';
 import type {
   CardGridSkeletonProps,
   DetailPanelSkeletonProps,
+  NewsDetailSkeletonProps,
   RowsSkeletonProps,
   StatisticsDashboardSkeletonProps,
 } from './content-skeletons.types';
@@ -112,5 +113,61 @@ export const DetailPanelSkeleton: FC<DetailPanelSkeletonProps> = ({
         </div>
       ))}
     </div>
+  );
+};
+
+export const NewsDetailSkeleton: FC<NewsDetailSkeletonProps> = ({
+  showStatus = false,
+}) => {
+  return (
+    <Card className={styles.newsDetailCard}>
+      <div className={styles.newsDetailBody}>
+        <div className={styles.newsDetailHeader}>
+          <div className={styles.newsDetailHeaderMain}>
+            <Skeleton.Input active block className={styles.newsTitleSkeleton} />
+            <div className={styles.newsMetaRow}>
+              <Skeleton.Input active size="small" style={{ width: 120 }} />
+              <Skeleton.Input active size="small" style={{ width: 90 }} />
+              <Skeleton.Input active size="small" style={{ width: 84 }} />
+              <Skeleton.Input active size="small" style={{ width: 72 }} />
+            </div>
+          </div>
+
+          {showStatus && (
+            <div className={styles.newsDetailHeaderSide}>
+              <Skeleton.Button active size="small" />
+              <Skeleton.Button active size="default" />
+            </div>
+          )}
+        </div>
+
+        <div className={styles.newsCoverSkeleton}>
+          <Skeleton.Input
+            active
+            block
+            className={styles.newsCoverSkeletonInput}
+          />
+        </div>
+
+        <div className={styles.newsSummarySkeleton}>
+          <Skeleton active title={false} paragraph={{ rows: 2 }} />
+        </div>
+
+        <div className={styles.newsContentSkeleton}>
+          <div className={styles.detailSection}>
+            <div className={styles.detailHeader}>
+              <Skeleton.Input active size="small" style={{ width: 200 }} />
+            </div>
+            <Skeleton active paragraph={{ rows: 4 }} />
+          </div>
+          <div className={styles.detailSection}>
+            <div className={styles.detailHeader}>
+              <Skeleton.Input active size="small" style={{ width: 160 }} />
+            </div>
+            <Skeleton active paragraph={{ rows: 7 }} />
+          </div>
+        </div>
+      </div>
+    </Card>
   );
 };

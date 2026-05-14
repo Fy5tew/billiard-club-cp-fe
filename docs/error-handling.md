@@ -39,6 +39,23 @@ This is the main centralized recovery mechanism in the app.
   - `src/pages/edit-user/edit-user.page.tsx`
   - `src/layouts/private/private.layout.tsx`
 
+### Skeleton pattern
+
+- When the page layout is already known and only the content is pending, prefer skeleton placeholders over a generic loader.
+- Reuse the shared skeletons from `src/components/content-skeletons/content-skeletons.component.tsx` where possible.
+- This is the default expectation for content-heavy screens that can keep their structure visible during loading.
+- Examples of shared skeleton entry points:
+  - `CardGridSkeleton`
+  - `DetailPanelSkeleton`
+  - `NewsDetailSkeleton`
+  - `RowsSkeleton`
+  - `StatisticsDashboardSkeleton`
+
+### When To Use Which
+
+- Use `<Loader />` for app-level, route-guard, or blocking states where the whole screen is still unresolved.
+- Use skeletons for page/content loading states where we already know the final layout and can show a stable visual structure while data is loading.
+
 ### Simple fallback text
 
 - Some pages return a simple heading on error:

@@ -1,0 +1,112 @@
+.upload {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+}
+
+.cover {
+  background: var(--ant-color-bg-container);
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: var(--ant-border-radius-lg);
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+.preview {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ant-color-fill-tertiary) 72%, white) 0%,
+    color-mix(in srgb, var(--ant-color-fill-tertiary) 92%, white) 100%
+  );
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  width: 100%;
+}
+
+.image {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.cover :global(.ant-image) {
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.cover :global(.ant-image img) {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.placeholder {
+  align-items: center;
+  color: var(--ant-color-text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  justify-content: center;
+  min-height: 0;
+  padding: 24px 20px;
+  text-align: center;
+}
+
+.placeholderIcon {
+  color: color-mix(in srgb, var(--ant-color-text-secondary) 78%, white);
+  font-size: 28px;
+}
+
+.actions {
+  align-items: center;
+  background: color-mix(in srgb, var(--ant-color-bg-container) 92%, white);
+  border: 1px solid
+    color-mix(in srgb, var(--ant-color-border-secondary) 88%, white);
+  border-radius: 10px;
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 6px;
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  z-index: 1;
+}
+
+.actions > :global(.ant-upload) {
+  flex: 0 0 auto;
+  display: flex;
+}
+
+.actions > :global(.ant-upload) :global(.ant-btn),
+.actions > :global(.ant-btn) {
+  min-width: 32px;
+}
+
+.actions :global(.ant-btn) {
+  border-radius: 8px;
+}
+
+@media (max-width: 1023px) {
+  .cover {
+    min-height: 220px;
+  }
+}
+
+@media (max-width: 767px) {
+  .actions {
+    right: 8px;
+    top: 8px;
+  }
+}

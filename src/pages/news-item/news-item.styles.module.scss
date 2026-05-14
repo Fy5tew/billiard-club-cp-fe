@@ -1,0 +1,57 @@
+.panel {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+
+  :global(.ant-card-body) {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    height: 100%;
+  }
+}
+
+.scrollArea {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.cover {
+  align-items: center;
+  aspect-ratio: 16 / 7;
+  background: var(--ant-color-fill-tertiary);
+  border-radius: var(--ant-border-radius-lg);
+  display: flex;
+  justify-content: center;
+  max-height: 420px;
+  overflow: hidden;
+}
+
+.coverImage {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.title {
+  margin-bottom: 8px !important;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.clickableTag {
+  cursor: pointer;
+}
+
+.summary {
+  font-size: 16px;
+  margin: 0 !important;
+}

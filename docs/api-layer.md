@@ -91,12 +91,27 @@ Service classes keep endpoint details out of UI code.
   - status actions like cancel/confirm/reject/pay
   - upcoming bookings
 
+### News
+
+- `src/api/services/news.service.ts`
+- Covers:
+  - public news list
+  - public news details
+  - public tags
+  - management list
+  - management details
+  - management tags
+  - create and update
+  - status transitions
+  - cover upload/delete
+
 ## Endpoint Definitions
 
 - API path constants are centralized in `src/api/constants/api-path.constants.ts`
 - Dynamic path params are replaced inside services:
   - `ApiPath.USER_PROFILE.replace(':id', id)`
   - `ApiPath.TABLE.replace(':id', id)`
+  - `ApiPath.MANAGE_NEWS_ITEM.replace(':id', id)`
 
 ## DTO and Types Handling
 
@@ -154,6 +169,7 @@ Example:
 - File uploads are handled in services using `FormData`.
 - Examples:
   - `src/api/services/users.service.ts`
+  - `src/api/services/news.service.ts`
 - The service sets `contentType: 'multipart/form-data'`.
 
 ## Error Handling In Requests

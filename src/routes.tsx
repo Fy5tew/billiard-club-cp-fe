@@ -12,8 +12,10 @@ import { BookingPage } from './pages/booking';
 import { BookingsPage } from './pages/bookings';
 import { CreateBilliardTablePage } from './pages/create-billiard-table';
 import { CreateBookingPage } from './pages/create-booking';
+import { CreateNewsPage } from './pages/create-news';
 import { CreateTournamentPage } from './pages/create-tournament';
 import { EditBilliardTablePage } from './pages/edit-billiard-table';
+import { EditNewsPage } from './pages/edit-news';
 import { EditProfilePage } from './pages/edit-profile';
 import { EditTournamentPage } from './pages/edit-tournament';
 import { EditUserPage } from './pages/edit-user';
@@ -22,6 +24,8 @@ import { LoginPage } from './pages/login';
 import { LogoutPage } from './pages/logout';
 import { MyBookingsPage } from './pages/my-bookings';
 import { MyTournamentRegistrationsPage } from './pages/my-tournament-registrations';
+import { NewsPage } from './pages/news';
+import { NewsItemPage } from './pages/news-item';
 import { NotFoundPage } from './pages/not-found';
 import { ProfilePage } from './pages/profile';
 import { RegisterPage } from './pages/register';
@@ -53,6 +57,8 @@ export const routes = (
           />
           <Route path={AppRoute.TOURNAMENTS} element={<TournamentsPage />} />
           <Route path={AppRoute.TOURNAMENT} element={<TournamentPage />} />
+          <Route path={AppRoute.NEWS} element={<NewsPage />} />
+          <Route path={AppRoute.NEWS_ITEM} element={<NewsItemPage />} />
         </Route>
 
         <Route element={<PrivateLayout allowedRole={UserRole.User} />}>
@@ -77,6 +83,8 @@ export const routes = (
           />
           <Route path={AppRoute.USER} element={<UserPage />} />
           <Route path={AppRoute.BOOKINGS} element={<BookingsPage />} />
+          <Route path={AppRoute.CREATE_NEWS} element={<CreateNewsPage />} />
+          <Route path={AppRoute.EDIT_NEWS} element={<EditNewsPage />} />
         </Route>
 
         <Route element={<PrivateLayout allowedRole={UserRole.Admin} />}>

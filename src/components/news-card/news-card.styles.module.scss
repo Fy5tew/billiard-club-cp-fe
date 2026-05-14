@@ -1,0 +1,97 @@
+.card {
+  height: 100%;
+  overflow: hidden;
+
+  :global(.ant-card-body) {
+    padding: 20px;
+  }
+}
+
+.layout {
+  align-items: stretch;
+  display: flex;
+  gap: 20px;
+  min-height: 240px;
+}
+
+.cover {
+  align-items: center;
+  background: var(--ant-color-fill-tertiary);
+  border-radius: var(--ant-border-radius-lg);
+  color: var(--ant-color-text-secondary);
+  display: flex;
+  flex: 0 0 420px;
+  justify-content: center;
+  overflow: hidden;
+  width: 420px;
+}
+
+.coverPlaceholder {
+  align-items: center;
+  color: var(--ant-color-text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.coverPlaceholderIcon {
+  font-size: 34px;
+}
+
+.coverImage {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.title {
+  margin: 0 !important;
+}
+
+.summary {
+  margin: 0 !important;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.footer {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-start;
+  margin-top: auto;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 767px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .cover {
+    aspect-ratio: 16 / 9;
+    flex-basis: auto;
+    width: 100%;
+  }
+}
