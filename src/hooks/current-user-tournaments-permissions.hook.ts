@@ -15,6 +15,15 @@ export type CurrentUserTournamentsPermissions = {
   canManageTournamentRegistrations: boolean;
   canStartTournament: boolean;
   canCompleteTournament: boolean;
+  canViewTournamentParticipants: boolean;
+  canManageTournamentAttendance: boolean;
+  canViewTournamentBracket: boolean;
+  canCreateTournamentBracket: boolean;
+  canEditTournamentBracketSeeding: boolean;
+  canConfirmTournamentBracketSeeding: boolean;
+  canSetTournamentMatchResult: boolean;
+  canViewTournamentLeaderboard: boolean;
+  canOpenTournamentParticipantProfile: boolean;
 };
 
 export type TournamentsPermission = keyof CurrentUserTournamentsPermissions;
@@ -36,6 +45,15 @@ const tournamentsRolesPermissions: Record<
   canManageTournamentRegistrations: UserRole.Manager,
   canStartTournament: UserRole.Manager,
   canCompleteTournament: UserRole.Manager,
+  canViewTournamentParticipants: GuestRole,
+  canManageTournamentAttendance: UserRole.Manager,
+  canViewTournamentBracket: GuestRole,
+  canCreateTournamentBracket: UserRole.Manager,
+  canEditTournamentBracketSeeding: UserRole.Manager,
+  canConfirmTournamentBracketSeeding: UserRole.Manager,
+  canSetTournamentMatchResult: UserRole.Manager,
+  canViewTournamentLeaderboard: GuestRole,
+  canOpenTournamentParticipantProfile: UserRole.Manager,
 };
 
 export const useCurrentUserTournamentsPermissions =

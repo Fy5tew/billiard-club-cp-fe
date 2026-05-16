@@ -1,0 +1,192 @@
+.scroll {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bodyScroll {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.viewport {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding-right: 8px;
+}
+
+.track {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
+  min-width: 100%;
+}
+
+.connectors {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.connectors path,
+.connectors line {
+  fill: none;
+  stroke: rgb(240, 240, 240);
+  stroke-width: 1.5;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+}
+
+.headerRow {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: grid;
+  align-items: end;
+  gap: 16px;
+  min-width: 100%;
+  width: max-content;
+  flex: 0 0 auto;
+  padding: 4px 8px 12px 0;
+  background: var(--ant-color-bg-container, #fff);
+}
+
+.roundHeader {
+  display: flex;
+  min-width: 0;
+  justify-content: center;
+}
+
+.roundTitle {
+  margin: 0 !important;
+  width: 100%;
+  text-align: center;
+}
+
+.board {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  margin-top: 12px;
+  padding-bottom: 8px;
+}
+
+.round {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.matchCard {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  border: 1px solid rgb(240, 240, 240);
+  border-radius: 8px;
+  padding: 12px;
+  background: #fff;
+}
+
+.currentUserMatchCard {
+  border-color: #91caff;
+  background: linear-gradient(
+    90deg,
+    rgba(22, 119, 255, 0.08) 0%,
+    rgba(22, 119, 255, 0.03) 42%,
+    #fff 100%
+  );
+  box-shadow:
+    inset 4px 0 0 rgba(22, 119, 255, 0.36),
+    0 0 0 1px rgba(22, 119, 255, 0.08);
+}
+
+.participantText {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.currentUserName {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.currentUserMarker {
+  color: #1677ff;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.slot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.winnerScore {
+  color: #389e0d;
+  font-weight: 600;
+}
+
+.loserScore {
+  color: #cf1322;
+  font-weight: 600;
+}
+
+.winner {
+  font-weight: 600;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.actionArea {
+  margin-top: 4px;
+}
+
+.actionArea button {
+  width: 100%;
+}

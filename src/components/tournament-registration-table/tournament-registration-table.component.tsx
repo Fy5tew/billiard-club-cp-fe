@@ -1,9 +1,7 @@
 ﻿import {
   CheckCircleOutlined,
-  ClockCircleOutlined,
   CloseCircleOutlined,
   MoreOutlined,
-  UserOutlined,
 } from '@ant-design/icons';
 import {
   Button,
@@ -16,11 +14,10 @@ import {
   type TableColumnsType,
 } from 'antd';
 import dayjs from 'dayjs';
-import type { FC } from 'react';
+import { type FC } from 'react';
 
 import {
   TournamentRegistrationStatus,
-  TournamentStatus,
   type TournamentRegistrationDto,
 } from '@/api/types/tournaments.types';
 import type { UserResponseBody } from '@/api/types/users.types';
@@ -39,20 +36,15 @@ export const TournamentRegistrationTable: FC<
   TournamentRegistrationTableProps
 > = ({
   registrations,
-  tournamentStatus,
   tournamentStartAt,
   maxParticipants,
   isLoading,
   isActionLoading,
   onApprove,
   onReject,
-  onAttended,
-  onNoShow,
   onUserClick,
 }) => {
   const isBeforeTournamentStart = dayjs(tournamentStartAt).isAfter(dayjs());
-  const isTournamentInProgress =
-    tournamentStatus === TournamentStatus.InProgress;
 
   const canApproveRegistration = (registration: TournamentRegistrationDto) => {
     const hasAvailableSlots =
@@ -70,13 +62,6 @@ export const TournamentRegistrationTable: FC<
     return (
       isBeforeTournamentStart &&
       REJECTABLE_REGISTRATION_STATUSES.includes(registration.status)
-    );
-  };
-
-  const canMarkAttendance = (registration: TournamentRegistrationDto) => {
-    return (
-      isTournamentInProgress &&
-      registration.status === TournamentRegistrationStatus.Approved
     );
   };
 
@@ -103,24 +88,6 @@ export const TournamentRegistrationTable: FC<
       });
     }
 
-    if (onAttended && canMarkAttendance(registration)) {
-      items.push({
-        key: 'attended',
-        icon: <UserOutlined className={styles.actionAttendIcon} />,
-        label: <span className={styles.actionAttendLabel}>Отметить явку</span>,
-        onClick: () => onAttended(registration),
-      });
-    }
-
-    if (onNoShow && canMarkAttendance(registration)) {
-      items.push({
-        key: 'no-show',
-        icon: <ClockCircleOutlined className={styles.actionNoShowIcon} />,
-        label: <span className={styles.actionNoShowLabel}>Не явился</span>,
-        onClick: () => onNoShow(registration),
-      });
-    }
-
     return items;
   };
 
@@ -129,7 +96,7 @@ export const TournamentRegistrationTable: FC<
       title: 'Пользователь',
       dataIndex: 'user',
       key: 'user',
-      width: '45%',
+      width: 360,
       sorter: (firstRegistration, secondRegistration) => {
         const firstUser = firstRegistration.user;
         const secondUser = secondRegistration.user;
@@ -227,14 +194,17 @@ export const TournamentRegistrationTable: FC<
   }
 
   return (
-    <Table
-      rowKey="id"
-      columns={columns}
-      dataSource={registrations}
-      loading={isLoading}
-      pagination={false}
-      locale={{ emptyText: 'Регистраций пока нет' }}
-      scroll={{ x: 920 }}
-    />
+    <div className={styles.tableWrapper}>
+      <div className={styles.scrollArea}>
+        <Table
+          rowKey="id"
+          columns={columns}
+          dataSource={registrations}
+          loading={isLoading}
+          pagination={false}
+          locale={{ emptyText: 'Регистраций пока нет' }}
+        />
+      </div>
+    </div>
   );
 };

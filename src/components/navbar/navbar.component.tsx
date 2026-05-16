@@ -1,6 +1,7 @@
 import {
   AppstoreOutlined,
   BarChartOutlined,
+  CarryOutOutlined,
   HomeOutlined,
   ReadOutlined,
   SolutionOutlined,
@@ -79,7 +80,7 @@ export const Navbar: FC<NavbarProps> = ({ isCollapsed }) => {
     canViewOwnTournamentRegistrations &&
       !canStartTournament && {
         key: AppRoute.MY_TOURNAMENT_REGISTRATIONS,
-        icon: <TrophyOutlined />,
+        icon: <CarryOutOutlined />,
         label: 'Мои турниры',
         path: AppRoute.MY_TOURNAMENT_REGISTRATIONS,
       },

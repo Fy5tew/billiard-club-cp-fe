@@ -1,5 +1,3 @@
-import dayjs from 'dayjs';
-
 import type {
   TournamentsQueryParams,
   TournamentStatus,
@@ -117,29 +115,18 @@ export const mapTournamentsFiltersToSearchParams = (
 
 export const mapTournamentsFiltersToQueryParams = (
   filters: TournamentsFiltersState,
-  options: {
-    canSelectStatus: boolean;
-    restrictToOpenRegistration: boolean;
-  },
 ): TournamentsQueryParams => {
   const startDateRange = mapDateRangeToQuery(filters.startDateRange);
   const registrationDeadlineRange = mapDateRangeToQuery(
     filters.registrationDeadlineRange,
   );
-  const now = dayjs();
-  const registrationDeadlineFrom = options.restrictToOpenRegistration
-    ? now.toDate().toISOString()
-    : registrationDeadlineRange.dateFrom;
-  const startDateFrom = options.restrictToOpenRegistration
-    ? now.toDate().toISOString()
-    : startDateRange.dateFrom;
 
   return {
     search: filters.search,
     status: filters.status,
-    startDateFrom,
+    startDateFrom: startDateRange.dateFrom,
     startDateTo: startDateRange.dateTo,
-    registrationDeadlineFrom,
+    registrationDeadlineFrom: registrationDeadlineRange.dateFrom,
     registrationDeadlineTo: registrationDeadlineRange.dateTo,
     minEntryFee: filters.minEntryFee,
     maxEntryFee: filters.maxEntryFee,

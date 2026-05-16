@@ -1,0 +1,104 @@
+.container {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.panel {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.summaryItem {
+  border: 1px solid rgb(240, 240, 240);
+  border-radius: 8px;
+  padding: 12px;
+  background: #fff;
+}
+
+.tableWrapper {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.scrollArea {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.scrollArea :global(.ant-table-thead > tr > th) {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--ant-table-header-bg, #fafafa);
+}
+
+.currentUserRow > td {
+  background: #f6ffed !important;
+}
+
+.userCell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  gap: 2px;
+  text-align: left;
+}
+
+.userCell:hover span:first-child {
+  color: #1677ff;
+}
+
+.actionMenuButton {
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  padding-inline: 0;
+  padding-block: 0;
+  color: #595959;
+}
+
+.actionAttendIcon,
+.actionAttendLabel {
+  color: #389e0d;
+}
+
+.actionNoShowIcon,
+.actionNoShowLabel {
+  color: #cf1322;
+}
+
+.actionResetIcon,
+.actionResetLabel {
+  color: #595959;
+}
+
+@media (max-width: 900px) {
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .summary {
+    grid-template-columns: 1fr;
+  }
+}

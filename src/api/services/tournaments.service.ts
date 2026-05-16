@@ -4,11 +4,17 @@ import type { RequestOptions } from '../types/request.types';
 import type {
   CreateTournamentRegistrationDto,
   CreateTournamentDto,
+  SetTournamentMatchResultRequestBody,
+  TournamentBracketDto,
   TournamentDto,
   TournamentId,
+  TournamentLeaderboardItemDto,
+  TournamentParticipantDto,
   TournamentRegistrationDto,
   TournamentRegistrationId,
   TournamentsQueryParams,
+  UpdateTournamentBracketSeedingRequestBody,
+  UpdateTournamentParticipantAttendanceRequestBody,
   UpdateTournamentDto,
 } from '../types/tournaments.types';
 
@@ -190,6 +196,122 @@ export class TournamentsService extends BaseService {
   ): Promise<TournamentRegistrationDto[]> {
     return await this.httpClient.get<TournamentRegistrationDto[]>(
       ApiPath.TOURNAMENT_REGISTRATIONS.replace(':id', tournamentId),
+      options,
+    );
+  }
+
+  public async getParticipants(
+    tournamentId: TournamentId,
+    options?: RequestOptions,
+  ): Promise<TournamentParticipantDto[]> {
+    return await this.httpClient.get<TournamentParticipantDto[]>(
+      ApiPath.TOURNAMENT_PARTICIPANTS.replace(':id', tournamentId),
+      options,
+    );
+  }
+
+  public async updateParticipantAttendance(
+    tournamentId: TournamentId,
+    registrationId: TournamentRegistrationId,
+    data: UpdateTournamentParticipantAttendanceRequestBody,
+    options?: RequestOptions,
+  ): Promise<TournamentParticipantDto> {
+    return await this.httpClient.patch<
+      UpdateTournamentParticipantAttendanceRequestBody,
+      TournamentParticipantDto
+    >(
+      ApiPath.TOURNAMENT_PARTICIPANT_ATTENDANCE.replace(
+        ':id',
+        tournamentId,
+      ).replace(':registrationId', registrationId),
+      data,
+      options,
+    );
+  }
+
+  public async getBracket(
+    tournamentId: TournamentId,
+    options?: RequestOptions,
+  ): Promise<TournamentBracketDto | null> {
+    return await this.httpClient.get<TournamentBracketDto | null>(
+      ApiPath.TOURNAMENT_BRACKET.replace(':id', tournamentId),
+      options,
+    );
+  }
+
+  public async createBracket(
+    tournamentId: TournamentId,
+    options?: RequestOptions,
+  ): Promise<TournamentBracketDto> {
+    return await this.httpClient.post<undefined, TournamentBracketDto>(
+      ApiPath.TOURNAMENT_BRACKET.replace(':id', tournamentId),
+      undefined,
+      options,
+    );
+  }
+
+  public async randomizeBracketSeeding(
+    tournamentId: TournamentId,
+    options?: RequestOptions,
+  ): Promise<TournamentBracketDto> {
+    return await this.httpClient.post<undefined, TournamentBracketDto>(
+      ApiPath.TOURNAMENT_BRACKET_RANDOMIZE.replace(':id', tournamentId),
+      undefined,
+      options,
+    );
+  }
+
+  public async updateBracketSeeding(
+    tournamentId: TournamentId,
+    data: UpdateTournamentBracketSeedingRequestBody,
+    options?: RequestOptions,
+  ): Promise<TournamentBracketDto> {
+    return await this.httpClient.patch<
+      UpdateTournamentBracketSeedingRequestBody,
+      TournamentBracketDto
+    >(
+      ApiPath.TOURNAMENT_BRACKET_SEEDING.replace(':id', tournamentId),
+      data,
+      options,
+    );
+  }
+
+  public async confirmBracketSeeding(
+    tournamentId: TournamentId,
+    options?: RequestOptions,
+  ): Promise<TournamentBracketDto> {
+    return await this.httpClient.post<undefined, TournamentBracketDto>(
+      ApiPath.TOURNAMENT_BRACKET_CONFIRM.replace(':id', tournamentId),
+      undefined,
+      options,
+    );
+  }
+
+  public async setMatchResult(
+    tournamentId: TournamentId,
+    matchId: string,
+    data: SetTournamentMatchResultRequestBody,
+    options?: RequestOptions,
+  ): Promise<TournamentBracketDto> {
+    return await this.httpClient.patch<
+      SetTournamentMatchResultRequestBody,
+      TournamentBracketDto
+    >(
+      ApiPath.TOURNAMENT_MATCH_RESULT.replace(':id', tournamentId).replace(
+        ':matchId',
+        matchId,
+      ),
+      data,
+      options,
+    );
+  }
+
+  public async getLeaderboard(
+    tournamentId: TournamentId,
+    options?: RequestOptions,
+  ): Promise<TournamentLeaderboardItemDto[]> {
+    return await this.httpClient.get<TournamentLeaderboardItemDto[]>(
+      ApiPath.TOURNAMENT_LEADERBOARD.replace(':id', tournamentId),
       options,
     );
   }

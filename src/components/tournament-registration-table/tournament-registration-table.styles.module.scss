@@ -14,6 +14,44 @@
   color: #1677ff;
 }
 
+.userButton {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  gap: 2px;
+  text-align: left;
+}
+
+.userButton:hover span:first-child {
+  color: #1677ff;
+}
+
+.tableWrapper {
+  width: 100%;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.scrollArea {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.scrollArea :global(.ant-table-thead > tr > th) {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--ant-table-header-bg, #fafafa);
+}
+
 .emptyState {
   display: flex;
   flex: 1;

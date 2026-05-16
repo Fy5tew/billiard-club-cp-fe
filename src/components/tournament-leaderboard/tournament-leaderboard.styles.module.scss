@@ -1,0 +1,48 @@
+.tableWrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.scrollArea {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.scrollArea :global(.ant-table-thead > tr > th) {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--ant-table-header-bg, #fafafa);
+}
+
+.score {
+  white-space: nowrap;
+}
+
+.currentUserRow > td {
+  background: #f6ffed !important;
+}
+
+.userCell,
+.userCellStatic {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+}
+
+.userCell {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.userCell:hover span:first-child {
+  color: #1677ff;
+}

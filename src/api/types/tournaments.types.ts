@@ -1,6 +1,15 @@
 import type { EnumValue } from '@/types/utility.types';
 
-import type { UserResponseBody } from './users.types';
+import type {
+  SimplifiedUserResponseBody,
+  UserResponseBody,
+} from './users.types';
+
+export type TournamentUserResponseBody = Pick<
+  SimplifiedUserResponseBody,
+  'name' | 'surname'
+> &
+  Partial<Pick<SimplifiedUserResponseBody, 'id' | 'email'>>;
 
 export type TournamentId = string;
 export type TournamentRegistrationId = string;
@@ -87,4 +96,115 @@ export type TournamentRegistrationDto = {
   approvedRegistrationsCount: number;
   pendingRegistrationsCount: number;
   user: UserResponseBody | null;
+  tournament?: TournamentDto | null;
+};
+
+export const TournamentBracketStatus = {
+  Seeding: 'Seeding',
+  Active: 'Active',
+  Completed: 'Completed',
+} as const;
+
+export type TournamentBracketStatus = EnumValue<typeof TournamentBracketStatus>;
+
+export const TournamentMatchStatus = {
+  Pending: 'Pending',
+  Ready: 'Ready',
+  Completed: 'Completed',
+} as const;
+
+export type TournamentMatchStatus = EnumValue<typeof TournamentMatchStatus>;
+
+export const TournamentMatchWinReason = {
+  Normal: 'Normal',
+  Bye: 'Bye',
+  Technical: 'Technical',
+} as const;
+
+export type TournamentMatchWinReason = EnumValue<
+  typeof TournamentMatchWinReason
+>;
+
+export const TournamentMatchSlot = {
+  A: 'A',
+  B: 'B',
+} as const;
+
+export type TournamentMatchSlot = EnumValue<typeof TournamentMatchSlot>;
+
+export type TournamentParticipantDto = {
+  registrationId: TournamentRegistrationId;
+  tournamentId: TournamentId;
+  userId: string | null;
+  user?: TournamentUserResponseBody | null;
+  status: TournamentRegistrationStatus;
+  createdAt: string;
+};
+
+export type TournamentMatchDto = {
+  id: string;
+  roundIndex: number;
+  matchIndex: number;
+  participantAUserId: string | null;
+  participantBUserId: string | null;
+  participantA?: TournamentUserResponseBody | null;
+  participantB?: TournamentUserResponseBody | null;
+  scoreA: number | null;
+  scoreB: number | null;
+  winnerUserId: string | null;
+  loserUserId: string | null;
+  winnerSlot?: TournamentMatchSlot | null;
+  nextMatchId?: string | null;
+  nextSlot?: TournamentMatchSlot | null;
+  status: TournamentMatchStatus;
+  winReason: TournamentMatchWinReason | null;
+};
+
+export type TournamentBracketRoundDto = {
+  roundIndex: number;
+  matches: TournamentMatchDto[];
+};
+
+export type TournamentBracketDto = {
+  id: string;
+  tournamentId: TournamentId;
+  size: number;
+  status: TournamentBracketStatus;
+  rounds: TournamentBracketRoundDto[];
+};
+
+export type TournamentLeaderboardItemDto = {
+  userId: string | null;
+  user?: TournamentUserResponseBody | null;
+  place: number;
+  matchesPlayed: number;
+  wins: number;
+  losses: number;
+  scoreFor: number;
+  scoreAgainst: number;
+  scoreDiff: number;
+};
+
+export type UpdateTournamentParticipantAttendanceRequestBody = {
+  status:
+    | typeof TournamentRegistrationStatus.Approved
+    | typeof TournamentRegistrationStatus.Attended
+    | typeof TournamentRegistrationStatus.NoShow;
+};
+
+export type UpdateTournamentBracketSeedingRequestBody = {
+  slots: Array<{
+    matchId: string;
+    slot: TournamentMatchSlot;
+    userId: string | null;
+  }>;
+};
+
+export type SetTournamentMatchResultRequestBody = {
+  winnerUserId: string;
+  scoreA: number;
+  scoreB: number;
+  winReason?:
+    | typeof TournamentMatchWinReason.Normal
+    | typeof TournamentMatchWinReason.Technical;
 };

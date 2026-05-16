@@ -8,23 +8,28 @@ import {
   Select,
   Space,
   Spin,
+  Tabs,
   Tag,
   Tooltip,
   Typography,
   notification,
+  type TabsProps,
 } from 'antd';
 import type { AxiosError } from 'axios';
 import dayjs from 'dayjs';
 import { useMemo, useState, type FC, type ReactNode } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router';
+import {
+  Navigate,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router';
 
 import { useApproveTournamentRegistrationById } from '@/api/hooks/tournaments/approve-tournament-registration-by-id.mutation';
 import { useCancelTournamentById } from '@/api/hooks/tournaments/cancel-tournament-by-id.mutation';
 import { useCancelTournamentRegistrationById } from '@/api/hooks/tournaments/cancel-tournament-registration-by-id.mutation';
 import { useCloseRegistrationById } from '@/api/hooks/tournaments/close-registration-by-id.mutation';
 import { useCompleteTournamentById } from '@/api/hooks/tournaments/complete-tournament-by-id.mutation';
-import { useMarkRegistrationAttendedById } from '@/api/hooks/tournaments/mark-registration-attended-by-id.mutation';
-import { useMarkRegistrationNoShowById } from '@/api/hooks/tournaments/mark-registration-no-show-by-id.mutation';
 import { useMyTournamentRegistrations } from '@/api/hooks/tournaments/my-tournament-registrations.query';
 import { useOpenRegistrationById } from '@/api/hooks/tournaments/open-registration-by-id.mutation';
 import { usePublishTournamentById } from '@/api/hooks/tournaments/publish-tournament-by-id.mutation';
@@ -32,15 +37,23 @@ import { useRegisterForTournamentById } from '@/api/hooks/tournaments/register-f
 import { useRegisterUserForTournamentById } from '@/api/hooks/tournaments/register-user-for-tournament-by-id.mutation';
 import { useRejectTournamentRegistrationById } from '@/api/hooks/tournaments/reject-tournament-registration-by-id.mutation';
 import { useStartTournamentById } from '@/api/hooks/tournaments/start-tournament-by-id.mutation';
+import { useTournamentBracket } from '@/api/hooks/tournaments/tournament-bracket.query';
 import { useTournamentById } from '@/api/hooks/tournaments/tournament-by-id.query';
+import { useTournamentLeaderboard } from '@/api/hooks/tournaments/tournament-leaderboard.query';
 import { useTournamentRegistrations } from '@/api/hooks/tournaments/tournament-registrations.query';
+import { useCurrentUser } from '@/api/hooks/users/current-user.query';
 import { useUsersSimplified } from '@/api/hooks/users/users-simplified.query';
 import {
+  TournamentBracketStatus,
+  TournamentMatchStatus,
   TournamentRegistrationStatus,
   TournamentStatus,
   type TournamentRegistrationDto,
 } from '@/api/types/tournaments.types';
 import { DetailPanelSkeleton } from '@/components/content-skeletons';
+import { TournamentBracketTab } from '@/components/tournament-bracket-tab';
+import { TournamentLeaderboard } from '@/components/tournament-leaderboard';
+import { TournamentParticipantsTab } from '@/components/tournament-participants-tab';
 import { TournamentRegistrationTable } from '@/components/tournament-registration-table';
 import { AppRoute } from '@/constants/app-route.constants';
 import { useCurrentUserTournamentsPermissions } from '@/hooks/current-user-tournaments-permissions.hook';
@@ -75,6 +88,11 @@ const STARTABLE_TOURNAMENT_STATUSES: TournamentStatus[] = [
   TournamentStatus.RegistrationClosed,
 ];
 
+const MANUAL_REGISTRATION_TOURNAMENT_STATUSES: TournamentStatus[] = [
+  TournamentStatus.Published,
+  TournamentStatus.RegistrationClosed,
+];
+
 type DetailItemProps = {
   label: string;
   value: ReactNode;
@@ -95,9 +113,11 @@ const formatTournamentDate = (value: string) => {
 
 export const TournamentPage: FC = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { id = '' } = useParams();
   const [registerUserForm] = Form.useForm<{ userId: string }>();
   const [isRegisterUserModalOpen, setIsRegisterUserModalOpen] = useState(false);
+  const { data: currentUser } = useCurrentUser();
 
   const {
     canEditTournament,
@@ -109,6 +129,15 @@ export const TournamentPage: FC = () => {
     canManageTournamentRegistrations,
     canStartTournament,
     canCompleteTournament,
+    canViewTournamentParticipants,
+    canManageTournamentAttendance,
+    canViewTournamentBracket,
+    canCreateTournamentBracket,
+    canEditTournamentBracketSeeding,
+    canConfirmTournamentBracketSeeding,
+    canSetTournamentMatchResult,
+    canViewTournamentLeaderboard,
+    canOpenTournamentParticipantProfile,
   } = useCurrentUserTournamentsPermissions();
 
   const shouldLoadOwnRegistrations =
@@ -119,6 +148,18 @@ export const TournamentPage: FC = () => {
     canCreateTournamentRegistrationForUser && isRegisterUserModalOpen;
 
   const { data: tournament, isPending, isError } = useTournamentById(id);
+  const shouldLoadStartedTournamentData =
+    tournament?.status === TournamentStatus.InProgress ||
+    tournament?.status === TournamentStatus.Completed;
+  const { data: bracket } = useTournamentBracket(
+    id,
+    canViewTournamentBracket && shouldLoadStartedTournamentData,
+  );
+  const leaderboardQuery = useTournamentLeaderboard(
+    id,
+    canViewTournamentLeaderboard &&
+      tournament?.status === TournamentStatus.Completed,
+  );
   const { data: users, isLoading: isUsersLoading } = useUsersSimplified(
     shouldLoadUsersSimplified,
   );
@@ -141,13 +182,12 @@ export const TournamentPage: FC = () => {
   const cancelRegistrationMutation = useCancelTournamentRegistrationById();
   const approveMutation = useApproveTournamentRegistrationById();
   const rejectMutation = useRejectTournamentRegistrationById();
-  const attendedMutation = useMarkRegistrationAttendedById();
-  const noShowMutation = useMarkRegistrationNoShowById();
   const startMutation = useStartTournamentById();
   const completeMutation = useCompleteTournamentById();
 
   const canEditCurrentTournament =
     canEditTournament &&
+    dayjs().isBefore(dayjs(tournament?.startAt)) &&
     !BLOCKING_EDIT_TOURNAMENT_STATUSES.includes(
       tournament?.status ?? TournamentStatus.Draft,
     );
@@ -178,7 +218,10 @@ export const TournamentPage: FC = () => {
 
   const canRegisterUserForCurrentTournament =
     canCreateTournamentRegistrationForUser &&
-    tournament?.status === TournamentStatus.Published;
+    MANUAL_REGISTRATION_TOURNAMENT_STATUSES.includes(
+      tournament?.status ?? TournamentStatus.Draft,
+    ) &&
+    dayjs().isBefore(dayjs(tournament?.startAt));
 
   const canCancelCurrentRegistration =
     canCancelOwnTournamentRegistration &&
@@ -193,8 +236,13 @@ export const TournamentPage: FC = () => {
       tournament?.status ?? TournamentStatus.Draft,
     );
 
+  const finalMatch = bracket?.rounds?.at(-1)?.matches[0];
   const canCompleteCurrentTournament =
-    canCompleteTournament && tournament?.status === TournamentStatus.InProgress;
+    canCompleteTournament &&
+    tournament?.status === TournamentStatus.InProgress &&
+    bracket?.status === TournamentBracketStatus.Active &&
+    finalMatch?.status === TournamentMatchStatus.Completed &&
+    Boolean(finalMatch.winnerUserId);
 
   const hasTournamentActions = Boolean(
     canPublishCurrentTournament ||
@@ -217,8 +265,6 @@ export const TournamentPage: FC = () => {
     cancelRegistrationMutation.isPending ||
     approveMutation.isPending ||
     rejectMutation.isPending ||
-    attendedMutation.isPending ||
-    noShowMutation.isPending ||
     startMutation.isPending ||
     completeMutation.isPending;
 
@@ -239,7 +285,7 @@ export const TournamentPage: FC = () => {
     return (
       <div className={styles.page}>
         <div className={styles.panel}>
-          <Flex vertical gap="large" className={styles.content}>
+          <Flex vertical gap="middle" className={styles.content}>
             <div className={styles.scrollArea}>
               <DetailPanelSkeleton sectionCount={4} />
             </div>
@@ -283,7 +329,7 @@ export const TournamentPage: FC = () => {
 
   const runRegistrationAction = async (
     registration: TournamentRegistrationDto,
-    action: 'approve' | 'reject' | 'attended' | 'no-show',
+    action: 'approve' | 'reject',
   ) => {
     try {
       if (action === 'approve') {
@@ -303,23 +349,6 @@ export const TournamentPage: FC = () => {
         notification.success({ message: 'Регистрация отклонена' });
         return;
       }
-
-      if (action === 'attended') {
-        await attendedMutation.mutateAsync({
-          id: registration.id,
-          tournamentId: id,
-        });
-        notification.success({
-          message: 'Участник отмечен как присутствовавший',
-        });
-        return;
-      }
-
-      await noShowMutation.mutateAsync({
-        id: registration.id,
-        tournamentId: id,
-      });
-      notification.success({ message: 'Участник отмечен как не явившийся' });
     } catch (error) {
       handleError(error);
     }
@@ -351,8 +380,232 @@ export const TournamentPage: FC = () => {
     : 'Нет';
   const approvedRegistrationsCount = tournament.approvedRegistrationsCount ?? 0;
   const pendingRegistrationsCount = tournament.pendingRegistrationsCount ?? 0;
-  const canReRegisterAfterCancel =
-    ownRegistration?.status === TournamentRegistrationStatus.Cancelled;
+  const isTournamentStarted =
+    tournament.status === TournamentStatus.InProgress ||
+    tournament.status === TournamentStatus.Completed;
+  const isTournamentCompleted =
+    tournament.status === TournamentStatus.Completed;
+
+  const overviewContent = (
+    <div className={styles.overviewContent}>
+      {ownRegistration && (
+        <Card size="small" className={styles.summaryCard}>
+          <Space wrap>
+            <Typography.Text strong>Мой статус:</Typography.Text>
+            <Tag color={registrationStatusToColor(ownRegistration.status)}>
+              {registrationStatusToText(ownRegistration.status)}
+            </Tag>
+          </Space>
+        </Card>
+      )}
+
+      <div className={styles.overviewGrid}>
+        <Card size="small" className={styles.infoCard}>
+          <Typography.Title level={4} className={styles.cardTitle}>
+            Даты
+          </Typography.Title>
+          <div className={styles.detailsList}>
+            <DetailItem
+              label="Начало"
+              value={formatTournamentDate(tournament.startAt)}
+            />
+            <DetailItem
+              label="Окончание"
+              value={formatTournamentDate(tournament.endAt)}
+            />
+            <DetailItem
+              label="Дедлайн регистрации"
+              value={formatTournamentDate(tournament.registrationDeadline)}
+            />
+            <DetailItem label="Опубликован" value={publishedAtText} />
+          </div>
+        </Card>
+
+        <Card size="small" className={styles.infoCard}>
+          <Typography.Title level={4} className={styles.cardTitle}>
+            Параметры
+          </Typography.Title>
+          <div className={styles.detailsList}>
+            <DetailItem
+              label="Заявок подтверждено"
+              value={`${approvedRegistrationsCount} / ${tournament.maxParticipants}`}
+            />
+            <DetailItem
+              label="Заявок на рассмотрении"
+              value={pendingRegistrationsCount}
+            />
+            <DetailItem
+              label="Взнос"
+              value={formatTournamentEntryFee(tournament.entryFee)}
+            />
+            <DetailItem
+              label="Формат"
+              value={tournament.format || EMPTY_TEXT}
+            />
+          </div>
+        </Card>
+      </div>
+
+      <div className={styles.descriptionGrid}>
+        <Card size="small" className={styles.infoCard}>
+          <Typography.Title level={4} className={styles.cardTitle}>
+            Описание
+          </Typography.Title>
+          <Typography.Paragraph className={styles.paragraph}>
+            {tournament.description || EMPTY_TEXT}
+          </Typography.Paragraph>
+        </Card>
+
+        <Card size="small" className={styles.infoCard}>
+          <Typography.Title level={4} className={styles.cardTitle}>
+            Правила
+          </Typography.Title>
+          <Typography.Paragraph className={styles.paragraph}>
+            {tournament.rules || EMPTY_TEXT}
+          </Typography.Paragraph>
+        </Card>
+
+        <Card size="small" className={styles.infoCard}>
+          <Typography.Title level={4} className={styles.cardTitle}>
+            Призы
+          </Typography.Title>
+          <Typography.Paragraph className={styles.paragraph}>
+            {tournament.prizeDescription || EMPTY_TEXT}
+          </Typography.Paragraph>
+        </Card>
+      </div>
+    </div>
+  );
+
+  const applicationsContent = (
+    <div className={styles.registrationSection}>
+      {canRegisterUserForCurrentTournament && (
+        <div className={styles.registrationToolbar}>
+          <Button
+            type="primary"
+            onClick={() => setIsRegisterUserModalOpen(true)}
+          >
+            Записать пользователя
+          </Button>
+        </div>
+      )}
+      <TournamentRegistrationTable
+        registrations={registrations ?? []}
+        tournamentStartAt={tournament.startAt}
+        maxParticipants={tournament.maxParticipants}
+        isLoading={isRegistrationsPending}
+        isActionLoading={isActionPending}
+        onApprove={(registration) =>
+          void runRegistrationAction(registration, 'approve')
+        }
+        onReject={(registration) =>
+          void runRegistrationAction(registration, 'reject')
+        }
+        onUserClick={(user) => {
+          if (user.id) {
+            void navigate(AppRoute.USER.replace(':id', user.id));
+          }
+        }}
+      />
+    </div>
+  );
+
+  const renderTabPane = (content: ReactNode) => (
+    <div className={styles.tabPane}>{content}</div>
+  );
+
+  const tabItems: TabsProps['items'] = [
+    {
+      key: 'overview',
+      label: 'Обзор',
+      children: renderTabPane(overviewContent),
+    },
+    ...(canManageTournamentRegistrations
+      ? [
+          {
+            key: 'registrations',
+            label: 'Заявки',
+            children: renderTabPane(applicationsContent),
+          },
+        ]
+      : []),
+    ...(canViewTournamentParticipants && isTournamentStarted
+      ? [
+          {
+            key: 'participants',
+            label: 'Участники',
+            children: renderTabPane(
+              <TournamentParticipantsTab
+                tournamentId={tournament.id}
+                tournamentStatus={tournament.status}
+                bracket={bracket}
+                canManageAttendance={canManageTournamentAttendance}
+                canOpenProfile={canOpenTournamentParticipantProfile}
+                currentUserId={currentUser?.id}
+                onUserClick={(user) => {
+                  if (user.id) {
+                    void navigate(AppRoute.USER.replace(':id', user.id));
+                  }
+                }}
+              />,
+            ),
+          },
+        ]
+      : []),
+    ...(canViewTournamentBracket && isTournamentStarted
+      ? [
+          {
+            key: 'bracket',
+            label: 'Турнирная сетка',
+            children: renderTabPane(
+              <TournamentBracketTab
+                tournament={tournament}
+                canCreateBracket={canCreateTournamentBracket}
+                canEditSeeding={canEditTournamentBracketSeeding}
+                canConfirmSeeding={canConfirmTournamentBracketSeeding}
+                canSetMatchResult={canSetTournamentMatchResult}
+                currentUserId={currentUser?.id}
+              />,
+            ),
+          },
+        ]
+      : []),
+    ...(canViewTournamentLeaderboard && isTournamentCompleted
+      ? [
+          {
+            key: 'leaderboard',
+            label: 'Таблица лидеров',
+            children: renderTabPane(
+              <TournamentLeaderboard
+                items={leaderboardQuery.data ?? []}
+                isLoading={leaderboardQuery.isFetching}
+                currentUserId={currentUser?.id}
+                bracketSize={bracket?.size}
+                canOpenProfile={canOpenTournamentParticipantProfile}
+                onUserClick={(user) => {
+                  if (user.id) {
+                    void navigate(AppRoute.USER.replace(':id', user.id));
+                  }
+                }}
+              />,
+            ),
+          },
+        ]
+      : []),
+  ];
+
+  const currentTab = searchParams.get('tab');
+  const activeTab =
+    tabItems.some((item) => item.key === currentTab) && currentTab
+      ? currentTab
+      : 'overview';
+
+  const handleTabChange = (key: string) => {
+    const nextParams = Object.fromEntries(searchParams.entries());
+
+    nextParams.tab = key;
+    setSearchParams(nextParams, { replace: true });
+  };
 
   return (
     <Spin
@@ -361,7 +614,7 @@ export const TournamentPage: FC = () => {
       wrapperClassName={styles.page}
     >
       <div className={styles.panel}>
-        <Flex vertical gap="large" className={styles.content}>
+        <Flex vertical gap="middle" className={styles.content}>
           <div className={styles.header}>
             <Flex
               justify="space-between"
@@ -400,291 +653,174 @@ export const TournamentPage: FC = () => {
             </Flex>
           </div>
 
-          {hasTournamentActions && (
-            <div className={styles.actions}>
-              <div className={styles.actionsGroup}>
-                {canPublishCurrentTournament && (
-                  <Button
-                    type="primary"
-                    onClick={async () => {
-                      try {
-                        await publishMutation.mutateAsync(tournament.id);
-                        notification.success({ message: 'Турнир опубликован' });
-                      } catch (error) {
-                        handleError(error);
+          <Tabs
+            className={styles.tabs}
+            items={tabItems}
+            activeKey={activeTab}
+            destroyInactiveTabPane
+            onChange={handleTabChange}
+            tabBarExtraContent={
+              hasTournamentActions ? (
+                <div className={styles.actionsGroup}>
+                  {canPublishCurrentTournament && (
+                    <Button
+                      type="primary"
+                      onClick={async () => {
+                        try {
+                          await publishMutation.mutateAsync(tournament.id);
+                          notification.success({
+                            message: 'Турнир опубликован',
+                          });
+                        } catch (error) {
+                          handleError(error);
+                        }
+                      }}
+                    >
+                      Опубликовать
+                    </Button>
+                  )}
+                  {canCancelCurrentTournament && (
+                    <Button
+                      danger
+                      onClick={() =>
+                        confirmAction(
+                          'Отменить турнир?',
+                          'Отменить турнир',
+                          async () => {
+                            try {
+                              await cancelMutation.mutateAsync(tournament.id);
+                              notification.success({
+                                message: 'Турнир отменён',
+                              });
+                            } catch (error) {
+                              handleError(error);
+                            }
+                          },
+                        )
                       }
-                    }}
-                  >
-                    Опубликовать
-                  </Button>
-                )}
-                {canCancelCurrentTournament && (
-                  <Button
-                    danger
-                    onClick={() =>
-                      confirmAction(
-                        'Отменить турнир?',
-                        'Отменить турнир',
-                        async () => {
-                          try {
-                            await cancelMutation.mutateAsync(tournament.id);
-                            notification.success({ message: 'Турнир отменён' });
-                          } catch (error) {
-                            handleError(error);
+                    >
+                      Отменить
+                    </Button>
+                  )}
+                  {canCloseRegistrationCurrentTournament && (
+                    <Button
+                      onClick={async () => {
+                        try {
+                          await closeRegistrationMutation.mutateAsync(
+                            tournament.id,
+                          );
+                          notification.success({
+                            message: 'Регистрация на турнир закрыта',
+                          });
+                        } catch (error) {
+                          handleError(error);
+                        }
+                      }}
+                    >
+                      Закрыть регистрацию
+                    </Button>
+                  )}
+                  {canOpenRegistrationCurrentTournament && (
+                    <Button
+                      onClick={async () => {
+                        try {
+                          await openRegistrationMutation.mutateAsync(
+                            tournament.id,
+                          );
+                          notification.success({
+                            message: 'Регистрация на турнир открыта',
+                          });
+                        } catch (error) {
+                          handleError(error);
+                        }
+                      }}
+                    >
+                      Открыть регистрацию
+                    </Button>
+                  )}
+                  {canRegisterForCurrentTournament && (
+                    <Button
+                      type="primary"
+                      onClick={async () => {
+                        try {
+                          await registerMutation.mutateAsync(tournament.id);
+                          notification.success({
+                            message: 'Заявка на турнир отправлена',
+                          });
+                        } catch (error) {
+                          handleError(error);
+                        }
+                      }}
+                    >
+                      Подать заявку
+                    </Button>
+                  )}
+                  {canCancelCurrentRegistration && ownRegistration && (
+                    <Button
+                      danger
+                      onClick={() =>
+                        confirmAction(
+                          'Отменить вашу регистрацию?',
+                          'Отменить регистрацию',
+                          async () => {
+                            try {
+                              await cancelRegistrationMutation.mutateAsync({
+                                id: ownRegistration.id,
+                                tournamentId: id,
+                              });
+                              notification.success({
+                                message: 'Регистрация отменена',
+                              });
+                            } catch (error) {
+                              handleError(error);
+                            }
+                          },
+                        )
+                      }
+                    >
+                      Отменить регистрацию
+                    </Button>
+                  )}
+                  {canStartCurrentTournament && (
+                    <Button
+                      onClick={async () => {
+                        try {
+                          await startMutation.mutateAsync(tournament.id);
+                          notification.success({ message: 'Турнир запущен' });
+                        } catch (error) {
+                          handleError(error);
+                        }
+                      }}
+                    >
+                      Запустить
+                    </Button>
+                  )}
+                  {canCompleteCurrentTournament && (
+                    <Button
+                      onClick={async () => {
+                        try {
+                          await completeMutation.mutateAsync(tournament.id);
+                          notification.success({ message: 'Турнир завершён' });
+                          if (canViewTournamentLeaderboard) {
+                            const nextParams = Object.fromEntries(
+                              searchParams.entries(),
+                            );
+
+                            nextParams.tab = 'leaderboard';
+                            setSearchParams(nextParams, { replace: true });
                           }
-                        },
-                      )
-                    }
-                  >
-                    Отменить
-                  </Button>
-                )}
-                {canCloseRegistrationCurrentTournament && (
-                  <Button
-                    onClick={async () => {
-                      try {
-                        await closeRegistrationMutation.mutateAsync(
-                          tournament.id,
-                        );
-                        notification.success({
-                          message: 'Регистрация на турнир закрыта',
-                        });
-                      } catch (error) {
-                        handleError(error);
-                      }
-                    }}
-                  >
-                    Закрыть регистрацию
-                  </Button>
-                )}
-                {canOpenRegistrationCurrentTournament && (
-                  <Button
-                    onClick={async () => {
-                      try {
-                        await openRegistrationMutation.mutateAsync(
-                          tournament.id,
-                        );
-                        notification.success({
-                          message: 'Регистрация на турнир открыта',
-                        });
-                      } catch (error) {
-                        handleError(error);
-                      }
-                    }}
-                  >
-                    Открыть регистрацию
-                  </Button>
-                )}
-                {canRegisterForCurrentTournament && (
-                  <Button
-                    type="primary"
-                    onClick={async () => {
-                      try {
-                        await registerMutation.mutateAsync(tournament.id);
-                        notification.success({
-                          message: 'Заявка на турнир отправлена',
-                        });
-                      } catch (error) {
-                        handleError(error);
-                      }
-                    }}
-                  >
-                    {canReRegisterAfterCancel
-                      ? 'Подать заявку снова'
-                      : 'Подать заявку'}
-                  </Button>
-                )}
-                {canCancelCurrentRegistration && ownRegistration && (
-                  <Button
-                    danger
-                    onClick={() =>
-                      confirmAction(
-                        'Отменить вашу регистрацию?',
-                        'Отменить регистрацию',
-                        async () => {
-                          try {
-                            await cancelRegistrationMutation.mutateAsync({
-                              id: ownRegistration.id,
-                              tournamentId: id,
-                            });
-                            notification.success({
-                              message: 'Регистрация отменена',
-                            });
-                          } catch (error) {
-                            handleError(error);
-                          }
-                        },
-                      )
-                    }
-                  >
-                    Отменить регистрацию
-                  </Button>
-                )}
-                {canStartCurrentTournament && (
-                  <Button
-                    onClick={async () => {
-                      try {
-                        await startMutation.mutateAsync(tournament.id);
-                        notification.success({ message: 'Турнир запущен' });
-                      } catch (error) {
-                        handleError(error);
-                      }
-                    }}
-                  >
-                    Запустить
-                  </Button>
-                )}
-                {canCompleteCurrentTournament && (
-                  <Button
-                    onClick={async () => {
-                      try {
-                        await completeMutation.mutateAsync(tournament.id);
-                        notification.success({ message: 'Турнир завершён' });
-                      } catch (error) {
-                        handleError(error);
-                      }
-                    }}
-                  >
-                    Завершить
-                  </Button>
-                )}
-              </div>
-              {canRegisterUserForCurrentTournament && (
-                <div className={styles.actionsAside}>
-                  <Button
-                    type="primary"
-                    onClick={() => setIsRegisterUserModalOpen(true)}
-                  >
-                    Записать пользователя
-                  </Button>
+                        } catch (error) {
+                          handleError(error);
+                        }
+                      }}
+                    >
+                      Завершить
+                    </Button>
+                  )}
                 </div>
-              )}
-            </div>
-          )}
-
-          <div className={styles.scrollArea}>
-            {ownRegistration && (
-              <Card size="small" className={styles.summaryCard}>
-                <Space wrap>
-                  <Typography.Text strong>Мой статус:</Typography.Text>
-                  <Tag
-                    color={registrationStatusToColor(ownRegistration.status)}
-                  >
-                    {registrationStatusToText(ownRegistration.status)}
-                  </Tag>
-                </Space>
-              </Card>
-            )}
-
-            <div className={styles.overviewGrid}>
-              <Card size="small" className={styles.infoCard}>
-                <Typography.Title level={4} className={styles.cardTitle}>
-                  Даты
-                </Typography.Title>
-                <div className={styles.detailsList}>
-                  <DetailItem
-                    label="Начало"
-                    value={formatTournamentDate(tournament.startAt)}
-                  />
-                  <DetailItem
-                    label="Окончание"
-                    value={formatTournamentDate(tournament.endAt)}
-                  />
-                  <DetailItem
-                    label="Дедлайн регистрации"
-                    value={formatTournamentDate(
-                      tournament.registrationDeadline,
-                    )}
-                  />
-                  <DetailItem label="Опубликован" value={publishedAtText} />
-                </div>
-              </Card>
-
-              <Card size="small" className={styles.infoCard}>
-                <Typography.Title level={4} className={styles.cardTitle}>
-                  Параметры
-                </Typography.Title>
-                <div className={styles.detailsList}>
-                  <DetailItem
-                    label="Заявок подтверждено"
-                    value={`${approvedRegistrationsCount} / ${tournament.maxParticipants}`}
-                  />
-                  <DetailItem
-                    label="Заявок на рассмотрении"
-                    value={pendingRegistrationsCount}
-                  />
-                  <DetailItem
-                    label="Взнос"
-                    value={formatTournamentEntryFee(tournament.entryFee)}
-                  />
-                  <DetailItem
-                    label="Формат"
-                    value={tournament.format || EMPTY_TEXT}
-                  />
-                </div>
-              </Card>
-            </div>
-
-            <div className={styles.descriptionGrid}>
-              <Card size="small" className={styles.infoCard}>
-                <Typography.Title level={4} className={styles.cardTitle}>
-                  Описание
-                </Typography.Title>
-                <Typography.Paragraph className={styles.paragraph}>
-                  {tournament.description || EMPTY_TEXT}
-                </Typography.Paragraph>
-              </Card>
-
-              <Card size="small" className={styles.infoCard}>
-                <Typography.Title level={4} className={styles.cardTitle}>
-                  Правила
-                </Typography.Title>
-                <Typography.Paragraph className={styles.paragraph}>
-                  {tournament.rules || EMPTY_TEXT}
-                </Typography.Paragraph>
-              </Card>
-
-              <Card size="small" className={styles.infoCard}>
-                <Typography.Title level={4} className={styles.cardTitle}>
-                  Призы
-                </Typography.Title>
-                <Typography.Paragraph className={styles.paragraph}>
-                  {tournament.prizeDescription || EMPTY_TEXT}
-                </Typography.Paragraph>
-              </Card>
-            </div>
-
-            {canManageTournamentRegistrations && (
-              <div className={styles.registrationSection}>
-                <Typography.Title level={3} className={styles.sectionTitle}>
-                  Регистрации
-                </Typography.Title>
-                <TournamentRegistrationTable
-                  registrations={registrations ?? []}
-                  tournamentStatus={tournament.status}
-                  tournamentStartAt={tournament.startAt}
-                  maxParticipants={tournament.maxParticipants}
-                  isLoading={isRegistrationsPending}
-                  isActionLoading={isActionPending}
-                  onApprove={(registration) =>
-                    void runRegistrationAction(registration, 'approve')
-                  }
-                  onReject={(registration) =>
-                    void runRegistrationAction(registration, 'reject')
-                  }
-                  onAttended={(registration) =>
-                    void runRegistrationAction(registration, 'attended')
-                  }
-                  onNoShow={(registration) =>
-                    void runRegistrationAction(registration, 'no-show')
-                  }
-                  onUserClick={(user) =>
-                    navigate(AppRoute.USER.replace(':id', user.id))
-                  }
-                />
-              </div>
-            )}
-          </div>
+              ) : undefined
+            }
+          />
         </Flex>
       </div>
       <Modal

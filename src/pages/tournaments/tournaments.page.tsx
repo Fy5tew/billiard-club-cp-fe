@@ -92,11 +92,8 @@ export const TournamentsPage: FC = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const searchParamsString = searchParams.toString();
-  const {
-    canCreateTournament,
-    canCreateTournamentRegistration,
-    canManageTournamentRegistrations,
-  } = useCurrentUserTournamentsPermissions();
+  const { canCreateTournament, canManageTournamentRegistrations } =
+    useCurrentUserTournamentsPermissions();
   const canSelectStatus =
     canCreateTournament || canManageTournamentRegistrations;
 
@@ -136,12 +133,8 @@ export const TournamentsPage: FC = () => {
   });
 
   const queryParams = useMemo(
-    () =>
-      mapTournamentsFiltersToQueryParams(appliedFilters, {
-        canSelectStatus,
-        restrictToOpenRegistration: canCreateTournamentRegistration,
-      }),
-    [appliedFilters, canCreateTournamentRegistration, canSelectStatus],
+    () => mapTournamentsFiltersToQueryParams(appliedFilters),
+    [appliedFilters],
   );
 
   const tournamentsQuery = useTournaments(queryParams);
