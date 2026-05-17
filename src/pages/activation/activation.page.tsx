@@ -35,7 +35,7 @@ export const ActivationPage: FC = () => {
           justify="center"
           flex={1}
         >
-          <Typography.Title>Активация аккаунта</Typography.Title>
+          <Typography.Title level={2}>Активация аккаунта</Typography.Title>
           <Typography.Paragraph>
             Возникли проблемы с активацией аккаунта.
           </Typography.Paragraph>
@@ -56,7 +56,7 @@ export const ActivationPage: FC = () => {
         justify="center"
         flex={1}
       >
-        <Typography.Title>Активация аккаунта</Typography.Title>
+        <Typography.Title level={2}>Активация аккаунта</Typography.Title>
         <Typography.Paragraph>
           Ваш аккаунт упешно активирован!
         </Typography.Paragraph>

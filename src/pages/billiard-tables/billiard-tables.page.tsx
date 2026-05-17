@@ -150,9 +150,7 @@ export const BilliardTablesPage: FC = () => {
       }}
     >
       <Flex justify="space-between" gap="large">
-        <Typography.Title>
-          {canViewBlockedTables ? 'Бильярдные столы' : 'Доступные столы'}
-        </Typography.Title>
+        <Typography.Title level={2}>Бильярдные столы</Typography.Title>
         <Flex gap="small">
           <FilterButton
             hasActiveFilters={hasBilliardTablesAdditionalFilters(

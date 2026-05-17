@@ -1,5 +1,5 @@
 import { Button, Card, Flex, Modal, Typography } from 'antd';
-import { useEffect, useMemo, useState, type FC } from 'react';
+import { useMemo, type FC } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
 import { useUsers } from '@/api/hooks/users/users.query';
@@ -9,7 +9,6 @@ import { AppRoute } from '@/constants/app-route.constants';
 import { useListPageFilters } from '@/hooks/list-page-filters.hook';
 
 import { UsersFilters } from './users-filters.component';
-import { PAGE_SIZE } from './users.constants';
 import styles from './users.styles.module.scss';
 import {
   getDefaultUsersFilters,
@@ -42,12 +41,6 @@ export const UsersPage: FC = () => {
     mapFiltersToSearchParams: mapUsersFiltersToSearchParams,
     setSearchParams,
   });
-  const [currentPage, setCurrentPage] = useState(1);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [appliedFilters]);
-
   const queryParams = useMemo(
     () => mapUsersFiltersToQueryParams(appliedFilters),
     [appliedFilters],
@@ -91,7 +84,9 @@ export const UsersPage: FC = () => {
       }}
     >
       <Flex justify="space-between" gap="large" className={styles.header}>
-        <Typography.Title style={{ margin: 0 }}>Пользователи</Typography.Title>
+        <Typography.Title level={2} style={{ margin: 0 }}>
+          Пользователи
+        </Typography.Title>
         <FilterButton
           hasActiveFilters={hasUsersFilters(appliedFilters)}
           onClick={handleFiltersModalOpen}
@@ -108,12 +103,6 @@ export const UsersPage: FC = () => {
               emptyText: hasUsersFilters(appliedFilters)
                 ? 'По выбранным фильтрам ничего не найдено'
                 : 'Пользователи не найдены',
-            }}
-            pagination={{
-              current: currentPage,
-              pageSize: PAGE_SIZE,
-              hideOnSinglePage: true,
-              onChange: (page) => setCurrentPage(page),
             }}
             onRow={
               isUsersLoading

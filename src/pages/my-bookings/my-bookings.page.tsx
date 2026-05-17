@@ -39,8 +39,8 @@ export const MyBookingsPage: FC = () => {
       }}
     >
       <Flex justify="space-between" gap="large" style={{ marginBottom: 24 }}>
-        <Typography.Title style={{ margin: 0 }}>
-          Мои Бронирования
+        <Typography.Title level={2} style={{ margin: 0 }}>
+          История бронирований
         </Typography.Title>
       </Flex>
       <div className={styles.scrollArea}>

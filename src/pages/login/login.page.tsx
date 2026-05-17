@@ -26,7 +26,7 @@ export const LoginPage: FC = () => {
       <Card className={styles.panel}>
         <Spin size="large" spinning={isPending}>
           <Flex vertical align="center">
-            <Typography.Title>Вход</Typography.Title>
+            <Typography.Title level={2}>Вход</Typography.Title>
             <LoginForm onSubmit={handleSubmit} />
             <Typography.Text>
               Ещё нет аккаунта?{' '}

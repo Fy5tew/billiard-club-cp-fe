@@ -3,7 +3,6 @@ import { type FC, useState } from 'react';
 import { Outlet } from 'react-router';
 
 import { useCurrentUser } from '@/api/hooks/users/current-user.query';
-import { Header } from '@/components/header';
 import { Loader } from '@/components/loader';
 import { Navbar } from '@/components/navbar';
 
@@ -37,35 +36,31 @@ export const AppLayout: FC = () => {
   if (isLoading) {
     return (
       <Layout className={styles.appLayout}>
-        <Loader size="large" />;
+        <Loader size="large" />
       </Layout>
     );
   }
 
   return (
     <Layout className={styles.appLayout}>
-      <Header
-        isSidebarCollapsed={isSidebarCollapsed}
-        isSidebarToggleVisible={isNavbarVisible}
-        onSidebarToggle={handleSidebarToggle}
-      />
-      <Layout>
-        {isNavbarVisible && (
-          <Layout.Sider
-            className={sidebarClassName}
-            collapsed={isSidebarCollapsed}
-            collapsedWidth={COLLAPSED_SIDEBAR_WIDTH}
-            theme="light"
-            trigger={null}
-            width={SIDEBAR_WIDTH}
-          >
-            <Navbar isCollapsed={isSidebarCollapsed} />
-          </Layout.Sider>
-        )}
-        <Layout.Content className={styles.content}>
-          <Outlet />
-        </Layout.Content>
-      </Layout>
+      {isNavbarVisible && (
+        <Layout.Sider
+          className={sidebarClassName}
+          collapsed={isSidebarCollapsed}
+          collapsedWidth={COLLAPSED_SIDEBAR_WIDTH}
+          theme="light"
+          trigger={null}
+          width={SIDEBAR_WIDTH}
+        >
+          <Navbar
+            isCollapsed={isSidebarCollapsed}
+            onToggleSidebar={handleSidebarToggle}
+          />
+        </Layout.Sider>
+      )}
+      <Layout.Content className={styles.content}>
+        <Outlet />
+      </Layout.Content>
     </Layout>
   );
 };

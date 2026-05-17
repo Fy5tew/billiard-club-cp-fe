@@ -306,7 +306,7 @@ export const CreateBookingPage: FC = () => {
       <Spin spinning={isSubmitting}>
         <Flex vertical gap="large" className={styles.content}>
           <Flex justify="space-between" gap="large" align="center">
-            <Typography.Title className={styles.pageTitle}>
+            <Typography.Title level={2} className={styles.pageTitle}>
               Создание брони
             </Typography.Title>
             <Button onClick={handleCancel}>Назад</Button>

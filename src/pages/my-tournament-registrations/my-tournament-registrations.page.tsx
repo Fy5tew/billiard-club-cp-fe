@@ -88,7 +88,7 @@ export const MyTournamentRegistrationsPage: FC = () => {
     >
       <Flex vertical gap="middle" className={styles.content}>
         <Typography.Title level={2} className={styles.title}>
-          Мои турниры
+          История турниров
         </Typography.Title>
 
         <div className={styles.scrollArea}>

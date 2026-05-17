@@ -67,7 +67,7 @@ export const EditUserPage: FC = () => {
 
   return (
     <Card className={styles.panel}>
-      <Typography.Title>Редактирование профиля</Typography.Title>
+      <Typography.Title level={2}>Редактирование профиля</Typography.Title>
       <Spin spinning={isUpdating}>
         <div className={styles.formWrapper}>
           <EditUserForm

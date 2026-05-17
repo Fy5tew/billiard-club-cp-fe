@@ -4,6 +4,7 @@ import type { FC } from 'react';
 import type { UserResponseBody } from '@/api/types/users.types';
 
 import { usersColumns } from './users-table.columns';
+import styles from './users-table.styles.module.scss';
 import type { UsersTableProps } from './users-table.types';
 
 const SKELETON_ROW_COUNT = 4;
@@ -61,12 +62,16 @@ export const UsersTable: FC<UsersTableProps> = ({
     : usersColumns;
 
   return (
-    <Table
-      {...tableProps}
-      columns={columns}
-      dataSource={isLoading ? getSkeletonUsers() : users}
-      rowKey="id"
-      pagination={isLoading ? false : tableProps.pagination}
-    />
+    <div className={styles.tableWrapper}>
+      <div className={styles.scrollArea}>
+        <Table
+          {...tableProps}
+          columns={columns}
+          dataSource={isLoading ? getSkeletonUsers() : users}
+          rowKey="id"
+          pagination={false}
+        />
+      </div>
+    </div>
   );
 };

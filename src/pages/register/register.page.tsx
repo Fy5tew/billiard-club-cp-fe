@@ -23,7 +23,7 @@ export const RegisterPage: FC = () => {
       <Card className={styles.panel}>
         <Spin size="large" spinning={isPending}>
           <Flex vertical align="center">
-            <Typography.Title>Регистрация</Typography.Title>
+            <Typography.Title level={2}>Регистрация</Typography.Title>
             <RegisterForm onSubmit={handleSubmit} />
             <Typography.Text>
               Уже есть аккаунт? <Link to={AppRoute.LOGIN}>Войдите</Link>

@@ -1,19 +1,27 @@
-import { Space, Typography } from 'antd';
+import { Typography } from 'antd';
 import type { FC } from 'react';
-import { Link } from 'react-router';
 
 import logoSrc from '@/assets/images/logo.png';
-import { AppRoute } from '@/constants/app-route.constants';
 
 import styles from './logo.styles.module.scss';
 
-export const Logo: FC = () => {
+type LogoProps = {
+  isCollapsed?: boolean;
+};
+
+export const Logo: FC<LogoProps> = ({ isCollapsed = false }) => {
   return (
-    <Link className={styles.link} to={AppRoute.HOME}>
-      <Space align="center">
-        <img className={styles.image} src={logoSrc} />
-        <Typography.Title className={styles.title}>bccp</Typography.Title>
-      </Space>
-    </Link>
+    <div
+      className={`${styles.logo} ${isCollapsed ? styles.logoCollapsed : styles.logoExpanded}`}
+    >
+      <div className={styles.imageWrap}>
+        <img alt="bccp" className={styles.image} src={logoSrc} />
+      </div>
+      <Typography.Title
+        className={`${styles.title} ${isCollapsed ? styles.titleCollapsed : styles.titleExpanded}`}
+      >
+        bccp
+      </Typography.Title>
+    </div>
   );
 };

@@ -111,7 +111,7 @@ export const EditBilliardTablePage: FC = () => {
       }}
     >
       <div className={styles.content}>
-        <Typography.Title className={styles.title}>
+        <Typography.Title level={2} className={styles.title}>
           Редактирование стола
         </Typography.Title>
         <Spin spinning={isUpdating} className={styles.formContainer}>

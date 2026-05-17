@@ -9,12 +9,13 @@
   border-inline-end: 1px solid var(--ant-color-border-secondary);
   overflow: hidden;
   transition:
-    flex-basis 220ms ease,
-    max-width 220ms ease,
-    min-width 220ms ease,
-    width 220ms ease;
+    flex-basis 180ms ease,
+    max-width 180ms ease,
+    min-width 180ms ease,
+    width 180ms ease;
 
   :global(.ant-layout-sider-children) {
+    display: flex;
     overflow: hidden;
   }
 }

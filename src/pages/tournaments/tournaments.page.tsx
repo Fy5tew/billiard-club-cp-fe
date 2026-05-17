@@ -204,7 +204,7 @@ export const TournamentsPage: FC = () => {
       }}
     >
       <Flex justify="space-between" gap="large">
-        <Typography.Title>Турниры</Typography.Title>
+        <Typography.Title level={2}>Турниры клуба</Typography.Title>
         <Flex gap="small">
           <FilterButton
             hasActiveFilters={hasTournamentsAdditionalFilters(appliedFilters)}

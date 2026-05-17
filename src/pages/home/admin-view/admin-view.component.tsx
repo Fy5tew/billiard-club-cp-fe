@@ -35,7 +35,7 @@ export const AdminView: FC = () => {
         body: { height: '100%', display: 'flex', flexDirection: 'column' },
       }}
     >
-      <Typography.Title className={styles.pageTitle}>
+      <Typography.Title level={2} className={styles.pageTitle}>
         Панель управления{' '}
         <span style={{ color: token.colorPrimary }}>bccp</span>
       </Typography.Title>

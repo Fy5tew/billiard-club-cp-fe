@@ -115,8 +115,8 @@ export const NewsPage: FC = () => {
       <div className={styles.toolbar}>
         {canManageNews ? (
           <div className={styles.header}>
-            <Typography.Title className={styles.title}>
-              Новости
+            <Typography.Title level={2} className={styles.title}>
+              Новости клуба
             </Typography.Title>
             <div className={styles.headerActions}>
               <NewsFilters
@@ -139,7 +139,7 @@ export const NewsPage: FC = () => {
           </div>
         ) : (
           <Flex align="flex-start" justify="space-between" gap="large">
-            <Typography.Title>Новости</Typography.Title>
+            <Typography.Title level={2}>Новости клуба</Typography.Title>
             <NewsFilters
               isCompact
               search={filters.search}

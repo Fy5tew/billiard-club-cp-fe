@@ -173,7 +173,9 @@ export const BookingsPage: FC = () => {
       }}
     >
       <Flex justify="space-between" gap="large" className={styles.header}>
-        <Typography.Title style={{ margin: 0 }}>Бронирования</Typography.Title>
+        <Typography.Title level={2} style={{ margin: 0 }}>
+          Бронирования
+        </Typography.Title>
         <Flex gap="small">
           <Button type="primary" onClick={handleCreateBookingClick}>
             Создать бронь

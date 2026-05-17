@@ -125,7 +125,7 @@ export const StatisticsPage: FC = () => {
     >
       <Flex className={styles.header} justify="space-between" gap="large">
         <div className={styles.heading}>
-          <Typography.Title className={styles.title}>
+          <Typography.Title level={2} className={styles.title}>
             {statisticsTitle}
           </Typography.Title>
           <Typography.Text type="secondary" className={styles.subtitle}>

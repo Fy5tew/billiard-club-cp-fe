@@ -1,15 +1,57 @@
-.link {
+.logo {
   align-items: center;
   display: flex;
+  gap: 10px;
+  height: 40px;
+  justify-content: flex-start;
+  min-width: 0;
+  overflow: hidden;
+  width: max-content;
+}
+
+.logoExpanded {
+  gap: 10px;
+}
+
+.logoCollapsed {
+  gap: 0;
+}
+
+.imageWrap {
+  align-items: center;
+  display: inline-flex;
+  flex-shrink: 0;
+  height: 40px;
+  justify-content: center;
+  width: 40px;
 }
 
 .image {
+  aspect-ratio: 1 / 1;
   display: block;
-  width: 35px;
-  aspect-ratio: 1/1;
+  width: 30px;
 }
 
 .title {
   line-height: 1 !important;
   margin: 0 !important;
+  max-width: 120px;
+  min-width: 0;
+  opacity: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition:
+    max-width 180ms ease,
+    opacity 120ms ease;
+  white-space: nowrap;
+}
+
+.titleExpanded {
+  max-width: 120px;
+  opacity: 1;
+}
+
+.titleCollapsed {
+  max-width: 0;
+  opacity: 0;
 }

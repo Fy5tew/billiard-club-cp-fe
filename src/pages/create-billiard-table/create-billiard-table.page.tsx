@@ -28,7 +28,7 @@ export const CreateBilliardTablePage: FC = () => {
 
   return (
     <Card className={styles.panel}>
-      <Typography.Title>Создание стола</Typography.Title>
+      <Typography.Title level={2}>Создание стола</Typography.Title>
       <Spin spinning={isCreatingTable}>
         <BilliardTableForm
           mode={BilliardTableFormMode.Create}

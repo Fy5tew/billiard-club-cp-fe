@@ -73,7 +73,9 @@ export const UserPanel: FC<UserPanelProps> = ({
       >
         <Flex vertical gap="large">
           <Flex justify="space-between" align="center">
-            <Typography.Title style={{ margin: 0 }}>{title}</Typography.Title>
+            <Typography.Title level={2} style={{ margin: 0 }}>
+              {title}
+            </Typography.Title>
             <Space>
               {canEdit && (
                 <Button size="large" type="text" disabled>
@@ -138,7 +140,9 @@ export const UserPanel: FC<UserPanelProps> = ({
     >
       <Flex vertical gap="large">
         <Flex justify="space-between" align="center">
-          <Typography.Title style={{ margin: 0 }}>{title}</Typography.Title>
+          <Typography.Title level={2} style={{ margin: 0 }}>
+            {title}
+          </Typography.Title>
           <Space>
             {canEdit && (
               <Tooltip title="Редактировать информацию">

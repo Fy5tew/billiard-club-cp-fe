@@ -32,7 +32,7 @@ export const NewsDetail: FC<NewsDetailProps> = ({
         <div className={styles.header}>
           <div className={styles.headerContent}>
             <div className={styles.headerTop}>
-              <Typography.Title className={styles.title}>
+              <Typography.Title level={2} className={styles.title}>
                 {news.title}
               </Typography.Title>
               {(showStatus || headerActions) && (
