@@ -1,9 +1,10 @@
-import { Button, Card, Flex, Modal, Typography } from 'antd';
+import { Button, Card, Flex, Modal } from 'antd';
 import { useMemo, type FC } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
 import { useUsers } from '@/api/hooks/users/users.query';
 import { FilterButton } from '@/components/filter-button';
+import { PageHeader } from '@/components/page-header';
 import { UsersTable } from '@/components/users-table';
 import { AppRoute } from '@/constants/app-route.constants';
 import { useListPageFilters } from '@/hooks/list-page-filters.hook';
@@ -80,21 +81,28 @@ export const UsersPage: FC = () => {
     <Card
       className={styles.panel}
       styles={{
-        body: { height: '100%', display: 'flex', flexDirection: 'column' },
+        body: {
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '20px',
+        },
       }}
     >
-      <Flex justify="space-between" gap="large" className={styles.header}>
-        <Typography.Title level={2} style={{ margin: 0 }}>
-          Пользователи
-        </Typography.Title>
-        <FilterButton
-          hasActiveFilters={hasUsersFilters(appliedFilters)}
-          onClick={handleFiltersModalOpen}
-        />
-      </Flex>
+      <PageHeader
+        eyebrow="Пользователи"
+        title="Пользователи клуба"
+        subtitle="Клиенты, сотрудники и быстрый доступ к профилям"
+        actions={
+          <FilterButton
+            hasActiveFilters={hasUsersFilters(appliedFilters)}
+            onClick={handleFiltersModalOpen}
+          />
+        }
+      />
       <div className={styles.content}>
         {isUsersError ? (
-          <h1>Something went wrong</h1>
+          <h1>Не удалось загрузить пользователей</h1>
         ) : (
           <UsersTable
             users={users}

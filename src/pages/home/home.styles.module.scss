@@ -1,5 +1,27 @@
-.page {
+.panel {
   flex: 1;
   min-height: 0;
+}
+
+.panelBody {
   display: flex;
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  padding: 24px !important;
+}
+
+.scrollArea {
+  display: flex;
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+  .panelBody {
+    padding: 18px !important;
+  }
 }

@@ -1,66 +1,71 @@
-import { ClockCircleOutlined } from '@ant-design/icons';
-import { Card, Tag, Typography, Space, Statistic, Divider } from 'antd';
+import { ClockCircleOutlined, FileImageOutlined } from '@ant-design/icons';
+import { Card, Image, Statistic, Typography } from 'antd';
 import type { FC } from 'react';
 
 import { PRICE_SYMBOL } from '@/constants/content.constants';
-import { billiardTableStatusToColor } from '@/utils/billiard-table-status-to-color.util';
-import { billiardTableStatusToIcon } from '@/utils/billiard-table-status-to-icon.util';
-import { billiardTableStatusToText } from '@/utils/billiard-table-status-to-text.util';
-import { billiardTableTypeToText } from '@/utils/billiard-table-type-to-text.util';
 
+import styles from './billiard-table-card.styles.module.scss';
 import type { BilliardTableCardProps } from './billiard-table-card.types';
+
+const EMPTY_DESCRIPTION = 'Описание пока не добавлено';
 
 export const BilliardTableCard: FC<BilliardTableCardProps> = ({
   table,
   onClick,
 }) => {
-  const { title, description, hourlyPrice, type, status } = table;
+  const coverPhoto =
+    [...table.photos].sort((left, right) => left.sortOrder - right.sortOrder)[0]
+      ?.photoUrl ?? null;
 
   const handleClick = () => {
     onClick?.(table);
   };
 
   return (
-    <Card
-      hoverable
-      onClick={handleClick}
-      style={{ width: '100%' }}
-      title={
-        <Space>
-          <Tag color="blue">{billiardTableTypeToText(type)}</Tag>
-        </Space>
-      }
-      extra={
-        <Tag
-          icon={billiardTableStatusToIcon(status)}
-          color={billiardTableStatusToColor(status)}
+    <Card hoverable onClick={handleClick} className={styles.card}>
+      <div className={styles.cover}>
+        {coverPhoto ? (
+          <Image
+            className={styles.coverImage}
+            src={coverPhoto}
+            alt={table.title}
+            preview={false}
+          />
+        ) : (
+          <div className={styles.coverPlaceholder}>
+            <FileImageOutlined className={styles.coverPlaceholderIcon} />
+          </div>
+        )}
+      </div>
+
+      <div className={styles.content}>
+        <div className={styles.header}>
+          <Typography.Title level={4} className={styles.title}>
+            {table.title}
+          </Typography.Title>
+        </div>
+
+        <Typography.Paragraph
+          className={styles.description}
+          ellipsis={{ rows: 2 }}
         >
-          {billiardTableStatusToText(status)}
-        </Tag>
-      }
-    >
-      <Typography.Title level={4} ellipsis={{ rows: 1 }}>
-        {title}
-      </Typography.Title>
-      <Typography.Paragraph
-        type="secondary"
-        ellipsis={{ rows: 2 }}
-        style={{ lineHeight: '1.5em', height: 'calc(1.5em * 2)' }}
-      >
-        {description || 'Нет описания'}
-      </Typography.Paragraph>
-      <Divider style={{ margin: '12px 0' }} />
-      <Statistic
-        value={hourlyPrice}
-        precision={0}
-        styles={{ content: { fontSize: 24, fontWeight: 'bold' } }}
-        prefix={<ClockCircleOutlined style={{ fontSize: 16 }} />}
-        suffix={
-          <Typography.Text type="secondary" style={{ fontSize: 14 }}>
-            {PRICE_SYMBOL} / час
-          </Typography.Text>
-        }
-      />
+          {table.description || EMPTY_DESCRIPTION}
+        </Typography.Paragraph>
+
+        <div className={styles.footer}>
+          <Statistic
+            value={table.hourlyPrice}
+            precision={0}
+            styles={{ content: { fontSize: 24, fontWeight: 700 } }}
+            prefix={<ClockCircleOutlined className={styles.priceIcon} />}
+            suffix={
+              <Typography.Text type="secondary" className={styles.priceSuffix}>
+                {PRICE_SYMBOL} / час
+              </Typography.Text>
+            }
+          />
+        </div>
+      </div>
     </Card>
   );
 };

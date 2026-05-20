@@ -3,6 +3,41 @@
   min-height: 0;
 }
 
+.header {
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.heading {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.eyebrow {
+  color: var(--ant-color-text-secondary);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0 !important;
+}
+
+.subtitle {
+  font-size: 15px;
+}
+
+.headerActions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
 .wrapper {
   height: 100%;
 }
@@ -26,4 +61,25 @@
 
 .emptyState {
   flex: 1;
+}
+
+.typeSection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sectionTitle {
+  margin: 0 !important;
+}
+
+@media (max-width: 767px) {
+  .header {
+    flex-direction: column;
+  }
+
+  .headerActions {
+    justify-content: flex-start;
+    width: 100%;
+  }
 }

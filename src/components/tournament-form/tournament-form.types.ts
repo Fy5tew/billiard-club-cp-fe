@@ -17,6 +17,9 @@ export type TournamentFormMode = EnumValue<typeof TournamentFormMode>;
 export type TournamentFormProps = {
   mode: TournamentFormMode;
   defaultValues?: Partial<TournamentFormInputSchema>;
+  formId?: string;
+  hideActions?: boolean;
+  submitText?: string;
   onSubmit: SubmitHandler<TournamentFormSchema>;
   onCancel: () => void;
 };

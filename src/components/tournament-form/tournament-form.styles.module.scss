@@ -1,60 +1,85 @@
-﻿.form {
+.form {
   width: 100%;
-  max-width: 100%;
+
+  :global(.ant-form-item) {
+    margin-bottom: 18px;
+  }
+
+  :global(.ant-form-item-explain) {
+    min-height: 18px;
+    margin-top: 4px;
+  }
 }
 
-.topGrid {
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.fieldsCard {
+  border-radius: 16px;
+}
+
+.fieldsCard :global(.ant-card-body) {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sections > :last-child {
+  margin-bottom: var(--ant-card-body-padding);
+}
+
+.sectionHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sectionEyebrow {
+  color: rgb(140, 140, 140);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sectionTitle {
+  margin: 0 !important;
+}
+
+.sectionDescription {
+  margin: 0 !important;
+  color: rgb(140, 140, 140);
+}
+
+.primaryFieldsGrid,
+.scheduleFieldsGrid,
+.textareasGrid {
   display: grid;
+  gap: 0 14px;
+}
+
+.primaryFieldsGrid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-  align-items: stretch;
 }
 
-.leftColumn,
-.rightColumn {
+.scheduleFieldsGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.textareasGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.primaryFieldsGrid > *,
+.scheduleFieldsGrid > *,
+.textareasGrid > * {
   min-width: 0;
 }
 
-.leftColumn {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  gap: 16px;
-}
-
-.rightColumn {
-  display: grid;
-  grid-template-rows: 1fr 1fr;
-  gap: 16px;
-}
-
-.flexField {
-  height: 100%;
-}
-
-.flexField :global(.ant-form-item-control),
-.flexField :global(.ant-form-item-control-input),
-.flexField :global(.ant-form-item-control-input-content) {
-  height: 100%;
-}
-
-.descriptionTextarea {
-  resize: none;
-}
-
-.sideTextarea {
-  resize: none;
-}
-
-.fieldsGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 24px;
-}
-
-.fieldsGrid > *,
-.topGrid > * {
-  min-width: 0;
+.lastField {
   margin-bottom: 0;
 }
 
@@ -63,24 +88,61 @@
   max-width: 100%;
 }
 
-.actions {
-  margin-top: 24px;
+.largeTextarea,
+.mediumTextarea {
+  resize: none;
 }
 
-@media (max-width: 1200px) {
-  .fieldsGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.largeTextarea {
+  height: 168px !important;
 }
 
-@media (max-width: 768px) {
-  .topGrid,
-  .fieldsGrid {
+.mediumTextarea {
+  height: 132px !important;
+}
+
+.actionsRow {
+  margin: 20px 0 0;
+}
+
+.submitButton,
+.cancelButton {
+  height: 42px;
+  padding-inline: 18px;
+  border-radius: 12px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.cancelButton {
+  border-color: rgb(255, 77, 79);
+  color: rgb(255, 77, 79);
+  background: rgb(255, 241, 240);
+}
+
+.cancelButton:hover {
+  border-color: rgb(255, 120, 117) !important;
+  color: rgb(255, 120, 117) !important;
+  background: rgb(255, 242, 240) !important;
+}
+
+@media (max-width: 767px) {
+  .primaryFieldsGrid,
+  .scheduleFieldsGrid,
+  .textareasGrid {
     grid-template-columns: 1fr;
   }
 
-  .leftColumn,
-  .rightColumn {
-    grid-template-rows: none;
+  .actionsRow :global(.ant-space) {
+    width: 100%;
+  }
+
+  .actionsRow :global(.ant-space-item) {
+    flex: 1;
+  }
+
+  .submitButton,
+  .cancelButton {
+    width: 100%;
   }
 }

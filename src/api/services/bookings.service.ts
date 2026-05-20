@@ -15,8 +15,6 @@ import type {
   UpdateBookingStatusRequestBody,
 } from '../types/booking.types';
 import type { RequestOptions } from '../types/request.types';
-import type { UserId } from '../types/users.types';
-
 export class BookingsService extends BaseService {
   public async createBooking(
     data: CreateBookingRequestBody,
@@ -82,26 +80,6 @@ export class BookingsService extends BaseService {
   ): Promise<FullBookingResponseBody> {
     return await this.httpClient.get<FullBookingResponseBody>(
       ApiPath.BOOKING.replace(':id', id),
-      options,
-    );
-  }
-
-  public async getByUserId(
-    userId: UserId,
-    options?: RequestOptions,
-  ): Promise<FullBookingResponseBody[]> {
-    return await this.httpClient.get<FullBookingResponseBody[]>(
-      ApiPath.BOOKINGS_BY_USER.replace(':userId', userId),
-      options,
-    );
-  }
-
-  public async getByTableId(
-    tableId: BilliardTableId,
-    options?: RequestOptions,
-  ): Promise<FullBookingResponseBody[]> {
-    return await this.httpClient.get<FullBookingResponseBody[]>(
-      ApiPath.BOOKINGS_BY_BILLIARD_TABLE.replace(':billiardTableId', tableId),
       options,
     );
   }
@@ -179,15 +157,6 @@ export class BookingsService extends BaseService {
     return await this.httpClient.get<FullBookingResponseBody[]>(
       ApiPath.BOOKINGS,
       { ...options, params },
-    );
-  }
-
-  public async getUpcomingBookings(
-    options?: RequestOptions,
-  ): Promise<FullBookingResponseBody[]> {
-    return await this.httpClient.get<FullBookingResponseBody[]>(
-      ApiPath.UPCOMING_BOOKINGS,
-      options,
     );
   }
 }

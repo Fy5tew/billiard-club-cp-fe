@@ -15,9 +15,6 @@ export const usePayBookingById = (id: BookingId) => {
       await queryClient.refetchQueries({ queryKey: ['bookings'] });
       await queryClient.refetchQueries({ queryKey: ['bookings', id] });
       await queryClient.refetchQueries({ queryKey: ['bookings', 'my'] });
-      await queryClient.refetchQueries({
-        queryKey: ['upcoming-bookings'],
-      });
     },
   });
 };

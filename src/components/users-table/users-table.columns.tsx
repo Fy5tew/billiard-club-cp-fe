@@ -1,22 +1,26 @@
-import { UserOutlined } from '@ant-design/icons';
-import { Avatar, Tag, type TableColumnsType } from 'antd';
+import { Tag, type TableColumnsType } from 'antd';
 
 import type {
   UserResponseBody,
   UserRole,
   UserStatus,
 } from '@/api/types/users.types';
+import { UserAvatar } from '@/components/user-avatar';
 import { userRoleToColor } from '@/utils/user-role-to-color.util';
 import { userRoleToText } from '@/utils/user-role-to-text.util';
 import { userStatusToColor } from '@/utils/user-status-to-color.util';
 import { userStatusToText } from '@/utils/user-status-to-text.util';
+
+import styles from './users-table.styles.module.scss';
 
 export const usersColumns: TableColumnsType<UserResponseBody> = [
   {
     title: 'Фото',
     dataIndex: 'photoUrl',
     key: 'photo',
-    render: (url: string) => <Avatar src={url} icon={<UserOutlined />} />,
+    render: (url: string, user) => (
+      <UserAvatar src={url} name={user.name} surname={user.surname} />
+    ),
   },
   {
     title: 'Имя',
@@ -42,7 +46,9 @@ export const usersColumns: TableColumnsType<UserResponseBody> = [
     key: 'role',
     sorter: (a, b) => a.role - b.role,
     render: (role: UserRole) => (
-      <Tag color={userRoleToColor(role)}>{userRoleToText(role)}</Tag>
+      <Tag className={styles.statusTag} color={userRoleToColor(role)}>
+        {userRoleToText(role)}
+      </Tag>
     ),
   },
   {
@@ -51,7 +57,9 @@ export const usersColumns: TableColumnsType<UserResponseBody> = [
     key: 'status',
     sorter: (a, b) => a.status - b.status,
     render: (status: UserStatus) => (
-      <Tag color={userStatusToColor(status)}>{userStatusToText(status)}</Tag>
+      <Tag className={styles.statusTag} color={userStatusToColor(status)}>
+        {userStatusToText(status)}
+      </Tag>
     ),
   },
 ];

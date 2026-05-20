@@ -1,0 +1,164 @@
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.hint {
+  color: rgb(140, 140, 140);
+}
+
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+}
+
+.cover {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 16px;
+  background: var(--ant-color-bg-container);
+}
+
+.preview {
+  aspect-ratio: 16 / 10;
+  min-height: 180px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ant-color-fill-tertiary) 72%, white) 0%,
+    color-mix(in srgb, var(--ant-color-fill-tertiary) 92%, white) 100%
+  );
+  overflow: hidden;
+  width: 100%;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cover :global(.ant-image) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cover :global(.ant-image img) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.badges {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 1;
+}
+
+.primaryBadge,
+.stateBadge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.primaryBadge {
+  background: rgb(230, 244, 255);
+  color: rgb(9, 88, 217);
+}
+
+.stateBadge {
+  background: rgba(255, 255, 255, 0.92);
+  color: rgb(89, 89, 89);
+}
+
+.actions {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 6px;
+  border: 1px solid
+    color-mix(in srgb, var(--ant-color-border-secondary) 88%, white);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ant-color-bg-container) 92%, white);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+}
+
+.actions :global(.ant-btn) {
+  border-radius: 8px;
+}
+
+.emptyState {
+  min-height: 220px;
+  border-radius: 16px;
+  border: 1px solid var(--ant-color-border-secondary);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ant-color-fill-tertiary) 72%, white) 0%,
+    color-mix(in srgb, var(--ant-color-fill-tertiary) 92%, white) 100%
+  );
+}
+
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 220px;
+  padding: 24px 20px;
+  text-align: center;
+}
+
+.placeholderIcon {
+  color: color-mix(in srgb, var(--ant-color-text-secondary) 78%, white);
+  font-size: 28px;
+}
+
+@media (max-width: 767px) {
+  .toolbar {
+    align-items: stretch;
+  }
+
+  .toolbar > :global(.ant-upload) {
+    width: 100%;
+  }
+
+  .toolbar > :global(.ant-upload) :global(.ant-btn) {
+    width: 100%;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

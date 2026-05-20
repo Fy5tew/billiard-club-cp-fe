@@ -1,3 +1,224 @@
 .panel {
-  flex: 1;
+  height: 100%;
+  width: 100%;
+}
+
+.panelBody {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.header {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: nowrap;
+}
+
+.headingBlock {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.eyebrow {
+  color: rgb(140, 140, 140);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pageTitle {
+  margin: 0 !important;
+}
+
+.headerActions {
+  display: flex;
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.headerActionsRow {
+  display: flex;
+  width: max-content;
+  margin-inline-start: auto;
+}
+
+.bookingActionRow {
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.hero {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.8fr);
+}
+
+.descriptionBlock {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 24px;
+  border-radius: 18px;
+  background: rgb(255, 255, 255);
+  border: 1px solid rgb(240, 240, 240);
+}
+
+.descriptionValue {
+  margin: 0 !important;
+  color: rgb(51, 51, 51);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.statusTag {
+  align-self: flex-start;
+  margin-inline-end: 0;
+  padding-inline: 12px;
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.headerActions .statusTag {
+  align-self: center;
+}
+
+.metricsColumn {
+  display: grid;
+  gap: 16px;
+}
+
+.metricCard {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  border: 1px solid rgb(240, 240, 240);
+  background: rgb(255, 255, 255);
+}
+
+.metricCardAccent {
+  background:
+    radial-gradient(circle at top right, rgb(242, 249, 255), transparent 45%),
+    linear-gradient(180deg, rgb(255, 255, 255) 0%, rgb(248, 252, 255) 100%);
+}
+
+.metricCardStrong {
+  background:
+    radial-gradient(circle at top right, rgb(245, 247, 250), transparent 45%),
+    linear-gradient(180deg, rgb(255, 255, 255) 0%, rgb(249, 250, 251) 100%);
+}
+
+.metricLabel,
+.factLabel {
+  color: rgb(140, 140, 140);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.metricValue {
+  color: rgb(16, 24, 40);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.metricValueLarge {
+  color: rgb(16, 24, 40);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.metricHint {
+  color: rgb(140, 140, 140);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sectionHeader {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sectionTitle {
+  margin: 0 !important;
+}
+
+.bookingsList {
+  width: 100%;
+}
+
+.bookingsList :global(.ant-space-item) {
+  width: 100%;
+}
+
+.emptyState {
+  min-height: 120px;
+  width: 100%;
+}
+
+@media (max-width: 1200px) {
+  .header {
+    flex-wrap: wrap;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .headerActions {
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+
+  .headerActionsRow {
+    margin-inline-start: 0;
+  }
+
+  .bookingActionRow {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 768px) {
+  .panelBody {
+    padding: 20px !important;
+  }
+
+  .hero {
+    grid-template-columns: 1fr;
+  }
+
+  .bookingActionRow > :global(.ant-btn),
+  .headerActions :global(.ant-space) {
+    width: 100%;
+  }
 }

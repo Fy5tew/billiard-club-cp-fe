@@ -1,0 +1,154 @@
+.page {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.panelBody {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.content {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  min-height: 100%;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.headerRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.headerBlock {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.eyebrow {
+  color: rgb(140, 140, 140);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0 !important;
+}
+
+.subtitle {
+  max-width: 760px;
+  margin: 0 !important;
+  color: rgb(140, 140, 140);
+}
+
+.actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.submitButton,
+.cancelButton {
+  height: 42px;
+  padding-inline: 18px;
+  border-radius: 12px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.cancelButton {
+  border-color: rgb(255, 77, 79);
+  color: rgb(255, 77, 79);
+  background: rgb(255, 241, 240);
+}
+
+.cancelButton:hover {
+  border-color: rgb(255, 120, 117) !important;
+  color: rgb(255, 120, 117) !important;
+  background: rgb(255, 242, 240) !important;
+}
+
+.spinWrapper {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.spinWrapper:global(.ant-spin-nested-loading) {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.spinWrapper:global(.ant-spin-nested-loading) > :global(.ant-spin-container) {
+  width: 100%;
+}
+
+.formWrapper {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  width: 100%;
+  align-self: stretch;
+}
+
+.formWrapper > :first-child {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: none;
+}
+
+.bottomSpacer {
+  flex: 0 0 24px;
+  width: 100%;
+}
+
+@media (max-width: 767px) {
+  .page {
+    overflow: auto;
+  }
+
+  .headerRow {
+    flex-direction: column;
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .actions > :global(.ant-btn) {
+    flex: 1 1 100%;
+  }
+}

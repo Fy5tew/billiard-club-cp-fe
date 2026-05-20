@@ -6,6 +6,6 @@ export const billiardTableTypeToText = (type: BilliardTableType): string => {
     [BilliardTableType.RUSSIAN_BILLIARDS]: 'Русский бильярд',
     [BilliardTableType.ENGLISH_BILLIARDS]: 'Английский бильярд',
     [BilliardTableType.SNOOKER]: 'Снукер',
-    [BilliardTableType.CAROM]: 'Карром',
+    [BilliardTableType.CAROM]: 'Каром',
   }[type];
 };

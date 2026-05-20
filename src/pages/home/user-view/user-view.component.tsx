@@ -1,153 +1,345 @@
 import {
-  RocketTwoTone,
-  ThunderboltTwoTone,
-  CheckCircleTwoTone,
-  LoginOutlined,
-  ArrowRightOutlined,
+  CalendarOutlined,
+  NotificationOutlined,
+  ReadOutlined,
+  TrophyOutlined,
 } from '@ant-design/icons';
-import { Button, Card, Col, Flex, Row, Space, Typography, theme } from 'antd';
-import type { FC } from 'react';
+import { Button, Card, Empty, Flex, Skeleton, Typography } from 'antd';
+import dayjs from 'dayjs';
+import { useMemo, type FC } from 'react';
 import { useNavigate } from 'react-router';
 
+import { useMyBookings } from '@/api/hooks/bookings/my-bookings.query';
+import { useMyTournamentRegistrations } from '@/api/hooks/tournaments/my-tournament-registrations.query';
 import { useCurrentUser } from '@/api/hooks/users/current-user.query';
+import type { FullBookingResponseBody } from '@/api/types/booking.types';
+import {
+  TournamentRegistrationStatus,
+  type TournamentRegistrationDto,
+} from '@/api/types/tournaments.types';
+import { BookingHistoryCard } from '@/components/booking-history-card';
+import { RowsSkeleton } from '@/components/content-skeletons';
+import { PageHeader } from '@/components/page-header';
+import { TournamentHistoryCard } from '@/components/tournament-history-card';
+import { UserAvatar } from '@/components/user-avatar';
 import { AppRoute } from '@/constants/app-route.constants';
 
 import styles from './user-view.styles.module.scss';
 
-const { Title, Text, Paragraph } = Typography;
+const PREVIEW_LIMIT = 3;
+const ACTIVE_REGISTRATION_STATUSES = new Set<TournamentRegistrationStatus>([
+  TournamentRegistrationStatus.Pending,
+  TournamentRegistrationStatus.Approved,
+]);
+
+const getUpcomingBookings = (bookings: FullBookingResponseBody[]) => {
+  const now = dayjs();
+
+  return [...bookings]
+    .filter((booking) => dayjs(booking.endTime).utc().isAfter(now))
+    .sort(
+      (left, right) =>
+        dayjs(left.startTime).utc().valueOf() -
+        dayjs(right.startTime).utc().valueOf(),
+    );
+};
+
+const getActiveRegistrations = (registrations: TournamentRegistrationDto[]) => {
+  return [...registrations]
+    .filter((registration) =>
+      ACTIVE_REGISTRATION_STATUSES.has(registration.status),
+    )
+    .sort(
+      (left, right) =>
+        dayjs(right.createdAt).valueOf() - dayjs(left.createdAt).valueOf(),
+    );
+};
+
+const shortcuts = [
+  {
+    key: 'bookings',
+    title: 'Мои бронирования',
+    description:
+      'Проверяйте ближайшие визиты, статусы и историю бронирований в одном разделе',
+    icon: <CalendarOutlined />,
+    route: AppRoute.MY_BOOKINGS,
+  },
+  {
+    key: 'tables',
+    title: 'Столы',
+    description:
+      'Открывайте каталог столов, сравнивайте варианты и переходите к созданию бронирования',
+    icon: <ReadOutlined />,
+    route: AppRoute.BILLIARD_TABLES,
+  },
+  {
+    key: 'tournaments',
+    title: 'Турниры',
+    description:
+      'Следите за текущими заявками, турнирной сеткой и расписанием ближайших встреч',
+    icon: <TrophyOutlined />,
+    route: AppRoute.TOURNAMENTS,
+  },
+  {
+    key: 'news',
+    title: 'Новости клуба',
+    description: 'Читайте анонсы, обновления расписания и важные новости клуба',
+    icon: <NotificationOutlined />,
+    route: AppRoute.NEWS,
+  },
+];
+
+const UserHeroSkeleton: FC = () => {
+  return (
+    <div className={styles.heroGrid}>
+      <Card className={styles.accountCard}>
+        <div className={styles.accountBody}>
+          <div className={styles.accountIdentity}>
+            <Skeleton.Avatar active size={72} shape="circle" />
+            <div className={styles.accountMain}>
+              <Skeleton.Input
+                active
+                size="small"
+                className={styles.skeletonLabel}
+              />
+              <Skeleton.Input active size="large" block />
+              <Skeleton.Input
+                active
+                size="small"
+                className={styles.skeletonMeta}
+              />
+            </div>
+          </div>
+        </div>
+      </Card>
+
+      {Array.from({ length: 2 }, (_, index) => (
+        <Card key={index} className={styles.metricCard}>
+          <Skeleton.Input
+            active
+            size="small"
+            className={styles.skeletonLabel}
+          />
+          <div className={styles.metricSkeletonValue}>
+            <Skeleton.Input
+              active
+              size="large"
+              className={styles.skeletonValue}
+            />
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+};
 
 export const UserView: FC = () => {
   const navigate = useNavigate();
-  const { token } = theme.useToken();
   const { data: currentUser } = useCurrentUser();
+  const bookingsQuery = useMyBookings();
+  const registrationsQuery = useMyTournamentRegistrations();
 
-  const isLoggedIn = !!currentUser;
-  const handlePrimaryActionClick = () => {
+  const upcomingBookings = useMemo(
+    () => getUpcomingBookings(bookingsQuery.data ?? []),
+    [bookingsQuery.data],
+  );
+  const activeRegistrations = useMemo(
+    () => getActiveRegistrations(registrationsQuery.data ?? []),
+    [registrationsQuery.data],
+  );
+
+  const fullName =
+    [currentUser?.name, currentUser?.surname].filter(Boolean).join(' ') ||
+    currentUser?.email ||
+    'Гость клуба';
+  const isHeroLoading = bookingsQuery.isPending || registrationsQuery.isPending;
+
+  const handleOpenBooking = ({ id }: FullBookingResponseBody) => {
+    void navigate(AppRoute.BOOKING.replace(':id', id));
+  };
+
+  const handleOpenRegistration = (registration: TournamentRegistrationDto) => {
     void navigate(
-      isLoggedIn ? AppRoute.CREATE_BOOKING : AppRoute.BILLIARD_TABLES,
+      AppRoute.TOURNAMENT.replace(':id', registration.tournamentId),
     );
   };
 
   return (
-    <Card
-      className={styles.panel}
-      styles={{
-        body: {
-          height: '100%',
-          overflowY: 'auto',
-          display: 'flex',
-          flexDirection: 'column',
-          padding: '24px',
-        },
-      }}
-    >
-      <div style={{ maxWidth: 1200, margin: '0 auto', width: '100%' }}>
-        <Flex
-          vertical
-          align="center"
-          style={{ textAlign: 'center', marginBottom: 64, marginTop: 40 }}
-        >
-          <Title style={{ fontSize: '3rem', marginBottom: 16 }}>
-            Бильярдный клуб{' '}
-            <span style={{ color: token.colorPrimary }}>bccp</span>
-          </Title>
-          <Paragraph
-            style={{ fontSize: '1.25rem', maxWidth: 700 }}
-            type="secondary"
-          >
-            Забронируйте идеальный стол для игры с друзьями в пару кликов.
-            Профессиональное оборудование, уютная атмосфера и лучший сервис.
-          </Paragraph>
-          <Space size="middle" style={{ marginTop: 24 }}>
+    <div className={styles.shell}>
+      <section className={styles.hero}>
+        <PageHeader
+          eyebrow="Главная"
+          title={`Добро пожаловать, ${currentUser?.name ?? 'игрок'}`}
+          subtitle="Здесь собраны ближайшие бронирования, актуальные заявки на турниры и быстрые переходы к основным разделам"
+        />
+
+        {isHeroLoading ? (
+          <UserHeroSkeleton />
+        ) : (
+          <div className={styles.heroGrid}>
+            <Card
+              hoverable
+              className={styles.accountCard}
+              onClick={() => void navigate(AppRoute.PROFILE)}
+            >
+              <div className={styles.accountBody}>
+                <div className={styles.accountIdentity}>
+                  <UserAvatar
+                    size={72}
+                    src={currentUser?.photoUrl}
+                    name={currentUser?.name}
+                    surname={currentUser?.surname}
+                  />
+
+                  <div className={styles.accountMain}>
+                    <Typography.Text className={styles.accountLabel}>
+                      Аккаунт
+                    </Typography.Text>
+                    <Typography.Title level={4} className={styles.accountName}>
+                      {fullName}
+                    </Typography.Title>
+                    {currentUser?.email ? (
+                      <Typography.Text className={styles.accountMeta}>
+                        {currentUser.email}
+                      </Typography.Text>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
+            </Card>
+
+            <Card className={styles.metricCard}>
+              <Typography.Text className={styles.metricLabel}>
+                Ближайшие бронирования
+              </Typography.Text>
+              <Typography.Title level={2} className={styles.metricValue}>
+                {upcomingBookings.length}
+              </Typography.Title>
+            </Card>
+
+            <Card className={styles.metricCard}>
+              <Typography.Text className={styles.metricLabel}>
+                Актуальные заявки на турниры
+              </Typography.Text>
+              <Typography.Title level={2} className={styles.metricValue}>
+                {activeRegistrations.length}
+              </Typography.Title>
+            </Card>
+          </div>
+        )}
+      </section>
+
+      <section className={styles.section}>
+        <div className={styles.sectionHeading}>
+          <Typography.Title level={2} className={styles.sectionTitle}>
+            Навигация
+          </Typography.Title>
+          <Typography.Paragraph className={styles.sectionSubtitle}>
+            Открывайте нужные разделы без лишнего поиска по меню
+          </Typography.Paragraph>
+        </div>
+
+        <div className={styles.shortcutsGrid}>
+          {shortcuts.map((item) => (
+            <Card
+              key={item.key}
+              hoverable
+              className={styles.shortcutCard}
+              onClick={() => void navigate(item.route)}
+            >
+              <div className={styles.shortcutIcon}>{item.icon}</div>
+              <Typography.Title level={4} className={styles.shortcutTitle}>
+                {item.title}
+              </Typography.Title>
+              <Typography.Paragraph className={styles.shortcutDescription}>
+                {item.description}
+              </Typography.Paragraph>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <div className={styles.sectionHeading}>
+            <Typography.Title level={2} className={styles.sectionTitle}>
+              Ближайшие бронирования
+            </Typography.Title>
+            <Typography.Paragraph className={styles.sectionSubtitle}>
+              Проверяйте ближайшие визиты и переходите к истории всех
+              бронирований
+            </Typography.Paragraph>
+          </div>
+
+          <div className={styles.sectionActions}>
+            <Button onClick={() => void navigate(AppRoute.MY_BOOKINGS)}>
+              История бронирований
+            </Button>
             <Button
               type="primary"
-              size="large"
-              icon={<ArrowRightOutlined />}
-              onClick={handlePrimaryActionClick}
+              onClick={() => void navigate(AppRoute.CREATE_BOOKING)}
             >
-              {isLoggedIn ? 'Подобрать стол' : 'Выбрать стол'}
+              Забронировать стол
             </Button>
-            {!isLoggedIn && (
-              <Button
-                size="large"
-                icon={<LoginOutlined />}
-                onClick={() => navigate(AppRoute.LOGIN)}
-              >
-                Войти в аккаунт
-              </Button>
-            )}
-          </Space>
-        </Flex>
-        <Row gutter={[24, 24]} style={{ marginBottom: 64 }}>
-          <Col xs={24} md={8}>
-            <Card hoverable style={{ height: '100%' }}>
-              <RocketTwoTone style={{ fontSize: 32, marginBottom: 16 }} />
-              <Title level={4}>Быстрое бронирование</Title>
-              <Text type="secondary">
-                Никаких звонков. Выбирайте свободное время прямо на карте столов
-                в реальном времени.
-              </Text>
-            </Card>
-          </Col>
-          <Col xs={24} md={8}>
-            <Card hoverable style={{ height: '100%' }}>
-              <ThunderboltTwoTone
-                twoToneColor="#eb2f96"
-                style={{ fontSize: 32, marginBottom: 16 }}
+          </div>
+        </div>
+
+        {bookingsQuery.isPending ? (
+          <RowsSkeleton rowCount={3} />
+        ) : upcomingBookings.length ? (
+          <Flex vertical gap={16}>
+            {upcomingBookings.slice(0, PREVIEW_LIMIT).map((booking) => (
+              <BookingHistoryCard
+                key={booking.id}
+                booking={booking}
+                onOpen={handleOpenBooking}
               />
-              <Title level={4}>Профессиональная база</Title>
-              <Text type="secondary">
-                Столы для русского бильярда и американского пула,
-                соответствующие мировым стандартам.
-              </Text>
-            </Card>
-          </Col>
-          <Col xs={24} md={8}>
-            <Card hoverable style={{ height: '100%' }}>
-              <CheckCircleTwoTone
-                twoToneColor="#52c41a"
-                style={{ fontSize: 32, marginBottom: 16 }}
-              />
-              <Title level={4}>Управление заказами</Title>
-              <Text type="secondary">
-                Личный кабинет с историей игр и возможностью отменить бронь в
-                любой момент.
-              </Text>
-            </Card>
-          </Col>
-        </Row>
-        {!isLoggedIn && (
-          <Card
-            style={{
-              background: token.colorFillAlter,
-              borderRadius: 16,
-              border: 'none',
-              textAlign: 'center',
-              padding: '40px 0',
-              marginBottom: 40,
-            }}
-          >
-            <Title level={2}>Впервые у нас?</Title>
-            <Paragraph style={{ marginBottom: 32 }}>
-              Создайте аккаунт прямо сейчас, чтобы начать копить бонусные баллы
-              и получать скидки.
-            </Paragraph>
-            <Button
-              type="primary"
-              ghost
-              size="large"
-              onClick={() => navigate(AppRoute.REGISTER)}
-            >
-              Зарегистрироваться
-            </Button>
+            ))}
+          </Flex>
+        ) : (
+          <Card className={styles.emptyCard}>
+            <Empty description="У вас пока нет ближайших бронирований" />
           </Card>
         )}
-        <Flex justify="center" style={{ paddingBottom: 40 }}>
-          <Text type="secondary">
-            © 2026 bccp. Работаем ежедневно с 09:00 до 00:00
-          </Text>
-        </Flex>
-      </div>
-    </Card>
+      </section>
+
+      <section className={styles.section}>
+        <div className={styles.sectionHeader}>
+          <div className={styles.sectionHeading}>
+            <Typography.Title level={2} className={styles.sectionTitle}>
+              Актуальные заявки на турниры
+            </Typography.Title>
+            <Typography.Paragraph className={styles.sectionSubtitle}>
+              Следите за подтверждением заявок и переходите к истории участия
+            </Typography.Paragraph>
+          </div>
+
+          <Button
+            onClick={() => void navigate(AppRoute.MY_TOURNAMENT_REGISTRATIONS)}
+          >
+            История участия
+          </Button>
+        </div>
+
+        {registrationsQuery.isPending ? (
+          <RowsSkeleton rowCount={3} />
+        ) : activeRegistrations.length ? (
+          <Flex vertical gap={16}>
+            {activeRegistrations.slice(0, PREVIEW_LIMIT).map((registration) => (
+              <TournamentHistoryCard
+                key={registration.id}
+                registration={registration}
+                tournament={registration.tournament ?? null}
+                onOpen={handleOpenRegistration}
+              />
+            ))}
+          </Flex>
+        ) : (
+          <Card className={styles.emptyCard}>
+            <Empty description="Сейчас у вас нет актуальных заявок на турниры" />
+          </Card>
+        )}
+      </section>
+    </div>
   );
 };

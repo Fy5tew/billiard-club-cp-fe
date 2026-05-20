@@ -2,14 +2,41 @@
   width: 100%;
   height: 100%;
   display: flex;
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
 }
 
 .scrollArea {
   flex: 1;
+  width: 100%;
+  min-width: 0;
   min-height: 0;
   overflow: auto;
+}
+
+.scrollArea :global(.ant-table-wrapper),
+.scrollArea :global(.ant-spin-nested-loading),
+.scrollArea :global(.ant-spin-container) {
+  width: 100%;
+  min-width: 0;
+}
+
+.scrollArea :global(.ant-spin-nested-loading),
+.scrollArea :global(.ant-spin-container) {
+  height: 100%;
+}
+
+.scrollArea :global(.ant-table-container) {
+  width: 100%;
+}
+
+.scrollArea :global(.ant-table-content) {
+  width: 100%;
+}
+
+.scrollArea :global(table) {
+  width: 100% !important;
 }
 
 .scrollArea :global(.ant-table-thead > tr > th) {
@@ -17,9 +44,14 @@
   top: 0;
   z-index: 2;
   background: var(--ant-table-header-bg, #fafafa);
+  white-space: nowrap;
 }
 
 .score {
+  white-space: nowrap;
+}
+
+.stage {
   white-space: nowrap;
 }
 
@@ -30,9 +62,9 @@
 .userCell,
 .userCellStatic {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  align-items: center;
+  min-width: 0;
+  gap: 12px;
   text-align: left;
 }
 
@@ -43,6 +75,22 @@
   cursor: pointer;
 }
 
-.userCell:hover span:first-child {
+.userCell:hover .userInfo span:first-child {
   color: #1677ff;
+}
+
+.userAvatar {
+  flex-shrink: 0;
+}
+
+.userInfo {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.userInfo :global(.ant-typography) {
+  margin: 0;
 }

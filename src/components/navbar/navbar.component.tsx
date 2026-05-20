@@ -12,15 +12,15 @@ import {
   TeamOutlined,
   TrophyOutlined,
   UserAddOutlined,
-  UserOutlined,
 } from '@ant-design/icons';
-import { Avatar, Button, Menu, Tooltip } from 'antd';
+import { Button, Menu, Tooltip } from 'antd';
 import type { ItemType, MenuItemType } from 'antd/es/menu/interface';
 import type { FC, ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import { useCurrentUser } from '@/api/hooks/users/current-user.query';
 import { Logo } from '@/components/logo';
+import { UserAvatar } from '@/components/user-avatar';
 import { AppRoute } from '@/constants/app-route.constants';
 import { useCurrentUserBilliardTablesPermissions } from '@/hooks/current-user-billiard-tables-permissions.hook';
 import { useCurrentUserBookingsPermissions } from '@/hooks/current-user-bookings-permissions.hook';
@@ -156,11 +156,12 @@ export const Navbar: FC<NavbarProps> = ({ isCollapsed, onToggleSidebar }) => {
     ? {
         key: AppRoute.PROFILE,
         icon: renderNavIcon(
-          <Avatar
+          <UserAvatar
             className={styles.profileAvatar}
-            icon={<UserOutlined />}
             size={35}
             src={currentUser.photoUrl}
+            name={currentUser.name}
+            surname={currentUser.surname}
           />,
         ),
         tooltipLabel: 'Профиль',

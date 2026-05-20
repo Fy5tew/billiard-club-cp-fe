@@ -1,15 +1,12 @@
 import type { EnumValue } from '@/types/utility.types';
 
-import type {
-  SimplifiedUserResponseBody,
-  UserResponseBody,
-} from './users.types';
+import type { UserResponseBody } from './users.types';
 
 export type TournamentUserResponseBody = Pick<
-  SimplifiedUserResponseBody,
-  'name' | 'surname'
+  UserResponseBody,
+  'name' | 'surname' | 'photoUrl'
 > &
-  Partial<Pick<SimplifiedUserResponseBody, 'id' | 'email'>>;
+  Partial<Pick<UserResponseBody, 'id' | 'email'>>;
 
 export type TournamentId = string;
 export type TournamentRegistrationId = string;

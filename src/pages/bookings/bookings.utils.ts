@@ -43,6 +43,7 @@ const mapDateRangeToQuery = (
 
 export const getDefaultBookingsFilters = (): BookingsFiltersState => ({
   status: DEFAULT_BOOKING_STATUS,
+  includeOutdated: false,
 });
 
 export const getBookingsFiltersFromSearchParams = (
@@ -61,6 +62,7 @@ export const getBookingsFiltersFromSearchParams = (
         'status',
         Object.values(BookingStatusValue) as BookingStatus[],
       ) ?? DEFAULT_BOOKING_STATUS,
+    includeOutdated: searchParams.get('includeOutdated') === 'true',
     billiardTableId: getOptionalStringSearchParam(
       searchParams,
       'billiardTableId',
@@ -83,6 +85,57 @@ export const mapBookingsFiltersToSearchParams = (
   const searchParams = new URLSearchParams();
 
   searchParams.set('status', String(filters.status));
+  setOptionalSearchParam(
+    searchParams,
+    'includeOutdated',
+    filters.includeOutdated ? 'true' : undefined,
+  );
+  setOptionalSearchParam(
+    searchParams,
+    'billiardTableId',
+    filters.billiardTableId,
+  );
+  setOptionalSearchParam(searchParams, 'userId', filters.userId);
+  setOptionalDateSearchParam(
+    searchParams,
+    'bookingDateFrom',
+    filters.bookingDateRange?.[0],
+  );
+  setOptionalDateSearchParam(
+    searchParams,
+    'bookingDateTo',
+    filters.bookingDateRange?.[1],
+  );
+  setOptionalDateSearchParam(
+    searchParams,
+    'createdFrom',
+    filters.createdDateRange?.[0],
+  );
+  setOptionalDateSearchParam(
+    searchParams,
+    'createdTo',
+    filters.createdDateRange?.[1],
+  );
+  setOptionalSearchParam(searchParams, 'minTotalCost', filters.minTotalCost);
+  setOptionalSearchParam(searchParams, 'maxTotalCost', filters.maxTotalCost);
+
+  return searchParams;
+};
+
+export const mapPartialBookingsFiltersToSearchParams = (
+  filters: Partial<BookingsFiltersState>,
+): URLSearchParams => {
+  const searchParams = new URLSearchParams();
+
+  if (filters.status !== undefined) {
+    searchParams.set('status', String(filters.status));
+  }
+
+  setOptionalSearchParam(
+    searchParams,
+    'includeOutdated',
+    filters.includeOutdated ? 'true' : undefined,
+  );
   setOptionalSearchParam(
     searchParams,
     'billiardTableId',
@@ -138,7 +191,8 @@ export const hasBookingsAdditionalFilters = (
   filters: BookingsFiltersState,
 ): boolean => {
   return Boolean(
-    filters.billiardTableId ||
+    filters.includeOutdated ||
+      filters.billiardTableId ||
       filters.userId ||
       filters.bookingDateRange ||
       filters.createdDateRange ||

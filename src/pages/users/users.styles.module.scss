@@ -4,7 +4,30 @@
 }
 
 .header {
-  margin-bottom: 24px;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.heading {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.eyebrow {
+  color: var(--ant-color-text-secondary);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0 !important;
+}
+
+.subtitle {
+  font-size: 15px;
 }
 
 .content {

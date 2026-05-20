@@ -1,13 +1,10 @@
-import {
-  CalendarOutlined,
-  ClockCircleOutlined,
-  FileImageOutlined,
-} from '@ant-design/icons';
+import { CalendarOutlined, ClockCircleOutlined } from '@ant-design/icons';
 import { Card, Space, Tag, Typography } from 'antd';
 import dayjs from 'dayjs';
 import type { FC } from 'react';
 
 import { NewsContentViewer } from '@/components/news-content-viewer';
+import { PageHeader } from '@/components/page-header';
 import { newsStatusToColor } from '@/utils/news-status-to-color.util';
 import { newsStatusToText } from '@/utils/news-status-to-text.util';
 
@@ -29,74 +26,96 @@ export const NewsDetail: FC<NewsDetailProps> = ({
   return (
     <Card className={styles.panel}>
       <div className={styles.scrollArea}>
-        <div className={styles.header}>
-          <div className={styles.headerContent}>
-            <div className={styles.headerTop}>
-              <Typography.Title level={2} className={styles.title}>
-                {news.title}
-              </Typography.Title>
-              {(showStatus || headerActions) && (
-                <div className={styles.headerSide}>
-                  {showStatus && (
-                    <Tag color={newsStatusToColor(news.status)}>
-                      {newsStatusToText(news.status)}
-                    </Tag>
-                  )}
-                  {headerActions && (
-                    <div className={styles.actions}>{headerActions}</div>
-                  )}
-                </div>
-              )}
-            </div>
-            <div className={styles.meta}>
-              {publishedDateText && (
-                <Space>
-                  <CalendarOutlined />
-                  <Typography.Text type="secondary">
-                    {publishedDateText}
-                  </Typography.Text>
-                </Space>
-              )}
-              {publishedTimeText && (
-                <Space>
-                  <ClockCircleOutlined />
-                  <Typography.Text type="secondary">
-                    {publishedTimeText}
-                  </Typography.Text>
-                </Space>
-              )}
-              {news.tags.map((tag) => (
-                <Tag
-                  key={tag}
-                  className={onTagClick ? styles.clickableTag : undefined}
-                  onClick={onTagClick ? () => onTagClick(tag) : undefined}
-                >
-                  {tag}
-                </Tag>
-              ))}
-            </div>
-          </div>
-        </div>
-        <div className={styles.cover}>
-          {news.coverImageUrl ? (
-            <img
-              alt={news.title}
-              className={styles.coverImage}
-              src={news.coverImageUrl}
+        <div className={styles.pageHeader}>
+          <div className={styles.headerBlock}>
+            <PageHeader
+              eyebrow="Инфоцентр"
+              title={news.title}
+              subtitle={
+                showStatus
+                  ? 'Материал, теги и статус публикации'
+                  : 'Материал, теги и время публикации'
+              }
             />
-          ) : (
-            <div className={styles.coverPlaceholder}>
-              <FileImageOutlined className={styles.coverPlaceholderIcon} />
-              <Typography.Text type="secondary">
-                Обложка не добавлена
-              </Typography.Text>
+
+            {(publishedAt || news.tags.length > 0) && (
+              <div className={styles.metaRow}>
+                {publishedAt && (
+                  <div className={styles.metaCard}>
+                    <Typography.Text className={styles.metaLabel}>
+                      Публикация
+                    </Typography.Text>
+                    <Space size={14}>
+                      <Space size={6}>
+                        <CalendarOutlined />
+                        <Typography.Text type="secondary">
+                          {publishedDateText}
+                        </Typography.Text>
+                      </Space>
+                      {publishedTimeText && (
+                        <Space size={6}>
+                          <ClockCircleOutlined />
+                          <Typography.Text type="secondary">
+                            {publishedTimeText}
+                          </Typography.Text>
+                        </Space>
+                      )}
+                    </Space>
+                  </div>
+                )}
+
+                {!!news.tags.length && (
+                  <div className={styles.tagsWrap}>
+                    {news.tags.map((tag) => (
+                      <Tag
+                        key={tag}
+                        className={[
+                          styles.topicTag,
+                          onTagClick ? styles.clickableTag : '',
+                        ].join(' ')}
+                        onClick={onTagClick ? () => onTagClick(tag) : undefined}
+                      >
+                        {tag}
+                      </Tag>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {(showStatus || headerActions) && (
+            <div className={styles.headerSide}>
+              {showStatus && (
+                <Tag
+                  className={styles.statusTag}
+                  color={newsStatusToColor(news.status)}
+                >
+                  {newsStatusToText(news.status)}
+                </Tag>
+              )}
+              {headerActions && (
+                <div className={styles.actions}>{headerActions}</div>
+              )}
             </div>
           )}
         </div>
-        <Typography.Paragraph className={styles.summary} type="secondary">
+
+        <div className={styles.contentSurface}>
+          {news.coverImageUrl && (
+            <div className={styles.cover}>
+              <img
+                alt={news.title}
+                className={styles.coverImage}
+                src={news.coverImageUrl}
+              />
+            </div>
+          )}
+
           {news.summary}
-        </Typography.Paragraph>
-        <NewsContentViewer content={news.content} />
+
+          <NewsContentViewer content={news.content} />
+        </div>
       </div>
     </Card>
   );

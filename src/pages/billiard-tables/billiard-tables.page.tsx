@@ -14,15 +14,18 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { useBilliardTables } from '@/api/hooks/billiard_tables/billiard-tables.query';
 import {
   BilliardTableStatus,
+  BilliardTableType,
   type BilliardTableResponseBody,
 } from '@/api/types/billiard-tables.types';
 import { BilliardTableCard } from '@/components/billiard-table-card';
 import { CardGridSkeleton } from '@/components/content-skeletons';
 import { FilterButton } from '@/components/filter-button';
+import { PageHeader } from '@/components/page-header';
 import { AppRoute } from '@/constants/app-route.constants';
 import { useCurrentUserBilliardTablesPermissions } from '@/hooks/current-user-billiard-tables-permissions.hook';
 import { useListPageFilters } from '@/hooks/list-page-filters.hook';
 import { billiardTableStatusToText } from '@/utils/billiard-table-status-to-text.util';
+import { billiardTableTypeToText } from '@/utils/billiard-table-type-to-text.util';
 import {
   isValidMaxRangeValue,
   isValidMinRangeValue,
@@ -52,6 +55,28 @@ const TABS: TabsProps['items'] = [
     label: billiardTableStatusToText(BilliardTableStatus.Available),
   },
 ];
+
+const TYPE_ORDER: BilliardTableType[] = [
+  BilliardTableType.POOL,
+  BilliardTableType.SNOOKER,
+  BilliardTableType.RUSSIAN_BILLIARDS,
+  BilliardTableType.CAROM,
+  BilliardTableType.ENGLISH_BILLIARDS,
+];
+
+type TablesSection = {
+  type: BilliardTableType;
+  tables: BilliardTableResponseBody[];
+};
+
+const groupTablesByType = (
+  tables: BilliardTableResponseBody[],
+): TablesSection[] => {
+  return TYPE_ORDER.map((type) => ({
+    type,
+    tables: tables.filter((table) => table.type === type),
+  })).filter((section) => section.tables.length > 0);
+};
 
 export const BilliardTablesPage: FC = () => {
   const navigate = useNavigate();
@@ -88,7 +113,10 @@ export const BilliardTablesPage: FC = () => {
     [appliedFilters],
   );
   const tablesQuery = useBilliardTables(queryParams);
-  const tables = tablesQuery.data ?? [];
+  const sections = useMemo(
+    () => groupTablesByType(tablesQuery.data ?? []),
+    [tablesQuery.data],
+  );
   const isTablesLoading = tablesQuery.isFetching;
   const isError = tablesQuery.isError && !tablesQuery.data;
 
@@ -111,13 +139,6 @@ export const BilliardTablesPage: FC = () => {
     setDraftFilters((current) => ({ ...current, search }));
   };
 
-  const handleTypeChange = (type?: string) => {
-    setDraftFilters((current) => ({
-      ...current,
-      type: type as typeof current.type,
-    }));
-  };
-
   const handleMinHourlyPriceChange = (minHourlyPrice?: number) => {
     if (!isValidMinRangeValue(minHourlyPrice, draftFilters.maxHourlyPrice)) {
       return;
@@ -135,7 +156,7 @@ export const BilliardTablesPage: FC = () => {
   };
 
   if (isError) {
-    return <h1>Something went wrong</h1>;
+    return <h1>Не удалось загрузить столы</h1>;
   }
 
   const emptyTitle = hasBilliardTablesAdditionalFilters(appliedFilters)
@@ -146,23 +167,33 @@ export const BilliardTablesPage: FC = () => {
     <Card
       className={styles.panel}
       styles={{
-        body: { height: '100%', display: 'flex', flexDirection: 'column' },
+        body: {
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: canViewBlockedTables ? 0 : '20px',
+        },
       }}
     >
-      <Flex justify="space-between" gap="large">
-        <Typography.Title level={2}>Бильярдные столы</Typography.Title>
-        <Flex gap="small">
-          <FilterButton
-            hasActiveFilters={hasBilliardTablesAdditionalFilters(
-              appliedFilters,
+      <PageHeader
+        eyebrow="Каталог"
+        title="Бильярдные столы"
+        subtitle="Полный список доступных столов"
+        actions={
+          <>
+            <FilterButton
+              hasActiveFilters={hasBilliardTablesAdditionalFilters(
+                appliedFilters,
+              )}
+              onClick={handleFiltersModalOpen}
+            />
+            {canCreateTable && (
+              <Button onClick={handleCreateButtonClick}>Создать стол</Button>
             )}
-            onClick={handleFiltersModalOpen}
-          />
-          {canCreateTable && (
-            <Button onClick={handleCreateButtonClick}>Создать стол</Button>
-          )}
-        </Flex>
-      </Flex>
+          </>
+        }
+      />
+
       {canViewBlockedTables && (
         <Tabs
           items={TABS}
@@ -170,12 +201,13 @@ export const BilliardTablesPage: FC = () => {
           onChange={handleTabChange}
         />
       )}
+
       <div className={styles.content}>
         <div className={styles.scrollArea}>
           {isTablesLoading ? (
             <CardGridSkeleton
               cardCount={6}
-              cardHeight={224}
+              cardHeight={360}
               grid={{
                 gutter: 16,
                 xs: 1,
@@ -186,31 +218,44 @@ export const BilliardTablesPage: FC = () => {
                 xxl: 3,
               }}
             />
-          ) : !tables.length ? (
+          ) : !sections.length ? (
             <Flex align="center" justify="center" className={styles.emptyState}>
               <Typography.Title level={3}>{emptyTitle}</Typography.Title>
             </Flex>
           ) : (
-            <List
-              grid={{
-                gutter: 16,
-                xs: 1,
-                sm: 2,
-                md: 2,
-                lg: 3,
-                xl: 3,
-                xxl: 3,
-              }}
-              dataSource={tables}
-              renderItem={(table) => (
-                <List.Item>
-                  <BilliardTableCard table={table} onClick={handleCardClick} />
-                </List.Item>
-              )}
-            />
+            <Flex vertical gap={28}>
+              {sections.map((section) => (
+                <section key={section.type} className={styles.typeSection}>
+                  <Typography.Title level={3} className={styles.sectionTitle}>
+                    {billiardTableTypeToText(section.type)}
+                  </Typography.Title>
+                  <List
+                    grid={{
+                      gutter: 16,
+                      xs: 1,
+                      sm: 2,
+                      md: 2,
+                      lg: 3,
+                      xl: 3,
+                      xxl: 3,
+                    }}
+                    dataSource={section.tables}
+                    renderItem={(table) => (
+                      <List.Item>
+                        <BilliardTableCard
+                          table={table}
+                          onClick={handleCardClick}
+                        />
+                      </List.Item>
+                    )}
+                  />
+                </section>
+              ))}
+            </Flex>
           )}
         </div>
       </div>
+
       <Modal
         open={isFiltersModalOpen}
         title="Фильтры"
@@ -233,7 +278,6 @@ export const BilliardTablesPage: FC = () => {
         <BilliardTablesFilters
           filters={draftFilters}
           onSearchChange={handleSearchChange}
-          onTypeChange={handleTypeChange}
           onMinHourlyPriceChange={handleMinHourlyPriceChange}
           onMaxHourlyPriceChange={handleMaxHourlyPriceChange}
         />

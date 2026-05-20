@@ -75,3 +75,8 @@ export type UpdateBilliardTableStatusRequestBody = Partial<{
 export type ReorderBilliardTablePhotosRequestBody = {
   photoIds: BilliardTablePhotoId[];
 };
+
+export type UpdateBilliardTablePhotosRequestBody = Partial<{
+  photoIdsToDelete: BilliardTablePhotoId[];
+  orderedPhotoIds: BilliardTablePhotoId[];
+}>;

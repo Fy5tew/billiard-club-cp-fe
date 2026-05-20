@@ -21,29 +21,37 @@
   overflow-y: auto;
 }
 
-.header {
+.pageHeader {
   align-items: flex-start;
   display: flex;
   gap: 16px;
   justify-content: space-between;
 }
 
-.headerContent {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
+.headerBlock {
+  display: grid;
+  gap: 10px;
   min-width: 0;
 }
 
-.headerTop {
-  align-items: center;
-  display: flex;
-  gap: 12px;
-  justify-content: space-between;
+.pageEyebrow {
+  color: var(--ant-color-text-secondary);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  margin: 0;
+  text-transform: uppercase;
 }
 
-.title {
+.pageTitle {
   margin: 0 !important;
+}
+
+.pageSubtitle {
+  color: rgb(89, 89, 89);
+  font-size: 15px;
+  line-height: 1.7;
+  max-width: 920px;
+  white-space: pre-wrap;
 }
 
 .headerSide {
@@ -60,11 +68,51 @@
   gap: 8px;
 }
 
-.meta {
+.contentSurface {
+  background: linear-gradient(180deg, #fff 0%, #fbfcfd 100%);
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 24px;
+  display: grid;
+  gap: 20px;
+  padding: 22px 24px;
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.metaCard {
+  background: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 18px;
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+}
+
+.metaLabel {
+  color: var(--ant-color-text-secondary);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.tagsWrap {
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 8px;
+}
+
+.statusTag,
+.topicTag {
+  margin-inline-end: 0;
+  padding-inline: 12px;
+  border-radius: 999px;
+  font-weight: 500;
 }
 
 .clickableTag {
@@ -74,28 +122,14 @@
 .cover {
   align-items: center;
   aspect-ratio: 16 / 7;
-  background: var(--ant-color-fill-tertiary);
-  border-radius: var(--ant-border-radius-lg);
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  border-radius: 22px;
   display: flex;
   flex-shrink: 0;
   justify-content: center;
-  max-height: 420px;
+  max-height: 460px;
   overflow: hidden;
   width: 100%;
-}
-
-.coverPlaceholder {
-  align-items: center;
-  color: var(--ant-color-text-secondary);
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  justify-content: center;
-  text-align: center;
-}
-
-.coverPlaceholderIcon {
-  font-size: 40px;
 }
 
 .coverImage {
@@ -104,18 +138,16 @@
   width: 100%;
 }
 
-.summary {
-  font-size: 16px;
-  margin: 0 !important;
-}
-
 @media (max-width: 767px) {
-  .header,
-  .headerTop {
+  .pageHeader {
     flex-direction: column;
   }
 
   .headerSide {
     width: 100%;
+  }
+
+  .contentSurface {
+    padding: 18px;
   }
 }

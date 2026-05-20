@@ -1,0 +1,186 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(320px, 0.9fr);
+  gap: 20px;
+}
+
+.heroCard,
+.sideCard,
+.infoCard {
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 28px;
+  background:
+    radial-gradient(
+      circle at top right,
+      rgb(22 119 255 / 0.08),
+      transparent 42%
+    ),
+    var(--ant-color-bg-container);
+  box-shadow: 0 14px 34px rgb(15 23 42 / 0.04);
+}
+
+.heroCard {
+  padding: 36px;
+}
+
+.eyebrow,
+.sideEyebrow {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--ant-color-text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.title {
+  max-width: 920px;
+  margin: 0 0 16px !important;
+  font-size: clamp(32px, 3.8vw, 48px) !important;
+  line-height: 1.12 !important;
+}
+
+.subtitle {
+  max-width: 760px;
+  margin: 0 0 24px !important;
+  color: var(--ant-color-text-secondary);
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.sideCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 28px;
+}
+
+.sideContent {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sideTitle {
+  margin: 0 !important;
+}
+
+.sideText {
+  margin: 0 !important;
+  color: var(--ant-color-text-secondary);
+  font-size: 18px;
+  line-height: 1.7;
+}
+
+.sideActions {
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.sideAction {
+  width: 100%;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sectionHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sectionTitle {
+  margin: 0 !important;
+}
+
+.sectionSubtitle {
+  margin: 0 !important;
+  color: var(--ant-color-text-secondary);
+}
+
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+.infoCard {
+  height: 100%;
+  padding: 28px;
+}
+
+.cardIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 18px;
+  border-radius: 16px;
+  background: rgb(22 119 255 / 0.1);
+  color: var(--ant-color-primary);
+  font-size: 22px;
+}
+
+.cardTitle {
+  margin: 0 0 10px !important;
+}
+
+.cardDescription {
+  margin: 0 0 18px !important;
+  color: var(--ant-color-text-secondary);
+  line-height: 1.7;
+}
+
+.cardAction {
+  padding-inline: 0;
+  font-weight: 600;
+}
+
+@media (max-width: 1200px) {
+  .heroGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .heroCard,
+  .sideCard,
+  .infoCard {
+    border-radius: 22px;
+  }
+
+  .heroCard,
+  .sideCard,
+  .infoCard {
+    padding: 24px;
+  }
+
+  .title {
+    font-size: 32px !important;
+  }
+
+  .subtitle,
+  .sideText {
+    font-size: 16px;
+  }
+}

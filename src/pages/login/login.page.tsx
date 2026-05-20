@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router';
 
 import { useLogin } from '@/api/hooks/auth';
 import { LoginForm, type LoginSchema } from '@/components/login-form';
+import { PageHeader } from '@/components/page-header';
 import { AppRoute } from '@/constants/app-route.constants';
 import { selectSetAccessToken, useAuthStore } from '@/store/auth';
 
@@ -25,8 +26,14 @@ export const LoginPage: FC = () => {
     <Flex vertical align="center" justify="center" flex={1}>
       <Card className={styles.panel}>
         <Spin size="large" spinning={isPending}>
-          <Flex vertical align="center">
-            <Typography.Title level={2}>Вход</Typography.Title>
+          <Flex vertical align="center" gap="large">
+            <PageHeader
+              eyebrow="Аутентификация"
+              title="Вход"
+              subtitle="Получить доступ к бронированиям и турнирам"
+              align="center"
+              compact
+            />
             <LoginForm onSubmit={handleSubmit} />
             <Typography.Text>
               Ещё нет аккаунта?{' '}

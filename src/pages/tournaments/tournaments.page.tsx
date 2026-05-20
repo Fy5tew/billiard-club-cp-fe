@@ -1,5 +1,13 @@
-import { Button, Card, Flex, List, Modal, Typography } from 'antd';
-import { Tabs, type TabsProps } from 'antd';
+import {
+  Button,
+  Card,
+  Flex,
+  List,
+  Modal,
+  Tabs,
+  Typography,
+  type TabsProps,
+} from 'antd';
 import { useMemo, type FC } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
@@ -10,6 +18,7 @@ import {
 } from '@/api/types/tournaments.types';
 import { CardGridSkeleton } from '@/components/content-skeletons';
 import { FilterButton } from '@/components/filter-button';
+import { PageHeader } from '@/components/page-header';
 import { TournamentCard } from '@/components/tournament-card';
 import { AppRoute } from '@/constants/app-route.constants';
 import { useCurrentUserTournamentsPermissions } from '@/hooks/current-user-tournaments-permissions.hook';
@@ -189,7 +198,7 @@ export const TournamentsPage: FC = () => {
   };
 
   if (isError) {
-    return <h1>Something went wrong</h1>;
+    return <h1>Не удалось загрузить турниры</h1>;
   }
 
   const emptyTitle = hasTournamentsAdditionalFilters(appliedFilters)
@@ -203,20 +212,24 @@ export const TournamentsPage: FC = () => {
         body: { height: '100%', display: 'flex', flexDirection: 'column' },
       }}
     >
-      <Flex justify="space-between" gap="large">
-        <Typography.Title level={2}>Турниры клуба</Typography.Title>
-        <Flex gap="small">
-          <FilterButton
-            hasActiveFilters={hasTournamentsAdditionalFilters(appliedFilters)}
-            onClick={handleFiltersModalOpen}
-          />
-          {canCreateTournament && (
-            <Button onClick={() => navigate(AppRoute.CREATE_TOURNAMENT)}>
-              Создать турнир
-            </Button>
-          )}
-        </Flex>
-      </Flex>
+      <PageHeader
+        eyebrow="События"
+        title="Турниры"
+        subtitle="Турниры, статусы и сроки регистрации"
+        actions={
+          <>
+            <FilterButton
+              hasActiveFilters={hasTournamentsAdditionalFilters(appliedFilters)}
+              onClick={handleFiltersModalOpen}
+            />
+            {canCreateTournament && (
+              <Button onClick={() => navigate(AppRoute.CREATE_TOURNAMENT)}>
+                Создать турнир
+              </Button>
+            )}
+          </>
+        }
+      />
 
       <Tabs
         items={canSelectStatus ? TABS_PRIVATE : TABS_PUBLIC}
@@ -229,7 +242,7 @@ export const TournamentsPage: FC = () => {
           {isTournamentsLoading ? (
             <CardGridSkeleton
               cardCount={6}
-              cardHeight={208}
+              cardHeight={256}
               grid={{
                 gutter: 16,
                 xs: 1,

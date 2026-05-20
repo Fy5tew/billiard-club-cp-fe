@@ -17,18 +17,19 @@ import {
   type TournamentBracketRoundDto,
   type TournamentMatchDto,
 } from '@/api/types/tournaments.types';
+import { UserAvatar } from '@/components/user-avatar';
 import { getTournamentRoundTitle } from '@/utils/get-tournament-round-title.util';
 
 import styles from './tournament-bracket.styles.module.scss';
 import type { TournamentBracketProps } from './tournament-bracket.types';
 
-const MATCH_WIDTH = 300;
+const MATCH_WIDTH = 320;
 const MATCH_GAP = 16;
 const ROUND_GAP = 16;
 const BOARD_PADDING_TOP = 12;
 const BOARD_PADDING_BOTTOM = 8;
-const COMPACT_MATCH_HEIGHT = 104;
-const ACTION_MATCH_HEIGHT = 136;
+const COMPACT_MATCH_HEIGHT = 136;
+const ACTION_MATCH_HEIGHT = 168;
 
 type ConnectorSegments = {
   startX: number;
@@ -46,9 +47,9 @@ type MatchLayout = {
   centerY: number;
 };
 
-const getParticipantName = (
-  participant?: { surname: string; name: string } | null,
-) => {
+type MatchParticipant = NonNullable<TournamentMatchDto['participantA']>;
+
+const getParticipantName = (participant?: MatchParticipant | null) => {
   if (!participant) {
     return '—';
   }
@@ -84,15 +85,16 @@ const getVisibleMatches = (round: TournamentBracketRoundDto) => {
 };
 
 const renderParticipantName = (
-  participant: { surname: string; name: string } | null | undefined,
+  participant: MatchParticipant | null | undefined,
   currentUserId?: string | null,
   userId?: string | null,
   isWinner?: boolean,
-): ReactNode => {
+) => {
   const isCurrentUser = Boolean(
     currentUserId && userId && currentUserId === userId,
   );
-  const content = (
+
+  return (
     <Typography.Text
       className={[
         styles.participantText,
@@ -102,23 +104,26 @@ const renderParticipantName = (
         .filter(Boolean)
         .join(' ')}
     >
-      {isCurrentUser && <span className={styles.currentUserMarker}>•</span>}
       {getParticipantName(participant)}
     </Typography.Text>
   );
-
-  if (isCurrentUser) {
-    return <Tooltip title="Это вы">{content}</Tooltip>;
-  }
-
-  return content;
 };
 
-const renderSlot = (
-  match: TournamentMatchDto,
-  slot: TournamentMatchSlot,
-  currentUserId?: string | null,
-) => {
+type RenderSlotParams = {
+  match: TournamentMatchDto;
+  slot: TournamentMatchSlot;
+  canOpenProfile?: boolean;
+  currentUserId?: string | null;
+  onUserClick?: (user: MatchParticipant) => void;
+};
+
+const renderSlot = ({
+  match,
+  slot,
+  canOpenProfile,
+  currentUserId,
+  onUserClick,
+}: RenderSlotParams): ReactNode => {
   const userId =
     slot === TournamentMatchSlot.A
       ? match.participantAUserId
@@ -139,16 +144,55 @@ const renderSlot = (
       ? styles.winnerScore
       : styles.loserScore
     : undefined;
+  const isCurrentUser = Boolean(
+    currentUserId && userId && currentUserId === userId,
+  );
+
+  const participantContent = isByeSlot ? (
+    <Typography.Text type="secondary">Свободный проход</Typography.Text>
+  ) : participant ? (
+    <>
+      <UserAvatar
+        className={styles.participantAvatar}
+        src={participant.photoUrl}
+        name={participant.name}
+        surname={participant.surname}
+        size={32}
+      />
+      <div className={styles.participantInfo}>
+        {renderParticipantName(participant, currentUserId, userId, isWinner)}
+      </div>
+    </>
+  ) : (
+    <Typography.Text type="secondary">—</Typography.Text>
+  );
+
+  const clickable =
+    canOpenProfile && participant && participant.id && onUserClick ? (
+      <button
+        className={styles.participantButton}
+        type="button"
+        onClick={() => onUserClick(participant)}
+      >
+        {participantContent}
+      </button>
+    ) : (
+      <div className={styles.participantStatic}>{participantContent}</div>
+    );
+
+  const participantNode = isCurrentUser ? (
+    <Tooltip title="Это вы">{clickable}</Tooltip>
+  ) : (
+    clickable
+  );
 
   return (
     <div className={styles.slot}>
-      {isByeSlot ? (
-        <Typography.Text type="secondary">Свободный проход</Typography.Text>
-      ) : (
-        renderParticipantName(participant, currentUserId, userId, isWinner)
-      )}
+      <div className={styles.slotMain}>{participantNode}</div>
       <Typography.Text
-        className={scoreClassName}
+        className={[styles.scoreValue, scoreClassName]
+          .filter(Boolean)
+          .join(' ')}
         type={score === null ? 'secondary' : undefined}
       >
         {score ?? '—'}
@@ -160,12 +204,13 @@ const renderSlot = (
 export const TournamentBracket: FC<TournamentBracketProps> = ({
   currentUserId,
   rounds,
+  canOpenProfile,
   canSetResult,
+  onUserClick,
   onSetResult,
 }) => {
   const matchRefs = useRef(new Map<string, HTMLDivElement>());
   const boardRef = useRef<HTMLDivElement | null>(null);
-  const viewportRef = useRef<HTMLDivElement | null>(null);
   const [measuredHeights, setMeasuredHeights] = useState<
     Record<string, number>
   >({});
@@ -402,7 +447,7 @@ export const TournamentBracket: FC<TournamentBracketProps> = ({
     <div className={styles.scroll}>
       <div className={styles.content}>
         <div className={styles.bodyScroll}>
-          <div ref={viewportRef} className={styles.viewport}>
+          <div className={styles.viewport}>
             <div className={styles.track} style={{ width: layout.boardWidth }}>
               <div className={styles.headerRow} style={headerGridStyle}>
                 {rounds.map((round) => (
@@ -503,18 +548,24 @@ export const TournamentBracket: FC<TournamentBracketProps> = ({
                               <Typography.Text type="secondary">
                                 Матч {match.matchIndex}
                               </Typography.Text>
-                              <Tag>{getStatusText(match)}</Tag>
+                              <Tag className={styles.statusTag}>
+                                {getStatusText(match)}
+                              </Tag>
                             </div>
-                            {renderSlot(
+                            {renderSlot({
                               match,
-                              TournamentMatchSlot.A,
+                              slot: TournamentMatchSlot.A,
+                              canOpenProfile,
                               currentUserId,
-                            )}
-                            {renderSlot(
+                              onUserClick,
+                            })}
+                            {renderSlot({
                               match,
-                              TournamentMatchSlot.B,
+                              slot: TournamentMatchSlot.B,
+                              canOpenProfile,
                               currentUserId,
-                            )}
+                              onUserClick,
+                            })}
                             {canEditResult && (
                               <div className={styles.actionArea}>
                                 <Button

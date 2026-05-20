@@ -1,16 +1,14 @@
-import { Input, InputNumber, Select, Typography } from 'antd';
+import { Input, InputNumber, Typography } from 'antd';
 import type { FC } from 'react';
 
-import { BilliardTableType } from '@/api/types/billiard-tables.types';
 import styles from '@/components/list-filters/list-filters.styles.module.scss';
-import { billiardTableTypeToText } from '@/utils/billiard-table-type-to-text.util';
 
+import localStyles from './billiard-tables-filters.styles.module.scss';
 import type { BilliardTablesFiltersState } from './billiard-tables.types';
 
 type BilliardTablesFiltersProps = {
   filters: BilliardTablesFiltersState;
   onSearchChange: (value?: string) => void;
-  onTypeChange: (value?: string) => void;
   onMinHourlyPriceChange: (value?: number) => void;
   onMaxHourlyPriceChange: (value?: number) => void;
 };
@@ -18,19 +16,13 @@ type BilliardTablesFiltersProps = {
 export const BilliardTablesFilters: FC<BilliardTablesFiltersProps> = ({
   filters,
   onSearchChange,
-  onTypeChange,
   onMinHourlyPriceChange,
   onMaxHourlyPriceChange,
 }) => {
-  const tableTypeOptions = Object.values(BilliardTableType).map((value) => ({
-    label: billiardTableTypeToText(value),
-    value,
-  }));
-
   return (
     <section className={styles.panel}>
       <div className={styles.fieldsGrid}>
-        <label className={styles.field}>
+        <label className={`${styles.field} ${localStyles.searchField}`}>
           <Typography.Text className={styles.label}>Название</Typography.Text>
           <Input
             allowClear
@@ -42,18 +34,8 @@ export const BilliardTablesFilters: FC<BilliardTablesFiltersProps> = ({
             }
           />
         </label>
-        <label className={styles.field}>
-          <Typography.Text className={styles.label}>Тип</Typography.Text>
-          <Select
-            allowClear
-            className={styles.control}
-            placeholder="Все типы"
-            value={filters.type}
-            options={tableTypeOptions}
-            onChange={onTypeChange}
-          />
-        </label>
       </div>
+
       <div className={styles.field}>
         <Typography.Text className={styles.label}>Цена за час</Typography.Text>
         <div className={styles.numberRow}>

@@ -1,11 +1,130 @@
 .card {
+  height: 100%;
   width: 100%;
+  border-radius: 22px;
+  overflow: hidden;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+
+  :global(.ant-card-body) {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    height: 100%;
+    padding: 22px;
+  }
+
+  &:hover {
+    border-color: rgba(24, 144, 255, 0.2);
+    box-shadow: 0 16px 32px rgba(15, 23, 42, 0.08);
+    transform: translateY(-2px);
+  }
 }
 
-.meta {
-  width: 100%;
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.heading {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.eyebrow {
+  color: var(--ant-color-text-secondary);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  margin: 0;
+  text-transform: uppercase;
 }
 
 .title {
+  margin: 0 !important;
+  line-height: 1.2 !important;
+}
+
+.facts {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.factCard {
+  background: var(--ant-color-fill-quaternary);
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 18px;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 16px;
+}
+
+.factCardWide {
+  grid-column: 1 / -1;
+}
+
+.factLabel {
+  color: var(--ant-color-text-secondary);
+  font-size: 11px;
+  letter-spacing: 0.04em;
   margin: 0;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.factValue {
+  margin: 0 !important;
+}
+
+.factHint {
+  display: block;
+  line-height: 1.45;
+}
+
+.pendingRow {
+  margin-top: auto;
+}
+
+.bottomRow {
+  display: block;
+}
+
+.entryFeeCard {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 18px;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 16px 18px;
+  width: 100%;
+}
+
+.entryFeeLabel {
+  color: var(--ant-color-text-secondary);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.entryFeeValue {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+@media (max-width: 767px) {
+  .facts {
+    grid-template-columns: 1fr;
+  }
+
+  .factCardWide {
+    grid-column: auto;
+  }
 }

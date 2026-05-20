@@ -1,35 +1,37 @@
-import {
+﻿import {
   DeleteOutlined,
   FileImageOutlined,
   UploadOutlined,
 } from '@ant-design/icons';
 import { Button, Image, Tooltip, Typography, Upload } from 'antd';
-import type { FC } from 'react';
+import { useEffect, useState, type FC } from 'react';
 
 import styles from './news-cover-upload.styles.module.scss';
-import type {
-  NewsCoverUploadChangeHandler,
-  NewsCoverUploadProps,
-} from './news-cover-upload.types';
+import type { NewsCoverUploadProps } from './news-cover-upload.types';
 
 export const NewsCoverUpload: FC<NewsCoverUploadProps> = ({
-  coverImageUrl,
+  value,
   isDisabled = false,
-  isPending = false,
-  onUpload,
+  onChange,
   onDelete,
 }) => {
-  const handleUploadChange: NewsCoverUploadChangeHandler = async ({
-    fileList,
-  }) => {
-    const file = fileList.at(-1)?.originFileObj;
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const coverImageUrl =
+    previewUrl ?? (typeof value === 'string' ? value : null);
 
-    if (!file) {
-      return;
+  useEffect(() => {
+    if (value instanceof File) {
+      const objectUrl = URL.createObjectURL(value);
+
+      setPreviewUrl(objectUrl);
+
+      return () => {
+        URL.revokeObjectURL(objectUrl);
+      };
     }
 
-    await onUpload(file);
-  };
+    setPreviewUrl(null);
+  }, [value]);
 
   return (
     <div className={styles.upload}>
@@ -51,17 +53,23 @@ export const NewsCoverUpload: FC<NewsCoverUploadProps> = ({
           <Upload
             accept="image/*"
             beforeUpload={() => false}
-            disabled={isDisabled || isPending}
+            disabled={isDisabled}
             fileList={[]}
             showUploadList={false}
-            onChange={handleUploadChange}
+            onChange={({ fileList }) => {
+              const file = fileList.at(-1)?.originFileObj;
+
+              if (file) {
+                onChange(file);
+              }
+            }}
           >
             <Tooltip title="Загрузить обложку">
               <Button
                 icon={<UploadOutlined />}
                 type="default"
                 size="small"
-                disabled={isDisabled || isPending}
+                disabled={isDisabled}
               />
             </Tooltip>
           </Upload>
@@ -72,8 +80,8 @@ export const NewsCoverUpload: FC<NewsCoverUploadProps> = ({
               type="default"
               icon={<DeleteOutlined />}
               size="small"
-              disabled={isDisabled || isPending || !coverImageUrl}
-              onClick={() => void onDelete()}
+              disabled={isDisabled || !coverImageUrl}
+              onClick={onDelete}
             />
           </Tooltip>
         </div>

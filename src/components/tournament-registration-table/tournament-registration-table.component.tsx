@@ -21,6 +21,7 @@ import {
   type TournamentRegistrationDto,
 } from '@/api/types/tournaments.types';
 import type { UserResponseBody } from '@/api/types/users.types';
+import { UserAvatar } from '@/components/user-avatar';
 import { registrationStatusToColor } from '@/utils/registration-status-to-color.util';
 import { registrationStatusToText } from '@/utils/registration-status-to-text.util';
 
@@ -96,7 +97,6 @@ export const TournamentRegistrationTable: FC<
       title: 'Пользователь',
       dataIndex: 'user',
       key: 'user',
-      width: 360,
       sorter: (firstRegistration, secondRegistration) => {
         const firstUser = firstRegistration.user;
         const secondUser = secondRegistration.user;
@@ -120,10 +120,19 @@ export const TournamentRegistrationTable: FC<
             type="button"
             onClick={() => onUserClick?.(user)}
           >
-            <Typography.Text strong>
-              {user.surname} {user.name}
-            </Typography.Text>
-            <Typography.Text type="secondary">{user.email}</Typography.Text>
+            <UserAvatar
+              className={styles.userAvatar}
+              src={user.photoUrl}
+              name={user.name}
+              surname={user.surname}
+              size={40}
+            />
+            <div className={styles.userInfo}>
+              <Typography.Text strong>
+                {user.surname} {user.name}
+              </Typography.Text>
+              <Typography.Text type="secondary">{user.email}</Typography.Text>
+            </div>
           </button>
         );
       },
@@ -132,7 +141,6 @@ export const TournamentRegistrationTable: FC<
       title: 'Дата заявки',
       dataIndex: 'createdAt',
       key: 'createdAt',
-      width: 180,
       sorter: (firstRegistration, secondRegistration) => {
         return (
           dayjs(firstRegistration.createdAt).valueOf() -
@@ -147,12 +155,14 @@ export const TournamentRegistrationTable: FC<
       title: 'Статус',
       dataIndex: 'status',
       key: 'status',
-      width: 160,
       sorter: (firstRegistration, secondRegistration) => {
         return firstRegistration.status - secondRegistration.status;
       },
       render: (status: TournamentRegistrationStatus) => (
-        <Tag color={registrationStatusToColor(status)}>
+        <Tag
+          className={styles.statusTag}
+          color={registrationStatusToColor(status)}
+        >
           {registrationStatusToText(status)}
         </Tag>
       ),
@@ -202,6 +212,8 @@ export const TournamentRegistrationTable: FC<
           dataSource={registrations}
           loading={isLoading}
           pagination={false}
+          style={{ width: '100%' }}
+          tableLayout="fixed"
           locale={{ emptyText: 'Регистраций пока нет' }}
         />
       </div>

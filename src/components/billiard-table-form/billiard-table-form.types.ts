@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
-import type { SubmitHandler } from 'react-hook-form';
-
+import type {
+  BilliardTablePhotoId,
+  BilliardTablePhotoResponseBody,
+} from '@/api/types/billiard-tables.types';
 import type { EnumValue } from '@/types/utility.types';
 
 import type {
@@ -17,10 +18,38 @@ export const BilliardTableFormMode = {
 
 export type BilliardTableFormMode = EnumValue<typeof BilliardTableFormMode>;
 
+export type BilliardTablePhotoDraftItem =
+  | {
+      kind: 'existing';
+      key: string;
+      photoId: BilliardTablePhotoId;
+      photoUrl: string;
+      photoFilename: string;
+    }
+  | {
+      kind: 'new';
+      key: string;
+      file: File;
+      photoUrl: string;
+      photoFilename: string;
+    };
+
+export type BilliardTableFormSubmitPayload = {
+  values: BilliardTableSchema;
+  photoItems: BilliardTablePhotoDraftItem[];
+  deletedPhotoIds: BilliardTablePhotoId[];
+};
+
 export type BilliardTableFormProps = {
   mode: BilliardTableFormMode;
-  defaultValues?: BilliardTableInputSchema;
-  photoManager?: ReactNode;
-  onSubmit: SubmitHandler<BilliardTableSchema>;
+  defaultValues?: Partial<BilliardTableInputSchema>;
+  defaultPhotos?: BilliardTablePhotoResponseBody[];
+  formId?: string;
+  hideActions?: boolean;
+  submitText: string;
+  onSubmit: (
+    payload: BilliardTableFormSubmitPayload,
+  ) => Promise<unknown> | unknown;
   onCancel: () => void;
+  isDisabled?: boolean;
 };

@@ -41,7 +41,9 @@ export const UsersTable: FC<UsersTableProps> = ({
             ...column,
             sorter: false,
             render: () => (
-              <Tag style={{ minWidth: 72, marginInlineEnd: 0 }}>&nbsp;</Tag>
+              <Tag className={[styles.statusTag, styles.skeletonTag].join(' ')}>
+                &nbsp;
+              </Tag>
             ),
           };
         }

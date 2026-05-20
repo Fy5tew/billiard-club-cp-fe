@@ -6,6 +6,7 @@ import type { UserId } from '@/api/types/users.types';
 
 export type BookingsFiltersState = {
   status: BookingStatus;
+  includeOutdated: boolean;
   billiardTableId?: BilliardTableId;
   userId?: UserId;
   bookingDateRange?: [Dayjs, Dayjs];

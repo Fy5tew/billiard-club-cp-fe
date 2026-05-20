@@ -89,7 +89,6 @@ Service classes keep endpoint details out of UI code.
   - booking by id
   - bookings by user/table
   - status actions like cancel/confirm/reject/pay
-  - upcoming bookings
 
 ### News
 
@@ -162,7 +161,6 @@ Example:
   - `['bookings']`
   - `['bookings', 'my']`
   - `['booked-slots', data.billiardTableId]`
-  - `['upcoming-bookings']`
 
 ## File Upload Pattern
 

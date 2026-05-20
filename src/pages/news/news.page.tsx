@@ -1,4 +1,4 @@
-import { Button, Card, Flex, Typography } from 'antd';
+import { Button, Card } from 'antd';
 import { useMemo, type FC } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 
@@ -11,6 +11,7 @@ import { CardGridSkeleton } from '@/components/content-skeletons';
 import { NewsFilters } from '@/components/news-filters';
 import { NewsList } from '@/components/news-list';
 import { NewsStatusTabs } from '@/components/news-status-tabs';
+import { PageHeader } from '@/components/page-header';
 import { AppRoute } from '@/constants/app-route.constants';
 import { useCurrentUserNewsPermissions } from '@/hooks/current-user-news-permissions.hook';
 
@@ -69,7 +70,7 @@ export const NewsPage: FC = () => {
           <div className={styles.scrollArea}>
             <CardGridSkeleton
               cardCount={6}
-              cardHeight={360}
+              cardHeight={340}
               grid={{ gutter: 16, xs: 1, sm: 1, md: 1, lg: 1, xl: 1, xxl: 1 }}
             />
           </div>
@@ -113,13 +114,14 @@ export const NewsPage: FC = () => {
   return (
     <Card className={styles.panel}>
       <div className={styles.toolbar}>
-        {canManageNews ? (
-          <div className={styles.header}>
-            <Typography.Title level={2} className={styles.title}>
-              Новости клуба
-            </Typography.Title>
-            <div className={styles.headerActions}>
+        <PageHeader
+          eyebrow="Инфоцентр"
+          title="Новости клуба"
+          subtitle="Новости клуба и важные обновления"
+          actions={
+            <>
               <NewsFilters
+                isCompact={!canManageNews}
                 search={filters.search}
                 selectedTags={filters.tags}
                 tags={tagsQuery.data ?? []}
@@ -127,7 +129,7 @@ export const NewsPage: FC = () => {
                 onSearchChange={handleSearchChange}
                 onTagsChange={handleTagsChange}
               />
-              {canCreateNews && (
+              {canManageNews && canCreateNews && (
                 <Button
                   type="primary"
                   onClick={() => navigate(AppRoute.CREATE_NEWS)}
@@ -135,22 +137,9 @@ export const NewsPage: FC = () => {
                   Создать новость
                 </Button>
               )}
-            </div>
-          </div>
-        ) : (
-          <Flex align="flex-start" justify="space-between" gap="large">
-            <Typography.Title level={2}>Новости клуба</Typography.Title>
-            <NewsFilters
-              isCompact
-              search={filters.search}
-              selectedTags={filters.tags}
-              tags={tagsQuery.data ?? []}
-              isTagsLoading={tagsQuery.isFetching}
-              onSearchChange={handleSearchChange}
-              onTagsChange={handleTagsChange}
-            />
-          </Flex>
-        )}
+            </>
+          }
+        />
         {canManageNews && (
           <div className={styles.tabs}>
             <NewsStatusTabs
@@ -173,3 +162,5 @@ export const NewsPage: FC = () => {
     </Card>
   );
 };
+
+export default NewsPage;

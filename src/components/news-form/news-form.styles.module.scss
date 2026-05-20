@@ -1,91 +1,129 @@
-.form {
-  --news-side-column-width: minmax(280px, 360px);
-  --news-summary-height: 116px;
-  display: grid;
-  flex: 1;
-  gap: 16px;
-  grid-template-rows: auto auto minmax(0, 1fr);
-  height: 100%;
-  min-height: 0;
-}
-
-.formExpanded {
+.formShell {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 0;
   height: 100%;
+  min-height: 0;
+  width: 100%;
+}
+
+.formShellExpanded {
+  flex: 1;
+  height: 100%;
+  max-height: 100%;
   min-height: 0;
   overflow: hidden;
 }
 
-.fieldsSection {
-  display: grid;
+.form {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+
+  :global(.ant-form-item) {
+    margin-bottom: 18px;
+  }
+
+  :global(.ant-form-item-explain) {
+    min-height: 22px;
+    margin-top: 4px;
+  }
+}
+
+.formExpanded {
+  gap: 0;
+  flex: 1;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.sections {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
   gap: 16px;
 }
 
-.fieldsSectionHidden {
+.sectionsHidden {
   display: none;
 }
 
-.headerGrid,
-.contentGrid {
-  display: grid;
-  gap: 16px;
+.fieldsCard,
+.editorCard {
+  border-radius: 16px;
 }
 
-.headerGrid {
-  grid-template-columns: minmax(0, 2fr) var(--news-side-column-width);
-}
-
-.contentGrid {
-  align-items: stretch;
-  grid-template-columns: minmax(0, 2fr) var(--news-side-column-width);
-}
-
-.sideColumn,
-.summaryColumn,
-.coverField,
-.coverUploadShell {
-  min-width: 0;
-}
-
-.summaryColumn,
-.coverField,
-.coverUploadShell {
-  align-self: stretch;
-}
-
-.coverField {
+.editorCardShell {
   display: flex;
-  flex-direction: column;
-  height: 100%;
-  margin-bottom: 0 !important;
-
-  :global(.ant-form-item-control) {
-    display: flex;
-    flex: 1;
-    min-height: 0;
-  }
-
-  :global(.ant-form-item-control-input) {
-    display: flex;
-    flex: 1;
-    min-height: 0;
-  }
-
-  :global(.ant-form-item-control-input-content) {
-    display: flex;
-    flex: 1;
-    min-height: 0;
-  }
+  flex: 1 1 420px;
+  padding-bottom: var(--ant-card-body-padding);
+  min-height: 420px;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
 }
 
-.coverUploadShell {
+.editorCardShellExpanded {
+  flex: 1 1 auto;
+  align-items: stretch;
+  height: 100%;
+  margin-bottom: 0;
+  max-height: 100%;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.fieldsCard :global(.ant-card-body),
+.editorCard :global(.ant-card-body) {
   display: flex;
   flex: 1;
-  height: var(--news-summary-height);
+  flex-direction: column;
+  gap: 16px;
   min-height: 0;
+}
+
+.sectionHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sectionEyebrow {
+  color: rgb(140, 140, 140);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sectionTitle {
+  margin: 0 !important;
+}
+
+.sectionDescription {
+  margin: 0 !important;
+  color: rgb(140, 140, 140);
+}
+
+.secondaryGrid {
+  display: grid;
+  gap: 0 14px;
+  grid-template-columns: minmax(0, 220px) minmax(320px, 520px);
+  align-items: start;
+  justify-content: start;
+}
+
+.secondaryGrid > * {
+  min-width: 0;
 }
 
 .fullWidth {
@@ -106,54 +144,72 @@
   }
 }
 
-.summary {
-  min-height: var(--news-summary-height) !important;
+.largeTextarea {
+  height: 168px !important;
   resize: none !important;
+}
+
+.lastField {
+  margin-bottom: 0;
+}
+
+.editorCard {
+  display: flex;
+  flex: 1 1 auto;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.editorCardExpanded {
+  flex: 1;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
 }
 
 .editorSection {
   display: grid;
-  flex: 1;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100%;
+  min-width: 0;
   gap: 8px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100%;
+  max-height: 100%;
   min-height: 0;
   overflow: hidden;
 }
 
 .editorSectionExpanded {
-  display: grid;
-  flex: 1;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  flex: 1 1 auto;
   height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  width: 100%;
   overflow: hidden;
 }
 
 .editorHeader {
-  align-items: center;
   display: flex;
-  min-height: 22px;
-}
-
-.editorLabel {
-  color: var(--ant-color-text);
-  font-size: 14px;
-  line-height: 1.5714285714285714;
-  margin: 0;
+  align-items: flex-start;
 }
 
 .requiredMark {
   color: var(--ant-color-error);
-  font-family: SimSun, sans-serif;
-  font-size: 14px;
-  line-height: 1;
-  margin-right: 4px;
+  margin-right: 2px;
 }
 
 .editorControl {
   display: flex;
   flex: 1;
   height: 100%;
+  max-height: 100%;
+  width: 100%;
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
 }
@@ -161,9 +217,22 @@
 .editorControlExpanded {
   flex: 1;
   height: 100%;
+  max-height: 100%;
+  width: 100%;
   min-height: 0;
-  max-height: none;
   overflow: hidden;
+}
+
+.editorControl :global(.editor),
+.editorControl :global(.viewport),
+.editorControl :global(.content),
+.editorControl :global(.ant-card),
+.editorControl :global(.ant-card-body) {
+  flex: 1;
+  height: 100%;
+  max-height: 100%;
+  width: 100%;
+  min-width: 0;
 }
 
 .editorSurfaceError {
@@ -179,27 +248,64 @@
   font-size: 14px;
   line-height: 1.5714285714285714;
   margin-top: 0;
+  min-height: 22px;
 }
 
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 0;
+.editorErrorHidden {
+  visibility: hidden;
+}
+
+.actionsRow {
+  margin: 4px 0 0;
+}
+
+.submitButton,
+.cancelButton {
+  height: 42px;
+  padding-inline: 18px;
+  border-radius: 12px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.cancelButton {
+  border-color: rgb(255, 77, 79);
+  color: rgb(255, 77, 79);
+  background: rgb(255, 241, 240);
+}
+
+.cancelButton:hover {
+  border-color: rgb(255, 120, 117) !important;
+  color: rgb(255, 120, 117) !important;
+  background: rgb(255, 242, 240) !important;
 }
 
 @media (max-width: 1023px) {
-  .form {
-    grid-template-rows: auto auto auto;
-    overflow: visible;
+  .secondaryGrid {
+    grid-template-columns: minmax(0, 220px) minmax(280px, 1fr);
   }
 
-  .headerGrid,
-  .contentGrid {
-    grid-template-columns: minmax(0, 1fr);
+  .editorCardShell {
+    flex-basis: 360px;
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 767px) {
+  .secondaryGrid {
+    grid-template-columns: 1fr;
   }
 
-  .editorControl {
-    min-height: 220px;
-    overflow: visible;
+  .actionsRow :global(.ant-space) {
+    width: 100%;
+  }
+
+  .actionsRow :global(.ant-space-item) {
+    flex: 1;
+  }
+
+  .submitButton,
+  .cancelButton {
+    width: 100%;
   }
 }

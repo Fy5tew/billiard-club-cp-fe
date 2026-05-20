@@ -1,4 +1,4 @@
-import { Card, Spin, Typography } from 'antd';
+import { Button, Card, Flex, Spin } from 'antd';
 import type { FC } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -12,6 +12,7 @@ import {
   type EditUserSchema,
 } from '@/components/edit-user-form';
 import { Loader } from '@/components/loader';
+import { PageHeader } from '@/components/page-header';
 import { AppRoute } from '@/constants/app-route.constants';
 
 import styles from './edit-profile.styles.module.scss';
@@ -58,22 +59,54 @@ export const EditProfilePage: FC = () => {
   }
 
   if (isError) {
-    return <h1>Something went wrong...</h1>;
+    return <h1>Не удалось загрузить данные профиля</h1>;
   }
 
   return (
-    <Card className={styles.panel}>
-      <Typography.Title level={2}>Редактирование профиля</Typography.Title>
-      <Spin spinning={isUpdating}>
-        <div className={styles.formWrapper}>
-          <EditUserForm
-            mode={EditUserFormMode.EditProfile}
-            defaultValues={currentUser}
-            onSubmit={handleSubmit}
-            onCancel={handleCancel}
+    <div className={styles.page}>
+      <Card className={styles.panel} classNames={{ body: styles.panelBody }}>
+        <Flex vertical gap="large" className={styles.content}>
+          <PageHeader
+            eyebrow="Профиль"
+            title="Редактирование профиля"
+            subtitle="Изменение личных данных и фото"
+            actions={
+              <>
+                <Button
+                  danger
+                  type="default"
+                  htmlType="button"
+                  onClick={handleCancel}
+                  className={styles.cancelButton}
+                >
+                  Отменить
+                </Button>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  form="editUserForm"
+                  className={styles.submitButton}
+                >
+                  Сохранить
+                </Button>
+              </>
+            }
           />
-        </div>
-      </Spin>
-    </Card>
+
+          <Spin spinning={isUpdating} wrapperClassName={styles.spinWrapper}>
+            <div className={styles.formWrapper}>
+              <EditUserForm
+                formId="editUserForm"
+                hideActions
+                mode={EditUserFormMode.EditProfile}
+                defaultValues={currentUser}
+                onSubmit={handleSubmit}
+                onCancel={handleCancel}
+              />
+            </div>
+          </Spin>
+        </Flex>
+      </Card>
+    </div>
   );
 };

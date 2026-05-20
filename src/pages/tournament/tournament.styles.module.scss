@@ -2,94 +2,162 @@
   display: flex;
   flex: 1;
   width: 100%;
-  min-width: 0;
+  max-width: 100%;
   min-height: 0;
-  flex-direction: column;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: hidden;
 }
 
 .page :global(.ant-spin-container) {
-  height: 100%;
+  display: flex;
+  flex: 1;
+  width: 100%;
+  max-width: 100%;
   min-height: 0;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .panel {
   display: flex;
-  height: 100%;
+  flex: 1;
+  width: 100%;
+  max-width: 100%;
   min-height: 0;
-  flex-direction: column;
+  min-width: 0;
   overflow: hidden;
+  box-sizing: border-box;
   padding: 24px;
   border: 1px solid rgb(240, 240, 240);
-  border-radius: 8px;
-  background: #fff;
+  border-radius: 24px;
+  background: rgb(255, 255, 255);
 }
 
 .content {
+  display: flex;
   flex: 1;
   width: 100%;
-  min-width: 0;
+  max-width: 100%;
   min-height: 0;
+  min-width: 0;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: 0;
   overflow: hidden;
 }
 
-.header {
+.scrollArea {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.headerMain {
-  min-width: 0;
   flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 
 .title {
   margin: 0 !important;
 }
 
-.headerAside {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  justify-content: flex-end;
-  flex-shrink: 0;
-}
-
-.actions {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-  gap: 12px;
-  justify-content: flex-end;
-}
-
-.actionsGroup,
-.actionsAside {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.actionsGroup {
-  min-width: 0;
-  justify-content: flex-end;
-}
-
-.actionsAside {
-  margin-left: auto;
-  justify-content: flex-end;
-}
-
-.scrollArea {
-  display: flex;
-  flex: 1;
+.heroMain {
+  display: grid;
+  gap: 10px;
   width: 100%;
   min-width: 0;
-  min-height: 0;
+}
+
+.heroEyebrow {
+  margin: 0;
+  color: var(--ant-color-text-secondary);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.heroHeaderRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.heroHeading {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.heroHeaderAside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.editButton {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.heroSubtitle {
+  color: var(--ant-color-text-secondary);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.heroTag {
+  margin-inline-end: 0;
+  padding-inline: 12px;
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.summaryMetric {
+  display: flex;
+  min-width: 0;
+  min-height: 104px;
   flex-direction: column;
-  gap: 24px;
-  overflow-y: auto;
-  padding-right: 4px;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid rgb(240, 240, 240);
+  border-radius: 18px;
+  background: linear-gradient(
+    180deg,
+    rgb(252, 252, 252) 0%,
+    rgb(255, 255, 255) 100%
+  );
+}
+
+.summaryMetric :global(.ant-typography) {
+  margin: 0;
+}
+
+.summaryMetricLabel {
+  color: rgb(140, 140, 140);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  line-height: 1.45;
+  text-transform: uppercase;
+}
+
+.summaryMetricValue {
+  color: rgb(16, 24, 40);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.tabsActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
 }
 
 .tabs {
@@ -99,163 +167,203 @@
   min-width: 0;
   min-height: 0;
   flex-direction: column;
+  overflow: hidden;
+}
+
+.tabs :global(.ant-tabs) {
+  min-width: 0;
 }
 
 .tabs :global(.ant-tabs-nav) {
-  flex-shrink: 0;
-  margin-bottom: 16px;
+  margin-bottom: 0;
+  padding-bottom: 12px;
+}
+
+.tabs :global(.ant-tabs-nav::before) {
+  border-bottom-color: rgb(240, 240, 240);
 }
 
 .tabs :global(.ant-tabs-content-holder) {
   display: flex;
-  flex-direction: column;
   flex: 1;
+  width: 100%;
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
 }
 
 .tabs :global(.ant-tabs-content) {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  height: 100%;
+  width: 100%;
   min-width: 0;
-  min-height: 0;
+  height: 100%;
 }
 
 .tabs :global(.ant-tabs-tabpane) {
-  display: none;
+  width: 100%;
+  min-width: 0;
   height: 100%;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.tabs :global(.ant-tabs-tabpane-active) {
-  display: flex;
-  flex: 1;
-  min-width: 0;
-}
-
-.tabs :global(.ant-tabs-tabpane-inner) {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
 }
 
 .tabPane {
   display: flex;
-  height: 100%;
-  flex-direction: column;
-  flex: 1;
+  width: 100%;
   min-width: 0;
+  height: 100%;
   min-height: 0;
   overflow: hidden;
-  padding-right: 4px;
+}
+
+.tabSurface {
+  display: flex;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 18px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding-top: 18px;
+  padding-bottom: 24px;
 }
 
 .overviewContent {
   display: flex;
-  flex: 1;
-  min-height: 0;
+  width: 100%;
+  min-width: 0;
   flex-direction: column;
-  gap: 16px;
-  overflow: auto;
-  padding-right: 4px;
+  gap: 18px;
 }
 
-.summaryCard {
-  border-radius: 12px;
+.overviewSummaryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
 }
 
-.overviewGrid {
+.overviewHighlights,
+.contentGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.descriptionGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  gap: 18px;
 }
 
 .infoCard {
-  height: 100%;
-  border-radius: 12px;
-}
-
-.descriptionGrid .infoCard {
-  min-height: 160px;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 22px;
+  border: 1px solid rgb(240, 240, 240);
+  border-radius: 20px;
+  background: linear-gradient(
+    180deg,
+    rgb(252, 252, 252) 0%,
+    rgb(255, 255, 255) 100%
+  );
 }
 
 .cardTitle {
-  margin: 0 0 16px !important;
+  margin: 0 !important;
 }
 
 .detailsList {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  gap: 14px;
 }
 
 .detailItem {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   gap: 4px;
 }
 
 .detailLabel {
   color: rgb(140, 140, 140);
-  font-size: 12px;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .detailValue {
-  font-size: 14px;
-  line-height: 22px;
+  color: rgb(16, 24, 40);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 .paragraph {
-  margin-bottom: 0 !important;
-  white-space: pre-wrap;
+  margin: 0 !important;
+  color: rgb(89, 89, 89);
+  line-height: 1.7;
 }
 
 .registrationSection {
   display: flex;
   flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
   flex-direction: column;
   gap: 16px;
-  min-height: 0;
-  overflow: hidden;
 }
 
 .registrationToolbar {
   display: flex;
-  flex-shrink: 0;
   justify-content: flex-end;
 }
 
-.sectionTitle {
-  margin: 0 !important;
-}
-
-@media (max-width: 1200px) {
-  .descriptionGrid {
-    grid-template-columns: 1fr;
+@media (max-width: 1280px) {
+  .overviewSummaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 900px) {
-  .headerAside {
+@media (max-width: 960px) {
+  .panel {
+    padding: 20px;
+  }
+
+  .heroHeaderRow {
+    flex-direction: column;
+  }
+
+  .heroHeaderAside {
     justify-content: flex-start;
   }
 
-  .overviewGrid {
+  .overviewHighlights,
+  .contentGrid {
     grid-template-columns: 1fr;
+  }
+
+  .tabs :global(.ant-tabs-nav) {
+    row-gap: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .panel {
+    padding: 18px;
+    border-radius: 20px;
+  }
+
+  .overviewSummaryGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .summaryMetric,
+  .infoCard {
+    padding: 18px;
+  }
+
+  .registrationToolbar,
+  .tabsActions {
+    justify-content: stretch;
+  }
+
+  .tabsActions :global(.ant-btn) {
+    flex: 1 1 100%;
   }
 }

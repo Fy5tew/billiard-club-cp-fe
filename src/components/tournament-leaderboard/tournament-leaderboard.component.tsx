@@ -2,6 +2,7 @@ import { Table, Tooltip, Typography } from 'antd';
 import { type FC } from 'react';
 
 import type { TournamentLeaderboardItemDto } from '@/api/types/tournaments.types';
+import { UserAvatar } from '@/components/user-avatar';
 import { getTournamentRoundTitle } from '@/utils/get-tournament-round-title.util';
 
 import styles from './tournament-leaderboard.styles.module.scss';
@@ -52,6 +53,7 @@ export const TournamentLeaderboard: FC<TournamentLeaderboardProps> = ({
           dataSource={items}
           loading={isLoading}
           pagination={false}
+          style={{ width: '100%' }}
           rowClassName={(item) =>
             isCurrentUserRow(item) ? styles.currentUserRow : ''
           }
@@ -60,13 +62,12 @@ export const TournamentLeaderboard: FC<TournamentLeaderboardProps> = ({
               title: 'Место',
               dataIndex: 'place',
               key: 'place',
-              width: 90,
+              width: 72,
             },
             {
               title: 'Участник',
               dataIndex: 'user',
               key: 'user',
-              width: 360,
               render: (_, item) => {
                 const user = item.user;
 
@@ -86,15 +87,40 @@ export const TournamentLeaderboard: FC<TournamentLeaderboardProps> = ({
                       type="button"
                       onClick={() => onUserClick?.(user)}
                     >
-                      <Typography.Text strong>{name}</Typography.Text>
-                      {user.email && (
-                        <Typography.Text type="secondary">
-                          {user.email}
-                        </Typography.Text>
-                      )}
+                      <UserAvatar
+                        className={styles.userAvatar}
+                        src={user.photoUrl}
+                        name={user.name}
+                        surname={user.surname}
+                        size={40}
+                      />
+                      <div className={styles.userInfo}>
+                        <Typography.Text strong>{name}</Typography.Text>
+                        {user.email && (
+                          <Typography.Text type="secondary">
+                            {user.email}
+                          </Typography.Text>
+                        )}
+                      </div>
                     </button>
                   ) : (
-                    <Typography.Text>{name}</Typography.Text>
+                    <div className={styles.userCellStatic}>
+                      <UserAvatar
+                        className={styles.userAvatar}
+                        src={user.photoUrl}
+                        name={user.name}
+                        surname={user.surname}
+                        size={40}
+                      />
+                      <div className={styles.userInfo}>
+                        <Typography.Text strong>{name}</Typography.Text>
+                        {user.email && (
+                          <Typography.Text type="secondary">
+                            {user.email}
+                          </Typography.Text>
+                        )}
+                      </div>
+                    </div>
                   );
 
                 return isCurrentUserRow(item) ? (
@@ -108,24 +134,24 @@ export const TournamentLeaderboard: FC<TournamentLeaderboardProps> = ({
               title: 'Матчей',
               dataIndex: 'matchesPlayed',
               key: 'matchesPlayed',
-              width: 100,
+              width: 92,
             },
             {
               title: 'Побед',
               dataIndex: 'wins',
               key: 'wins',
-              width: 100,
+              width: 88,
             },
             {
               title: 'Поражений',
               dataIndex: 'losses',
               key: 'losses',
-              width: 110,
+              width: 112,
             },
             {
               title: 'Счёт',
               key: 'score',
-              width: 120,
+              width: 88,
               render: (_, item) => (
                 <span className={styles.score}>
                   {item.scoreFor}:{item.scoreAgainst}
@@ -136,15 +162,19 @@ export const TournamentLeaderboard: FC<TournamentLeaderboardProps> = ({
               title: 'Разница',
               dataIndex: 'scoreDiff',
               key: 'scoreDiff',
-              width: 100,
+              width: 96,
             },
             {
               title: 'Стадия',
               key: 'stage',
-              width: 240,
-              render: (_, item) => getLeaderboardStageText(item.place),
+              render: (_, item) => (
+                <span className={styles.stage}>
+                  {getLeaderboardStageText(item.place)}
+                </span>
+              ),
             },
           ]}
+          tableLayout="fixed"
         />
       </div>
     </div>

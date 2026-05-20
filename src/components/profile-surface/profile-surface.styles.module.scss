@@ -1,0 +1,201 @@
+.panel {
+  height: 100%;
+  width: 100%;
+}
+
+.panelBody {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.header {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.headingBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.eyebrow {
+  color: rgb(140, 140, 140);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pageTitle {
+  margin: 0 !important;
+}
+
+.hero {
+  display: flex;
+  min-width: 0;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding: 28px;
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at top right, rgb(247, 248, 250), transparent 38%),
+    linear-gradient(180deg, rgb(255, 255, 255) 0%, rgb(251, 251, 251) 100%);
+}
+
+.heroIdentity {
+  display: flex;
+  flex: 1;
+  min-width: min(100%, 420px);
+  align-items: center;
+  gap: 20px;
+}
+
+.heroCopy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.heroTitle {
+  margin: 0 !important;
+}
+
+.heroSubtitle {
+  margin: 0 !important;
+  color: rgb(140, 140, 140);
+}
+
+.heroTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.heroTags :global(.ant-tag) {
+  margin-inline-end: 0;
+  padding-inline: 12px;
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.heroFacts {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.factCard {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgb(249, 249, 249);
+  border: 1px solid rgb(240, 240, 240);
+}
+
+.factLabel {
+  color: rgb(140, 140, 140);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.factValue {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.factDescription {
+  margin: 0 !important;
+  color: rgb(51, 51, 51);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.detailsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.detailItem {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 12px;
+  background: var(--ant-color-fill-quaternary);
+}
+
+.detailValueRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sectionHeader {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.sectionTitle {
+  margin: 0 !important;
+}
+
+.sectionBody {
+  min-height: 40px;
+}
+
+.sectionEmpty {
+  min-height: 120px;
+  width: 100%;
+}
+
+@media (max-width: 1400px) {
+  .heroFacts {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .panelBody {
+    padding: 20px !important;
+  }
+
+  .hero {
+    padding: 22px;
+  }
+
+  .heroIdentity {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

@@ -33,6 +33,7 @@ import {
   getBookingTimeMinutes,
 } from '@/components/create-booking-modal/components/booking-time-range-selector/booking-time-range-selector.utils';
 import { BookingUserSelector } from '@/components/create-booking-modal/components/booking-user-selector/booking-user-selector.component';
+import { PageHeader } from '@/components/page-header';
 import { AppRoute } from '@/constants/app-route.constants';
 import { PRICE_SYMBOL } from '@/constants/content.constants';
 import { useCurrentUserBookingsPermissions } from '@/hooks/current-user-bookings-permissions.hook';
@@ -72,7 +73,7 @@ const getRequestErrorMessage = (error: unknown): string => {
     return message.join(', ');
   }
 
-  return message ?? 'Не удалось создать бронь';
+  return message ?? 'Не удалось создать бронирование';
 };
 
 const getSelectedTableCardClassName = (isSelected: boolean) =>
@@ -82,6 +83,11 @@ const getSelectedTableCardClassName = (isSelected: boolean) =>
 
 const formatSelectedDate = (date?: Dayjs) =>
   date ? date.format('DD.MM.YYYY') : 'Не выбрана';
+
+const getCreateBookingSubtitle = (isManualBooking: boolean) =>
+  isManualBooking
+    ? 'Бронирование для клиента с выбором стола и времени'
+    : 'Выбор стола, даты и времени';
 
 const getTimeRangeLabel = (
   selectedDate: Dayjs,
@@ -195,7 +201,9 @@ export const CreateBookingPage: FC = () => {
         : await createBooking(payload);
 
       notification.success({
-        message: isManualBooking ? 'Бронь создана' : 'Успешно забронировано',
+        message: isManualBooking
+          ? 'Бронирование создано'
+          : 'Успешно забронировано',
       });
       void navigate(
         booking.id
@@ -305,12 +313,12 @@ export const CreateBookingPage: FC = () => {
     <Card className={styles.panel}>
       <Spin spinning={isSubmitting}>
         <Flex vertical gap="large" className={styles.content}>
-          <Flex justify="space-between" gap="large" align="center">
-            <Typography.Title level={2} className={styles.pageTitle}>
-              Создание брони
-            </Typography.Title>
-            <Button onClick={handleCancel}>Назад</Button>
-          </Flex>
+          <PageHeader
+            eyebrow="Операции"
+            title="Создание бронирования"
+            subtitle={getCreateBookingSubtitle(isManualBooking)}
+            actions={<Button onClick={handleCancel}>Назад</Button>}
+          />
 
           <Form
             form={form}
@@ -403,7 +411,7 @@ export const CreateBookingPage: FC = () => {
               loading={isSubmitting}
               onClick={handleSubmit}
             >
-              {isManualBooking ? 'Создать бронь' : 'Забронировать'}
+              {isManualBooking ? 'Создать бронирование' : 'Забронировать'}
             </Button>
           </Flex>
         </Flex>

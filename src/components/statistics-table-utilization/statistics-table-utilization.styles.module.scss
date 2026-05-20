@@ -1,10 +1,22 @@
 .card {
+  background: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 22px;
   display: flex;
   flex-direction: column;
   padding: 20px;
-  border: 1px solid var(--ant-color-border-secondary);
-  border-radius: 8px;
-  background: var(--ant-color-bg-container);
+
+  :global(.ant-typography) {
+    margin-bottom: 0;
+  }
+
+  :global(.ant-table-wrapper) {
+    overflow: hidden;
+  }
+
+  :global(.ant-table) {
+    background: transparent;
+  }
 }
 
 .profitability {

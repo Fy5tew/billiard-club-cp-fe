@@ -1,9 +1,5 @@
-﻿import {
-  CalendarOutlined,
-  ClockCircleOutlined,
-  TeamOutlined,
-} from '@ant-design/icons';
-import { Card, Flex, Space, Statistic, Typography } from 'antd';
+import { ClockCircleOutlined, TeamOutlined } from '@ant-design/icons';
+import { Card, Tag, Typography } from 'antd';
 import dayjs from 'dayjs';
 import type { FC } from 'react';
 
@@ -26,44 +22,62 @@ export const TournamentCard: FC<TournamentCardProps> = ({
   };
 
   return (
-    <Card
-      hoverable
-      className={styles.card}
-      onClick={handleClick}
-      title={
-        <Typography.Title level={4} className={styles.title}>
-          {tournament.title}
-        </Typography.Title>
-      }
-    >
-      <Flex vertical gap="middle" className={styles.meta}>
-        <Space>
-          <CalendarOutlined />
-          <Typography.Text>
-            {startAt.format('DD.MM.YYYY HH:mm')} -{' '}
+    <Card hoverable className={styles.card} onClick={handleClick}>
+      <div className={styles.header}>
+        <div className={styles.heading}>
+          <Typography.Title level={4} className={styles.title}>
+            {tournament.title}
+          </Typography.Title>
+        </div>
+      </div>
+
+      <div className={styles.facts}>
+        <div className={styles.factCard}>
+          <Typography.Text className={styles.factLabel}>Начало</Typography.Text>
+          <Typography.Text strong className={styles.factValue}>
+            {startAt.format('DD.MM.YYYY HH:mm')}
+          </Typography.Text>
+        </div>
+        <div className={styles.factCard}>
+          <Typography.Text className={styles.factLabel}>
+            Окончание
+          </Typography.Text>
+          <Typography.Text strong className={styles.factValue}>
             {endAt.format('DD.MM.YYYY HH:mm')}
           </Typography.Text>
-        </Space>
-        <Space>
-          <TeamOutlined />
-          <Typography.Text>
-            Заявок подтверждено: {approvedRegistrationsCount} /{' '}
+        </div>
+        <div className={`${styles.factCard} ${styles.factCardWide}`}>
+          <Typography.Text className={styles.factLabel}>
+            Участники
+          </Typography.Text>
+          <Typography.Text strong className={styles.factValue}>
+            <TeamOutlined /> {approvedRegistrationsCount} /{' '}
             {tournament.maxParticipants}
           </Typography.Text>
-        </Space>
-        {pendingRegistrationsCount > 0 && (
-          <Space>
-            <ClockCircleOutlined />
-            <Typography.Text>
-              Заявок на рассмотрении: {pendingRegistrationsCount}
-            </Typography.Text>
-          </Space>
-        )}
-        <Statistic
-          title="Взнос"
-          value={formatTournamentEntryFee(tournament.entryFee)}
-        />
-      </Flex>
+          <Typography.Text type="secondary" className={styles.factHint}>
+            подтверждено заявок
+          </Typography.Text>
+        </div>
+      </div>
+
+      {pendingRegistrationsCount > 0 && (
+        <div className={styles.pendingRow}>
+          <Tag color="processing" icon={<ClockCircleOutlined />}>
+            На рассмотрении: {pendingRegistrationsCount}
+          </Tag>
+        </div>
+      )}
+
+      <div className={styles.bottomRow}>
+        <div className={styles.entryFeeCard}>
+          <Typography.Text className={styles.entryFeeLabel}>
+            Взнос
+          </Typography.Text>
+          <Typography.Text className={styles.entryFeeValue}>
+            {formatTournamentEntryFee(tournament.entryFee)}
+          </Typography.Text>
+        </div>
+      </div>
     </Card>
   );
 };

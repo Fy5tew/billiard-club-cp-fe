@@ -1,4 +1,4 @@
-import {
+﻿import {
   CheckCircleOutlined,
   CloseCircleOutlined,
   MoreOutlined,
@@ -30,6 +30,7 @@ import {
   type TournamentParticipantDto,
   type UpdateTournamentParticipantAttendanceRequestBody,
 } from '@/api/types/tournaments.types';
+import { UserAvatar } from '@/components/user-avatar';
 import { registrationStatusToColor } from '@/utils/registration-status-to-color.util';
 
 import styles from './tournament-participants-tab.styles.module.scss';
@@ -190,7 +191,18 @@ export const TournamentParticipantsTab: FC<TournamentParticipantsTabProps> = ({
       title: 'Участник',
       dataIndex: 'user',
       key: 'user',
-      width: 360,
+      sorter: (firstParticipant, secondParticipant) => {
+        const firstUser = firstParticipant.user;
+        const secondUser = secondParticipant.user;
+        const firstValue = firstUser
+          ? `${firstUser.surname} ${firstUser.name} ${firstUser.email ?? ''}`
+          : '';
+        const secondValue = secondUser
+          ? `${secondUser.surname} ${secondUser.name} ${secondUser.email ?? ''}`
+          : '';
+
+        return firstValue.localeCompare(secondValue);
+      },
       render: (_, participant) => {
         const user = participant.user;
 
@@ -203,17 +215,40 @@ export const TournamentParticipantsTab: FC<TournamentParticipantsTabProps> = ({
           currentUserId && participant.userId === currentUserId,
         );
         const content = !canOpenProfile ? (
-          <Typography.Text>{name}</Typography.Text>
+          <div className={styles.userCellStatic}>
+            <UserAvatar
+              className={styles.userAvatar}
+              src={user.photoUrl}
+              name={user.name}
+              surname={user.surname}
+              size={40}
+            />
+            <div className={styles.userInfo}>
+              <Typography.Text strong>{name}</Typography.Text>
+              {user.email && (
+                <Typography.Text type="secondary">{user.email}</Typography.Text>
+              )}
+            </div>
+          </div>
         ) : (
           <button
             className={styles.userCell}
             type="button"
             onClick={() => onUserClick?.(user)}
           >
-            <Typography.Text strong>{name}</Typography.Text>
-            {user.email && (
-              <Typography.Text type="secondary">{user.email}</Typography.Text>
-            )}
+            <UserAvatar
+              className={styles.userAvatar}
+              src={user.photoUrl}
+              name={user.name}
+              surname={user.surname}
+              size={40}
+            />
+            <div className={styles.userInfo}>
+              <Typography.Text strong>{name}</Typography.Text>
+              {user.email && (
+                <Typography.Text type="secondary">{user.email}</Typography.Text>
+              )}
+            </div>
           </button>
         );
 
@@ -228,9 +263,14 @@ export const TournamentParticipantsTab: FC<TournamentParticipantsTabProps> = ({
       title: 'Статус явки',
       dataIndex: 'status',
       key: 'status',
-      width: 180,
+      sorter: (firstParticipant, secondParticipant) => {
+        return firstParticipant.status - secondParticipant.status;
+      },
       render: (status: TournamentRegistrationStatus) => (
-        <Tag color={registrationStatusToColor(status)}>
+        <Tag
+          className={styles.statusTag}
+          color={registrationStatusToColor(status)}
+        >
           {attendanceStatusToText(status)}
         </Tag>
       ),
@@ -239,7 +279,12 @@ export const TournamentParticipantsTab: FC<TournamentParticipantsTabProps> = ({
       title: 'Дата регистрации',
       dataIndex: 'createdAt',
       key: 'createdAt',
-      width: 190,
+      sorter: (firstParticipant, secondParticipant) => {
+        return (
+          dayjs(firstParticipant.createdAt).valueOf() -
+          dayjs(secondParticipant.createdAt).valueOf()
+        );
+      },
       render: (createdAt: string) =>
         dayjs(createdAt).tz(dayjs.tz.guess()).format('DD.MM.YYYY HH:mm'),
     },
@@ -295,26 +340,22 @@ export const TournamentParticipantsTab: FC<TournamentParticipantsTabProps> = ({
     <div className={styles.container}>
       <div className={styles.panel}>
         <div className={styles.summary}>
-          <div className={styles.summaryItem}>
-            <Typography.Text type="secondary">
-              Всего подтверждено
-            </Typography.Text>
-            <Typography.Title level={4}>{summary.total}</Typography.Title>
-          </div>
-          <div className={styles.summaryItem}>
-            <Typography.Text type="secondary">Явились</Typography.Text>
-            <Typography.Title level={4}>{summary.attended}</Typography.Title>
-          </div>
-          <div className={styles.summaryItem}>
-            <Typography.Text type="secondary">Не явились</Typography.Text>
-            <Typography.Title level={4}>{summary.noShow}</Typography.Title>
-          </div>
-          <div className={styles.summaryItem}>
-            <Typography.Text type="secondary">Ожидают отметки</Typography.Text>
-            <Typography.Title level={4}>{summary.pending}</Typography.Title>
-          </div>
+          {[
+            { label: 'Всего подтверждено', value: summary.total },
+            { label: 'Явились', value: summary.attended },
+            { label: 'Не явились', value: summary.noShow },
+            { label: 'Ожидают отметки', value: summary.pending },
+          ].map((item) => (
+            <div key={item.label} className={styles.summaryItem}>
+              <Typography.Text className={styles.summaryMetricLabel}>
+                {item.label}
+              </Typography.Text>
+              <Typography.Text className={styles.summaryMetricValue}>
+                {item.value}
+              </Typography.Text>
+            </div>
+          ))}
         </div>
-
         {canChangeAttendance && summary.pending > 0 && (
           <Alert
             type="warning"
@@ -330,6 +371,8 @@ export const TournamentParticipantsTab: FC<TournamentParticipantsTabProps> = ({
               loading={participantsQuery.isFetching}
               dataSource={participants}
               pagination={false}
+              style={{ width: '100%' }}
+              tableLayout="fixed"
               rowClassName={(participant) =>
                 currentUserId && participant.userId === currentUserId
                   ? styles.currentUserRow

@@ -1,18 +1,16 @@
-import {
-  UserOutlined,
-  ClockCircleOutlined,
-  CalendarOutlined,
-} from '@ant-design/icons';
-import { Card, Tag, Typography, Space, Avatar, Divider, Statistic } from 'antd';
+import { CalendarOutlined, ClockCircleOutlined } from '@ant-design/icons';
+import { Card, Tag, Typography } from 'antd';
 import dayjs from 'dayjs';
 import type { FC } from 'react';
 
 import { BookingStatus } from '@/api/types/booking.types';
+import { UserAvatar } from '@/components/user-avatar';
 import { PRICE_SYMBOL } from '@/constants/content.constants';
 import { bookingStatusToColor } from '@/utils/booking-status-to-color.util';
 import { bookingStatusToText } from '@/utils/booking-status-to-text.util';
 import { isOutdatedBooking } from '@/utils/is-outdated-booking.util';
 
+import styles from './booking-card.styles.module.scss';
 import type { BookingCardProps } from './booking-card.types';
 
 export const BookingCard: FC<BookingCardProps> = ({ booking, onClick }) => {
@@ -30,59 +28,80 @@ export const BookingCard: FC<BookingCardProps> = ({ booking, onClick }) => {
   const durationInHours = end.diff(start, 'hour', true);
 
   return (
-    <Card
-      hoverable
-      onClick={handleClick}
-      style={{ width: '100%' }}
-      title={
-        <Space>
-          <CalendarOutlined />
-          <Typography.Text>{start.format('DD.MM.YYYY')}</Typography.Text>
-        </Space>
-      }
-      extra={
-        <Tag color={bookingStatusToColor(status)}>
-          {bookingStatusToText(status)}
-        </Tag>
-      }
-    >
-      <Space align="center" style={{ marginBottom: 16 }}>
-        <Avatar src={user?.photoUrl} icon={<UserOutlined />} size="large" />
-        <Space direction="vertical" size={0}>
-          <Typography.Text strong>
+    <Card hoverable className={styles.card} onClick={handleClick}>
+      <div className={styles.topRow}>
+        <div className={styles.dateBlock}>
+          <Typography.Title level={5} className={styles.dateText}>
+            <CalendarOutlined /> {start.format('DD.MM.YYYY')}
+          </Typography.Title>
+          <Typography.Title level={4} className={styles.tableTitle}>
+            {billiardTable?.title || 'Стол не найден'}
+          </Typography.Title>
+        </div>
+        {isOutdated && (
+          <Tag
+            className={styles.statusTag}
+            color={bookingStatusToColor(status)}
+          >
+            {bookingStatusToText(status)}
+          </Tag>
+        )}
+      </div>
+
+      <div className={styles.userBlock}>
+        <UserAvatar
+          src={user?.photoUrl}
+          name={user?.name}
+          surname={user?.surname}
+          size={56}
+          className={styles.avatar}
+        />
+        <div className={styles.userMeta}>
+          <Typography.Text strong className={styles.userName}>
             {user ? `${user.name} ${user.surname}` : 'Удаленный пользователь'}
           </Typography.Text>
           <Typography.Text type="secondary">{user?.email}</Typography.Text>
-        </Space>
-      </Space>
-      <Typography.Title level={5} style={{ marginTop: 0 }}>
-        {billiardTable?.title || 'Стол не найден'}
-      </Typography.Title>
+        </div>
+      </div>
 
-      <Space split={<Divider type="vertical" />} style={{ fontSize: 13 }}>
-        <Typography.Text type="secondary">
-          Начало: {start.utc().format('HH:mm')}
-        </Typography.Text>
-        <Typography.Text type="secondary">
-          Конец: {end.utc().format('HH:mm')}
-        </Typography.Text>
-        <Typography.Text type="secondary">
-          {durationInHours.toFixed(1)} ч.
-        </Typography.Text>
-      </Space>
-      <Divider style={{ margin: '12px 0' }} />
-      <Statistic
-        title="Итоговая стоимость"
-        value={totalCost}
-        precision={2}
-        styles={{ content: { fontSize: 20, fontWeight: 'bold' } }}
-        prefix={<ClockCircleOutlined style={{ fontSize: 14 }} />}
-        suffix={
-          <Typography.Text type="secondary" style={{ fontSize: 14 }}>
-            {PRICE_SYMBOL}
+      <div className={styles.facts}>
+        <div className={styles.factCard}>
+          <Typography.Text className={styles.factLabel}>Начало</Typography.Text>
+          <Typography.Text strong className={styles.factValue}>
+            {start.format('HH:mm')}
           </Typography.Text>
-        }
-      />
+        </div>
+        <div className={styles.factCard}>
+          <Typography.Text className={styles.factLabel}>
+            Окончание
+          </Typography.Text>
+          <Typography.Text strong className={styles.factValue}>
+            {end.format('HH:mm')}
+          </Typography.Text>
+        </div>
+        <div className={styles.factCard}>
+          <Typography.Text className={styles.factLabel}>
+            Длительность
+          </Typography.Text>
+          <Typography.Text strong className={styles.factValue}>
+            <ClockCircleOutlined /> {durationInHours.toFixed(1)} ч.
+          </Typography.Text>
+        </div>
+      </div>
+
+      <div className={styles.bottomRow}>
+        <div className={styles.costCard}>
+          <Typography.Text className={styles.costLabel}>
+            Итоговая стоимость
+          </Typography.Text>
+          <div className={styles.costValue}>
+            <span className={styles.costNumber}>
+              {Number(totalCost).toFixed(2)}
+            </span>
+            <span className={styles.costCurrency}>{PRICE_SYMBOL}</span>
+          </div>
+        </div>
+      </div>
     </Card>
   );
 };

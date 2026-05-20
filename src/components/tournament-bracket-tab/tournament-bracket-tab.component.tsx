@@ -29,8 +29,10 @@ export const TournamentBracketTab: FC<TournamentBracketTabProps> = ({
   canCreateBracket,
   canEditSeeding,
   canConfirmSeeding,
+  canOpenProfile,
   canSetMatchResult,
   currentUserId,
+  onUserClick,
   onBracketChange,
 }) => {
   const [matchResultDraft, setMatchResultDraft] =
@@ -182,6 +184,8 @@ export const TournamentBracketTab: FC<TournamentBracketTabProps> = ({
                 <TournamentBracket
                   rounds={bracket.rounds}
                   currentUserId={currentUserId}
+                  canOpenProfile={canOpenProfile}
+                  onUserClick={onUserClick}
                 />
               )}
             </div>
@@ -194,11 +198,13 @@ export const TournamentBracketTab: FC<TournamentBracketTabProps> = ({
               <TournamentBracket
                 rounds={bracket.rounds}
                 currentUserId={currentUserId}
+                canOpenProfile={canOpenProfile}
                 canSetResult={
                   canSetMatchResult &&
                   tournament.status === TournamentStatus.InProgress &&
                   bracket.status === TournamentBracketStatus.Active
                 }
+                onUserClick={onUserClick}
                 onSetResult={setMatchResultDraft}
               />
             </div>

@@ -9,6 +9,7 @@ import type {
   ReorderBilliardTablePhotosRequestBody,
   SimplifiedBilliardTableResponseBody,
   UpdateBilliardTableRequestBody,
+  UpdateBilliardTablePhotosRequestBody,
   UpdateBilliardTableStatusRequestBody,
 } from '../types/billiard-tables.types';
 import type { RequestOptions } from '../types/request.types';
@@ -115,6 +116,17 @@ export class BilliardTablesService extends BaseService {
       ApiPath.TABLE_PHOTO.replace(':id', id).replace(':photoId', photoId),
       options,
     );
+  }
+
+  public async updateTablePhotos(
+    id: BilliardTableId,
+    data: UpdateBilliardTablePhotosRequestBody,
+    options?: RequestOptions,
+  ): Promise<BilliardTableResponseBody> {
+    return await this.httpClient.put<
+      UpdateBilliardTablePhotosRequestBody,
+      BilliardTableResponseBody
+    >(ApiPath.TABLE_PHOTOS.replace(':id', id), data, options);
   }
 
   public async reorderTablePhotos(

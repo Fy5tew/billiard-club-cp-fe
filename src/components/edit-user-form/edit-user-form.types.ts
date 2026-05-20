@@ -14,6 +14,9 @@ export type EditUserFormMode = EnumValue<typeof EditUserFormMode>;
 export type EditUserFormProps = {
   mode: EditUserFormMode;
   defaultValues: EditUserSchema;
+  formId?: string;
+  hideActions?: boolean;
+  submitText?: string;
   onSubmit: SubmitHandler<EditUserSchema>;
   onCancel: () => void;
 };

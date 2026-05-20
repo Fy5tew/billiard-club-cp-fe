@@ -273,6 +273,9 @@ export const NewsEditor: FC<NewsEditorProps> = ({
     editable: !isDisabled,
     immediatelyRender: false,
     editorProps: {
+      attributes: {
+        class: styles.proseMirror,
+      },
       handleDOMEvents: {
         click: (_view, event) => {
           if (isDisabled || !getAnchorElement(event.target)) {
@@ -355,9 +358,13 @@ export const NewsEditor: FC<NewsEditorProps> = ({
       },
     }) ?? EMPTY_EDITOR_STATE;
 
-  const rootClassName = className
-    ? `${styles.editor} ${className}`
-    : styles.editor;
+  const rootClassName = [
+    styles.editor,
+    isExpanded ? styles.editorExpanded : '',
+    className ?? '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   const runCommand = useCallback(
     (command: () => void) => () => {
@@ -890,7 +897,9 @@ export const NewsEditor: FC<NewsEditorProps> = ({
 
         <div className={styles.viewport}>
           <div className={styles.content}>
-            <EditorContent editor={editor} />
+            <div className={styles.editorContentShell}>
+              <EditorContent editor={editor} />
+            </div>
           </div>
         </div>
       </div>

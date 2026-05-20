@@ -3,6 +3,7 @@ import type { FC } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { useRegister } from '@/api/hooks/auth';
+import { PageHeader } from '@/components/page-header';
 import { RegisterForm, type RegisterSchema } from '@/components/register-form';
 import { AppRoute } from '@/constants/app-route.constants';
 
@@ -22,8 +23,14 @@ export const RegisterPage: FC = () => {
     <Flex vertical align="center" justify="center" flex={1}>
       <Card className={styles.panel}>
         <Spin size="large" spinning={isPending}>
-          <Flex vertical align="center">
-            <Typography.Title level={2}>Регистрация</Typography.Title>
+          <Flex vertical align="center" gap="large">
+            <PageHeader
+              eyebrow="Аутентификация"
+              title="Регистрация"
+              subtitle="Получить доступ к бронированиям и турнирам"
+              align="center"
+              compact
+            />
             <RegisterForm onSubmit={handleSubmit} />
             <Typography.Text>
               Уже есть аккаунт? <Link to={AppRoute.LOGIN}>Войдите</Link>

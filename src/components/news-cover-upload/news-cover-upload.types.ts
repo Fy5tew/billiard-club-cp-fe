@@ -1,11 +1,6 @@
-import type { UploadProps } from 'antd';
-
 export type NewsCoverUploadProps = {
-  coverImageUrl: string | null;
+  value: File | string | null;
   isDisabled?: boolean;
-  isPending?: boolean;
-  onUpload: (file: File) => Promise<unknown>;
-  onDelete: () => Promise<unknown>;
+  onChange: (value: File | null) => void;
+  onDelete: () => void;
 };
-
-export type NewsCoverUploadChangeHandler = NonNullable<UploadProps['onChange']>;

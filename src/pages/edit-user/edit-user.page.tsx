@@ -1,7 +1,8 @@
-import { Card, Spin, Typography } from 'antd';
+import { Button, Card, Flex, Spin } from 'antd';
 import type { FC } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 
+import { useCurrentUser } from '@/api/hooks/users/current-user.query';
 import { useDeleteUserPhotoById } from '@/api/hooks/users/delete-user-photo-by-id.mutation';
 import { useUpdateUserById } from '@/api/hooks/users/update-user-by-id.mutation';
 import { useUpdateUserPhotoById } from '@/api/hooks/users/update-user-photo-by-id.mutation';
@@ -12,6 +13,7 @@ import {
   type EditUserSchema,
 } from '@/components/edit-user-form';
 import { Loader } from '@/components/loader';
+import { PageHeader } from '@/components/page-header';
 import { AppRoute } from '@/constants/app-route.constants';
 
 import styles from './edit-user.styles.module.scss';
@@ -19,6 +21,8 @@ import styles from './edit-user.styles.module.scss';
 export const EditUserPage: FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+  const { data: currentUser, isPending: isPendingCurrentUser } =
+    useCurrentUser();
   const { data: user, isLoading, isError } = useUserById(id ?? '');
 
   const { mutateAsync: updateUser, isPending: isUpdatingData } =
@@ -53,31 +57,67 @@ export const EditUserPage: FC = () => {
     void navigate(AppRoute.USER.replace(':id', user?.id ?? ''));
   };
 
-  if (isLoading) {
+  if (isLoading || isPendingCurrentUser) {
     return <Loader />;
   }
 
   if (isError) {
-    return <h1>Something went wrong</h1>;
+    return <h1>Не удалось загрузить данные пользователя</h1>;
   }
 
   if (!user) {
     return <Navigate to={AppRoute.NOT_FOUND} />;
   }
 
+  if (currentUser?.id === user.id) {
+    return <Navigate to={AppRoute.EDIT_PROFILE} replace />;
+  }
+
   return (
-    <Card className={styles.panel}>
-      <Typography.Title level={2}>Редактирование профиля</Typography.Title>
-      <Spin spinning={isUpdating}>
-        <div className={styles.formWrapper}>
-          <EditUserForm
-            mode={EditUserFormMode.EditUser}
-            defaultValues={user}
-            onSubmit={handleSubmit}
-            onCancel={handleCancel}
+    <div className={styles.page}>
+      <Card className={styles.panel} classNames={{ body: styles.panelBody }}>
+        <Flex vertical gap="large" className={styles.content}>
+          <PageHeader
+            eyebrow="Пользователи"
+            title="Редактирование пользователя"
+            subtitle="Изменение контактов, фото и роли пользователя"
+            actions={
+              <>
+                <Button
+                  danger
+                  type="default"
+                  htmlType="button"
+                  onClick={handleCancel}
+                  className={styles.cancelButton}
+                >
+                  Отменить
+                </Button>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  form="editUserForm"
+                  className={styles.submitButton}
+                >
+                  Сохранить
+                </Button>
+              </>
+            }
           />
-        </div>
-      </Spin>
-    </Card>
+
+          <Spin spinning={isUpdating} wrapperClassName={styles.spinWrapper}>
+            <div className={styles.formWrapper}>
+              <EditUserForm
+                formId="editUserForm"
+                hideActions
+                mode={EditUserFormMode.EditUser}
+                defaultValues={user}
+                onSubmit={handleSubmit}
+                onCancel={handleCancel}
+              />
+            </div>
+          </Spin>
+        </Flex>
+      </Card>
+    </div>
   );
 };

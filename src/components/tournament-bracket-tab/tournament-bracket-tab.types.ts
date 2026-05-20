@@ -8,8 +8,10 @@ export type TournamentBracketTabProps = {
   canCreateBracket: boolean;
   canEditSeeding: boolean;
   canConfirmSeeding: boolean;
+  canOpenProfile?: boolean;
   canSetMatchResult: boolean;
   currentUserId?: string | null;
+  onUserClick?: (user: NonNullable<TournamentMatchDto['participantA']>) => void;
   onBracketChange?: () => void;
 };
 

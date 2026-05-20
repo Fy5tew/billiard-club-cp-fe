@@ -1,8 +1,5 @@
 import type { BilliardTablesQueryParams } from '@/api/types/billiard-tables.types';
-import {
-  BilliardTableStatus,
-  BilliardTableType,
-} from '@/api/types/billiard-tables.types';
+import { BilliardTableStatus } from '@/api/types/billiard-tables.types';
 import { normalizeNumericRange } from '@/utils/numeric-range-filter.util';
 import {
   getOptionalEnumSearchParam,
@@ -47,11 +44,6 @@ export const getBilliardTablesFiltersFromSearchParams = (
   return {
     status,
     search: getOptionalStringSearchParam(searchParams, 'search'),
-    type: getOptionalEnumSearchParam(
-      searchParams,
-      'type',
-      Object.values(BilliardTableType),
-    ),
     minHourlyPrice,
     maxHourlyPrice,
   };
@@ -64,7 +56,6 @@ export const mapBilliardTablesFiltersToSearchParams = (
 
   searchParams.set('status', filters.status);
   setOptionalSearchParam(searchParams, 'search', filters.search);
-  setOptionalSearchParam(searchParams, 'type', filters.type);
   setOptionalSearchParam(
     searchParams,
     'minHourlyPrice',
@@ -85,7 +76,6 @@ export const mapBilliardTablesFiltersToQueryParams = (
   return {
     status: filters.status,
     search: filters.search,
-    type: filters.type,
     minHourlyPrice: filters.minHourlyPrice,
     maxHourlyPrice: filters.maxHourlyPrice,
   };
@@ -96,7 +86,6 @@ export const hasBilliardTablesAdditionalFilters = (
 ): boolean => {
   return Boolean(
     filters.search ||
-      filters.type ||
       filters.minHourlyPrice !== undefined ||
       filters.maxHourlyPrice !== undefined,
   );

@@ -1,4 +1,4 @@
-import { DatePicker, InputNumber, Select, Typography } from 'antd';
+import { Checkbox, DatePicker, InputNumber, Select, Typography } from 'antd';
 import type { FC } from 'react';
 
 import type { SimplifiedBilliardTableResponseBody } from '@/api/types/billiard-tables.types';
@@ -21,6 +21,7 @@ type BookingsFiltersProps = {
   onCreatedDateRangeChange: (
     value?: BookingsFiltersState['createdDateRange'],
   ) => void;
+  onIncludeOutdatedChange: (value: boolean) => void;
   onMinTotalCostChange: (value?: number) => void;
   onMaxTotalCostChange: (value?: number) => void;
 };
@@ -33,6 +34,7 @@ export const BookingsFilters: FC<BookingsFiltersProps> = ({
   onUserChange,
   onBookingDateRangeChange,
   onCreatedDateRangeChange,
+  onIncludeOutdatedChange,
   onMinTotalCostChange,
   onMaxTotalCostChange,
 }) => {
@@ -135,6 +137,14 @@ export const BookingsFilters: FC<BookingsFiltersProps> = ({
           />
         </div>
       </div>
+      <label className={styles.field}>
+        <Checkbox
+          checked={filters.includeOutdated}
+          onChange={(event) => onIncludeOutdatedChange(event.target.checked)}
+        >
+          Показывать просроченные
+        </Checkbox>
+      </label>
     </section>
   );
 };

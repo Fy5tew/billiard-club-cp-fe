@@ -1,56 +1,70 @@
-import {
-  ClockCircleTwoTone,
-  DollarTwoTone,
-  InfoCircleTwoTone,
-  TagTwoTone,
-  CalendarTwoTone,
-  FileTextTwoTone,
-  UserOutlined,
-  ExclamationCircleFilled,
-  CreditCardOutlined,
-  LockOutlined,
-  CalendarOutlined,
-} from '@ant-design/icons';
-import {
-  Card,
-  Flex,
-  Space,
-  Tag,
-  theme,
-  Typography,
-  Avatar,
-  Divider,
-  Button,
-  Spin,
-  Modal,
-  message,
-  Col,
-  Row,
-  Input,
-  Alert,
-} from 'antd';
+import { ExclamationCircleFilled, TagOutlined } from '@ant-design/icons';
+import { Button, Card, Flex, Modal, Spin, Tag, Typography } from 'antd';
 import dayjs from 'dayjs';
-import { useState, type FC } from 'react';
+import type { FC } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 
 import { useBookingById } from '@/api/hooks/bookings/booking-by-id.query';
 import { useCurrentUser } from '@/api/hooks/users/current-user.query';
 import { BookingStatus } from '@/api/types/booking.types';
 import { DetailPanelSkeleton } from '@/components/content-skeletons';
+import { PageHeader } from '@/components/page-header';
+import { UserAvatar } from '@/components/user-avatar';
 import { AppRoute } from '@/constants/app-route.constants';
 import { PRICE_SYMBOL } from '@/constants/content.constants';
+import { billiardTableStatusToColor } from '@/utils/billiard-table-status-to-color.util';
+import { billiardTableStatusToText } from '@/utils/billiard-table-status-to-text.util';
+import { billiardTableTypeToText } from '@/utils/billiard-table-type-to-text.util';
 import { bookingStatusToColor } from '@/utils/booking-status-to-color.util';
 import { bookingStatusToText } from '@/utils/booking-status-to-text.util';
+import { formatPriceValue } from '@/utils/format-price.util';
 import { isOutdatedBooking } from '@/utils/is-outdated-booking.util';
 
 import { useBookingActions } from './booking-actions.hook';
 import { useBookingPermissions } from './booking-permissions.hook';
 import styles from './booking.styles.module.scss';
 
+const formatBookingDuration = (durationMinutes: number): string => {
+  const hours = Math.floor(durationMinutes / 60);
+  const minutes = durationMinutes % 60;
+  const parts: string[] = [];
+
+  if (hours > 0) {
+    parts.push(`${hours} ч`);
+  }
+
+  if (minutes > 0) {
+    parts.push(`${minutes} мин`);
+  }
+
+  return parts.join(' ') || '0 мин';
+};
+
+type DetailItemProps = {
+  label: string;
+  value: string;
+};
+
+const DetailItem: FC<DetailItemProps> = ({ label, value }) => {
+  return (
+    <div className={styles.detailItem}>
+      <Typography.Text className={styles.detailLabel}>{label}</Typography.Text>
+      <Typography.Text className={styles.detailValue}>{value}</Typography.Text>
+    </div>
+  );
+};
+
+const getBookingEyebrow = (isSelfBooking: boolean) =>
+  isSelfBooking ? 'История операций' : 'Операции';
+
+const getBookingSubtitle = (isSelfBooking: boolean) =>
+  isSelfBooking
+    ? 'Время, стол и статус вашего бронирования'
+    : 'Время, стол, клиент и статус бронирования';
+
 export const BookingPage: FC = () => {
   const navigate = useNavigate();
   const { id } = useParams();
-  const { token } = theme.useToken();
 
   const { data: currentUser } = useCurrentUser();
   const { data: booking, isPending } = useBookingById(id ?? '');
@@ -59,7 +73,6 @@ export const BookingPage: FC = () => {
     canCancelBooking,
     canConfirmBooking,
     canRejectBooking,
-    canPayBooking,
     canPayBookingManual,
   } = useBookingPermissions(booking);
 
@@ -68,16 +81,8 @@ export const BookingPage: FC = () => {
     cancelBooking,
     confirmBooking,
     rejectBooking,
-    payBooking,
     payBookingManual,
   } = useBookingActions(booking?.id ?? '');
-
-  const [isPaymentModalVisible, setIsPaymentModalVisible] = useState(false);
-  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
-
-  const [cardNumber, setCardNumber] = useState('');
-  const [expiry, setExpiry] = useState('');
-  const [cvc, setCvc] = useState('');
 
   if (isPending) {
     return (
@@ -96,48 +101,26 @@ export const BookingPage: FC = () => {
       </Card>
     );
   }
-  if (!booking) return <Navigate to={AppRoute.NOT_FOUND} />;
+
+  if (!booking) {
+    return <Navigate to={AppRoute.NOT_FOUND} />;
+  }
 
   const { user, billiardTable, startTime, endTime, totalCost } = booking;
   const isSelfBooking = !!currentUser && !!user && currentUser.id === user.id;
 
   const start = dayjs(startTime).utc();
   const end = dayjs(endTime).utc();
+  const durationMinutes = end.diff(start, 'minute');
+  const formattedTotalCost = formatPriceValue(totalCost);
+  const formattedHourlyPrice = formatPriceValue(billiardTable?.hourlyPrice);
 
   const isOutdated = isOutdatedBooking(booking);
   const status = isOutdated ? BookingStatus.Outdated : booking.status;
-
   const isApproved =
     status === BookingStatus.Confirmed || status === BookingStatus.Paid;
 
-  const showPaymentModal = () => setIsPaymentModalVisible(true);
-  const hidePaymentModal = () => {
-    if (!isProcessingPayment) {
-      setIsPaymentModalVisible(false);
-      setCardNumber('');
-      setExpiry('');
-      setCvc('');
-    }
-  };
-
-  const handleFakePayment = async () => {
-    setIsProcessingPayment(true);
-
-    setTimeout(async () => {
-      try {
-        await payBooking();
-        message.success('Оплата прошла успешно!');
-        setIsPaymentModalVisible(false);
-        setCardNumber('');
-        setExpiry('');
-        setCvc('');
-      } catch {
-        message.error('Ошибка при проведении транзакции');
-      } finally {
-        setIsProcessingPayment(false);
-      }
-    }, 2000);
-  };
+  const tablePhotoUrl = billiardTable?.photos?.[0]?.photoUrl ?? null;
 
   const handleUserClick = () => {
     if (user?.id) {
@@ -145,315 +128,286 @@ export const BookingPage: FC = () => {
     }
   };
 
-  const handleCardNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value.replace(/\D/g, '');
-    const formattedValue = value
-      .replace(/(\d{4})(?=\d)/g, '$1 ')
-      .substring(0, 19);
-    setCardNumber(formattedValue);
-  };
-
-  const handleExpiryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    let value = e.target.value.replace(/\D/g, '');
-    if (value.length > 2) {
-      value = value.substring(0, 2) + '/' + value.substring(2, 4);
+  const handleOpenTable = () => {
+    if (billiardTable?.id) {
+      void navigate(AppRoute.BILLIARD_TABLE.replace(':id', billiardTable.id));
     }
-    setExpiry(value.substring(0, 5));
   };
 
-  const handleCvcChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value.replace(/\D/g, '').substring(0, 3);
-    setCvc(value);
-  };
-
-  const handleCancelBooking = async () => {
-    const handleOk = async () => {
-      await cancelBooking();
-    };
-
+  const handleCancelBooking = () => {
     Modal.confirm({
-      title: 'Вы уверены, что хотите отменить боронирование?',
+      title: 'Вы уверены, что хотите отменить бронирование?',
       content: 'Это действие невозможно отменить',
       icon: <ExclamationCircleFilled />,
       okType: 'danger',
       okText: 'Отменить',
       cancelText: 'Назад',
-      onOk: handleOk,
+      onOk: () => cancelBooking(),
     });
   };
 
-  const handleConfirmBooking = async () => {
-    const handleOk = async () => {
-      await confirmBooking();
-    };
-
+  const handleConfirmBooking = () => {
     Modal.confirm({
-      title: 'Вы уверены, что хотите подтвердить боронирование?',
+      title: 'Вы уверены, что хотите подтвердить бронирование?',
       content: 'Это действие можно будет отменить в будущем',
       icon: <ExclamationCircleFilled />,
       okType: 'danger',
       okText: 'Подтвердить',
       cancelText: 'Назад',
-      onOk: handleOk,
+      onOk: () => confirmBooking(),
     });
   };
 
-  const handleRejectBooking = async () => {
-    const handleOk = async () => {
-      await rejectBooking();
-    };
-
+  const handleRejectBooking = () => {
     Modal.confirm({
-      title: 'Вы уверены, что хотите отклонить боронирование?',
+      title: 'Вы уверены, что хотите отклонить бронирование?',
       content: 'Это действие невозможно отменить',
       icon: <ExclamationCircleFilled />,
       okType: 'danger',
       okText: 'Отклонить',
       cancelText: 'Назад',
-      onOk: handleOk,
+      onOk: () => rejectBooking(),
     });
   };
 
-  const handlePayBooking = async () => {
-    showPaymentModal();
-  };
-
-  const handlePayBookingManual = async () => {
-    const handleOk = async () => {
-      await payBookingManual();
-    };
-
+  const handlePayBookingManual = () => {
     Modal.confirm({
-      title: 'Вы уверены, что хотите подтвердить оплату боронирования?',
+      title: 'Вы уверены, что хотите подтвердить оплату бронирования?',
       content: 'Это действие невозможно отменить',
       icon: <ExclamationCircleFilled />,
       okType: 'danger',
       okText: 'Подтвердить',
       cancelText: 'Назад',
-      onOk: handleOk,
+      onOk: () => payBookingManual(),
     });
   };
 
-  const isPaymentDisabled =
-    cardNumber.length < 19 || expiry.length < 5 || cvc.length < 3;
-
   return (
-    <>
-      <Card className={styles.panel}>
-        <Spin size="large" spinning={isActionRunning}>
-          <Flex vertical gap="large">
-            <Flex justify="space-between" align="center">
-              <Space align="center">
-                <Typography.Title level={2} style={{ margin: 0 }}>
-                  Детали бронирования
-                </Typography.Title>
-              </Space>
+    <Card
+      className={styles.panel}
+      styles={{
+        body: {
+          height: '100%',
+          overflowY: 'auto',
+          display: 'flex',
+          flexDirection: 'column',
+        },
+      }}
+    >
+      <Spin size="large" spinning={isActionRunning}>
+        <Flex vertical gap="large" className={styles.content}>
+          <PageHeader
+            eyebrow={getBookingEyebrow(isSelfBooking)}
+            title="Детали бронирования"
+            subtitle={getBookingSubtitle(isSelfBooking)}
+            actions={
               <Tag
+                className={styles.statusTag}
                 color={bookingStatusToColor(status)}
-                style={{ fontSize: '14px', padding: '4px 12px' }}
               >
                 {bookingStatusToText(status)}
               </Tag>
-            </Flex>
-            <Divider style={{ margin: 0 }} />
-            <Flex align="center" gap="middle">
-              <Avatar
-                size={64}
-                src={user?.photoUrl}
-                icon={<UserOutlined />}
-                style={{ cursor: user ? 'pointer' : 'default' }}
-                onClick={handleUserClick}
-              />
-              <Flex vertical>
-                <Typography.Text type="secondary">
-                  Забронировал(а):
-                </Typography.Text>
-                {user ? (
-                  <Typography.Link
-                    style={{
-                      fontSize: token.fontSizeHeading4,
-                      fontWeight: 'bold',
-                      color: 'inherit',
-                    }}
-                    onClick={handleUserClick}
+            }
+          />
+
+          <div className={styles.heroGrid}>
+            <Card className={styles.summaryCard}>
+              <Flex vertical gap="large" className={styles.summaryContent}>
+                <div className={styles.summaryTop}>
+                  <div>
+                    <Typography.Text className={styles.sectionEyebrow}>
+                      Бронирование
+                    </Typography.Text>
+                    <Typography.Title level={3} className={styles.sectionTitle}>
+                      {billiardTable?.title ?? 'Информация о столе недоступна'}
+                    </Typography.Title>
+                  </div>
+
+                  <div className={styles.pricePanel}>
+                    <Typography.Text className={styles.priceLabel}>
+                      Стоимость
+                    </Typography.Text>
+                    <Flex align="baseline" gap={8}>
+                      <Typography.Text className={styles.priceValue}>
+                        {formattedTotalCost}
+                      </Typography.Text>
+                      <Typography.Text className={styles.priceCurrency}>
+                        {PRICE_SYMBOL}
+                      </Typography.Text>
+                    </Flex>
+                  </div>
+                </div>
+
+                <div className={styles.detailsGrid}>
+                  <DetailItem label="Дата" value={start.format('DD.MM.YYYY')} />
+                  <DetailItem
+                    label="Время"
+                    value={`${start.format('HH:mm')} - ${end.format('HH:mm')}`}
+                  />
+                  <DetailItem
+                    label="Длительность"
+                    value={formatBookingDuration(durationMinutes)}
+                  />
+                  <DetailItem
+                    label="Создано"
+                    value={dayjs(booking.createdAt)
+                      .utc()
+                      .format('DD.MM.YYYY HH:mm')}
+                  />
+                </div>
+
+                {!isSelfBooking && (
+                  <Card
+                    size="small"
+                    className={`${styles.userCard} ${user?.id ? styles.userCardInteractive : ''}`}
+                    onClick={user?.id ? handleUserClick : undefined}
                   >
-                    {user.name} {user.surname}
-                  </Typography.Link>
-                ) : (
-                  <Typography.Title level={4} style={{ margin: 0 }}>
-                    Неизвестный клиент
-                  </Typography.Title>
+                    <Flex align="center" gap="middle">
+                      <UserAvatar
+                        size={64}
+                        src={user?.photoUrl}
+                        name={user?.name}
+                        surname={user?.surname}
+                      />
+
+                      <Flex vertical className={styles.userMeta}>
+                        <Typography.Text className={styles.sectionEyebrow}>
+                          Клиент
+                        </Typography.Text>
+                        {user ? (
+                          <Typography.Text className={styles.userName}>
+                            {user.name} {user.surname}
+                          </Typography.Text>
+                        ) : (
+                          <Typography.Title
+                            level={4}
+                            className={styles.userNameFallback}
+                          >
+                            Неизвестный клиент
+                          </Typography.Title>
+                        )}
+                        <Typography.Text type="secondary">
+                          {user?.email ?? 'Email недоступен'}
+                        </Typography.Text>
+                      </Flex>
+                    </Flex>
+                  </Card>
                 )}
-                <Typography.Text type="secondary">
-                  {user?.email}
-                </Typography.Text>
+
+                <div className={styles.summaryBottom}>
+                  {isSelfBooking && isApproved && (
+                    <div className={styles.noticeInline}>
+                      <Typography.Text className={styles.noticeText}>
+                        Приходите за 5-10 минут до начала бронирования.
+                      </Typography.Text>
+                    </div>
+                  )}
+
+                  {!isOutdated && (
+                    <Flex gap="small" wrap className={styles.actions}>
+                      {canCancelBooking && (
+                        <Button
+                          className={styles.actionButtonDanger}
+                          onClick={handleCancelBooking}
+                        >
+                          Отменить бронирование
+                        </Button>
+                      )}
+                      {canConfirmBooking && (
+                        <Button
+                          className={styles.actionButtonPrimary}
+                          onClick={handleConfirmBooking}
+                        >
+                          Подтвердить бронирование
+                        </Button>
+                      )}
+                      {canRejectBooking && (
+                        <Button
+                          className={styles.actionButtonDanger}
+                          onClick={handleRejectBooking}
+                        >
+                          Отклонить бронирование
+                        </Button>
+                      )}
+                      {canPayBookingManual && (
+                        <Button
+                          className={styles.actionButtonSuccess}
+                          onClick={handlePayBookingManual}
+                        >
+                          Отметить оплату
+                        </Button>
+                      )}
+                    </Flex>
+                  )}
+                </div>
               </Flex>
-            </Flex>
-            <Flex vertical gap="middle">
-              <Space align="center">
-                <TagTwoTone />
-                <Typography.Text strong>ID брони:</Typography.Text>
-                <Typography.Text code copyable>
-                  {id}
-                </Typography.Text>
-              </Space>
-              <Space align="center">
-                <CalendarTwoTone />
-                <Typography.Text strong>Дата:</Typography.Text>
-                <Typography.Text>{start.format('DD.MM.YYYY')}</Typography.Text>
-              </Space>
-              <Space align="center">
-                <ClockCircleTwoTone />
-                <Typography.Text strong>Время:</Typography.Text>
-                <Typography.Text>
-                  {start.format('HH:mm')} — {end.format('HH:mm')}
-                  <Typography.Text type="secondary" style={{ marginLeft: 8 }}>
-                    ({end.diff(start, 'minute')} мин.)
+            </Card>
+
+            <Card
+              hoverable
+              className={styles.tableCard}
+              onClick={handleOpenTable}
+            >
+              <Flex vertical gap="middle" className={styles.tableContent}>
+                <div className={styles.tableMedia}>
+                  {tablePhotoUrl ? (
+                    <img
+                      src={tablePhotoUrl}
+                      alt={billiardTable?.title ?? 'Стол'}
+                      className={styles.tableImage}
+                    />
+                  ) : (
+                    <div className={styles.tablePlaceholder}>
+                      <TagOutlined className={styles.tablePlaceholderIcon} />
+                      <Typography.Text className={styles.tablePlaceholderText}>
+                        Фото стола пока нет
+                      </Typography.Text>
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <Typography.Text className={styles.sectionEyebrow}>
+                    Стол
                   </Typography.Text>
-                </Typography.Text>
-              </Space>
-              <Space align="center">
-                <FileTextTwoTone />
-                <Typography.Text strong>Стол:</Typography.Text>
-                <Typography.Link
-                  onClick={() =>
-                    navigate(
-                      AppRoute.BILLIARD_TABLE.replace(
-                        ':id',
-                        billiardTable?.id || '',
-                      ),
-                    )
-                  }
-                >
-                  {billiardTable?.title || 'Информация о столе недоступна'}
-                </Typography.Link>
-              </Space>
-              <Space align="center">
-                <DollarTwoTone />
-                <Typography.Text strong>Итого к оплате:</Typography.Text>
-                <Typography.Text
-                  style={{ fontSize: '18px', fontWeight: 'bold' }}
-                >
-                  {totalCost} {PRICE_SYMBOL}
-                </Typography.Text>
-              </Space>
-            </Flex>
-            {isSelfBooking && isApproved && (
-              <Card
-                size="small"
-                style={{ backgroundColor: token.colorFillAlter }}
-              >
-                <Space>
-                  <InfoCircleTwoTone />
-                  <Typography.Text type="secondary">
-                    Приходите за 5-10 минут до начала бронирования.
-                  </Typography.Text>
-                </Space>
-              </Card>
-            )}
-            {!isOutdated && (
-              <Space>
-                {canCancelBooking && (
-                  <Button danger onClick={handleCancelBooking}>
-                    Отменить бронирование
-                  </Button>
+                  <Typography.Title level={4} className={styles.tableTitle}>
+                    {billiardTable?.title ?? 'Информация о столе недоступна'}
+                  </Typography.Title>
+                </div>
+
+                {billiardTable && (
+                  <Flex wrap gap="small">
+                    <Tag className={styles.tableMetaTag} color="blue">
+                      {billiardTableTypeToText(billiardTable.type)}
+                    </Tag>
+                    <Tag
+                      className={styles.tableMetaTag}
+                      color={billiardTableStatusToColor(billiardTable.status)}
+                    >
+                      {billiardTableStatusToText(billiardTable.status)}
+                    </Tag>
+                  </Flex>
                 )}
-                {canPayBooking && (
-                  <Button
-                    color="green"
-                    variant="outlined"
-                    onClick={handlePayBooking}
-                  >
-                    Оплатить бронирование
-                  </Button>
-                )}
-                {canConfirmBooking && (
-                  <Button
-                    color="green"
-                    variant="outlined"
-                    onClick={handleConfirmBooking}
-                  >
-                    Подтвердить бронирование
-                  </Button>
-                )}
-                {canRejectBooking && (
-                  <Button danger onClick={handleRejectBooking}>
-                    Отклонить бронирование
-                  </Button>
-                )}
-                {canPayBookingManual && (
-                  <Button
-                    color="green"
-                    variant="solid"
-                    onClick={handlePayBookingManual}
-                  >
-                    Отметить оплату
-                  </Button>
-                )}
-              </Space>
-            )}
-          </Flex>
-        </Spin>
-      </Card>
-      <Modal
-        title={
-          <Space>
-            <CreditCardOutlined style={{ color: token.colorPrimary }} />
-            <span>Оплата бронирования</span>
-          </Space>
-        }
-        open={isPaymentModalVisible}
-        onOk={handleFakePayment}
-        onCancel={hidePaymentModal}
-        confirmLoading={isProcessingPayment}
-        okText={isProcessingPayment ? 'Проверка...' : 'Оплатить'}
-        cancelText="Отмена"
-        maskClosable={!isProcessingPayment}
-        closable={!isProcessingPayment}
-        okButtonProps={{ disabled: isPaymentDisabled }}
-      >
-        <Flex vertical gap="middle" style={{ marginTop: 16 }}>
-          <Alert
-            message={`К оплате: ${totalCost} ${PRICE_SYMBOL}`}
-            type="info"
-            showIcon
-          />
-          <Typography.Text type="secondary">
-            Введите данные карты:
-          </Typography.Text>
-          <Input
-            prefix={<CreditCardOutlined />}
-            placeholder="0000 0000 0000 0000"
-            disabled={isProcessingPayment}
-            value={cardNumber}
-            onChange={handleCardNumberChange}
-            autoComplete="off"
-          />
-          <Row>
-            <Col span={12}>
-              <Input
-                prefix={<CalendarOutlined />}
-                placeholder="ММ/ГГ"
-                disabled={isProcessingPayment}
-                value={expiry}
-                onChange={handleExpiryChange}
-                autoComplete="off"
-              />
-            </Col>
-            <Col span={11} offset={1}>
-              <Input.Password
-                prefix={<LockOutlined />}
-                placeholder="CVC"
-                maxLength={3}
-                disabled={isProcessingPayment}
-                value={cvc}
-                onChange={handleCvcChange}
-                autoComplete="off"
-              />
-            </Col>
-          </Row>
+
+                <div className={styles.tableFactsGrid}>
+                  <DetailItem
+                    label="Цена за час"
+                    value={
+                      billiardTable
+                        ? `${formattedHourlyPrice} ${PRICE_SYMBOL}`
+                        : 'Недоступно'
+                    }
+                  />
+                </div>
+
+                <Typography.Paragraph className={styles.tableDescription}>
+                  {billiardTable?.description || 'Описание стола не указано'}
+                </Typography.Paragraph>
+              </Flex>
+            </Card>
+          </div>
         </Flex>
-      </Modal>
-    </>
+      </Spin>
+    </Card>
   );
 };

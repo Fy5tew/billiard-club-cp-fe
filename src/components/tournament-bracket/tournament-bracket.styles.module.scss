@@ -41,8 +41,10 @@
   max-width: 100%;
   min-width: 0;
   min-height: 0;
-  overflow: auto;
-  padding-right: 8px;
+  overflow-x: auto;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 0 12px 12px;
 }
 
 .track {
@@ -50,7 +52,10 @@
   display: flex;
   flex-direction: column;
   align-self: flex-start;
-  min-width: 100%;
+  min-width: max-content;
+  width: max-content;
+  padding-right: 12px;
+  box-sizing: border-box;
 }
 
 .connectors {
@@ -76,7 +81,6 @@
   display: grid;
   align-items: end;
   gap: 16px;
-  min-width: 100%;
   width: max-content;
   flex: 0 0 auto;
   padding: 4px 8px 12px 0;
@@ -97,8 +101,7 @@
 
 .board {
   position: relative;
-  width: 100%;
-  min-width: 0;
+  min-width: max-content;
   margin-top: 12px;
   padding-bottom: 8px;
 }
@@ -114,12 +117,13 @@
   position: absolute;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   box-sizing: border-box;
   border: 1px solid rgb(240, 240, 240);
-  border-radius: 8px;
-  padding: 12px;
+  border-radius: 16px;
+  padding: 14px;
   background: #fff;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04);
 }
 
 .currentUserMatchCard {
@@ -159,7 +163,43 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+}
+
+.slotMain {
+  min-width: 0;
+}
+
+.participantButton,
+.participantStatic {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.participantButton {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.participantButton:hover .participantText {
+  color: #1677ff;
+}
+
+.participantAvatar {
+  flex-shrink: 0;
+}
+
+.participantInfo {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
 }
 
 .winnerScore {
@@ -181,6 +221,16 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.statusTag {
+  margin-inline-end: 0;
+  padding-inline: 12px;
+  border-radius: 999px;
+}
+
+.scoreValue {
+  white-space: nowrap;
 }
 
 .actionArea {

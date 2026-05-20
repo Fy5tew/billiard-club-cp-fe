@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router';
 
 import { useActivate } from '@/api/hooks/auth/activate.mutation';
 import { Loader } from '@/components/loader';
+import { PageHeader } from '@/components/page-header';
 import { AppRoute } from '@/constants/app-route.constants';
 
 import styles from './activation.styles.module.scss';
@@ -33,12 +34,16 @@ export const ActivationPage: FC = () => {
           vertical
           align="center"
           justify="center"
+          gap="large"
           flex={1}
         >
-          <Typography.Title level={2}>Активация аккаунта</Typography.Title>
-          <Typography.Paragraph>
-            Возникли проблемы с активацией аккаунта.
-          </Typography.Paragraph>
+          <PageHeader
+            eyebrow="Аутентификация"
+            title="Активация аккаунта"
+            subtitle="Возникли проблемы с активацией аккаунта"
+            align="center"
+            compact
+          />
           <Typography.Paragraph>
             Попробуйте перейти по ссылке из письма снова.
           </Typography.Paragraph>
@@ -54,12 +59,16 @@ export const ActivationPage: FC = () => {
         vertical
         align="center"
         justify="center"
+        gap="large"
         flex={1}
       >
-        <Typography.Title level={2}>Активация аккаунта</Typography.Title>
-        <Typography.Paragraph>
-          Ваш аккаунт упешно активирован!
-        </Typography.Paragraph>
+        <PageHeader
+          eyebrow="Аутентификация"
+          title="Активация аккаунта"
+          subtitle="Аккаунт подтвержден и готов к входу"
+          align="center"
+          compact
+        />
         <Typography.Paragraph>
           Теперь вы можете войти в систему на{' '}
           <Link to={AppRoute.LOGIN}>странице входа</Link>

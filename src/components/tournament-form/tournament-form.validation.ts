@@ -1,6 +1,10 @@
 import dayjs, { type Dayjs } from 'dayjs';
 import z from 'zod';
 
+const MIN_PARTICIPANTS = 2;
+const MAX_PARTICIPANTS = 128;
+const MAX_ENTRY_FEE = 1000;
+
 const requiredDate = z.custom<Dayjs>((value) => dayjs.isDayjs(value), {
   message: 'Это поле обязательно',
 });
@@ -21,10 +25,21 @@ export const tournamentFormSchema = z
     maxParticipants: z
       .number('Введите число')
       .int('Введите целое число')
-      .gt(0, 'Количество участников должно быть больше 0'),
+      .gte(
+        MIN_PARTICIPANTS,
+        `Количество участников должно быть не меньше ${MIN_PARTICIPANTS}`,
+      )
+      .lte(
+        MAX_PARTICIPANTS,
+        `Количество участников должно быть не больше ${MAX_PARTICIPANTS}`,
+      ),
     entryFee: z
       .number('Введите число')
-      .gte(0, 'Взнос не может быть отрицательным'),
+      .gte(0, 'Взнос не может быть отрицательным')
+      .lte(
+        MAX_ENTRY_FEE,
+        `Взнос не может быть больше ${MAX_ENTRY_FEE} ${'BYN'}`,
+      ),
     format: z
       .string()
       .max(255, 'Формат должен быть не длиннее 255 символов')

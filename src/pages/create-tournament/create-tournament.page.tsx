@@ -1,9 +1,10 @@
-﻿import { Card, Spin, Typography, notification } from 'antd';
+import { Button, Card, Spin, notification } from 'antd';
 import type { AxiosError } from 'axios';
 import type { FC } from 'react';
 import { useNavigate } from 'react-router';
 
 import { useCreateTournament } from '@/api/hooks/tournaments/create-tournament.mutation';
+import { PageHeader } from '@/components/page-header';
 import {
   TournamentForm,
   TournamentFormMode,
@@ -33,16 +34,54 @@ export const CreateTournamentPage: FC = () => {
     }
   };
 
+  const handleCancel = () => {
+    void navigate(AppRoute.TOURNAMENTS);
+  };
+
   return (
-    <Card className={styles.panel} styles={{ body: { width: '100%' } }}>
-      <Typography.Title level={2}>Создание турнира</Typography.Title>
-      <Spin spinning={isPending}>
-        <TournamentForm
-          mode={TournamentFormMode.Create}
-          onSubmit={handleSubmit}
-          onCancel={() => navigate(AppRoute.TOURNAMENTS)}
-        />
-      </Spin>
-    </Card>
+    <div className={styles.page}>
+      <Card className={styles.panel} classNames={{ body: styles.panelBody }}>
+        <div className={styles.content}>
+          <PageHeader
+            eyebrow="События"
+            title="Создание турнира"
+            subtitle="Параметры, правила и сроки нового турнира"
+            actions={
+              <>
+                <Button
+                  danger
+                  type="default"
+                  htmlType="button"
+                  onClick={handleCancel}
+                  className={styles.cancelButton}
+                >
+                  Отменить
+                </Button>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  form="tournamentForm"
+                  className={styles.submitButton}
+                >
+                  Сохранить
+                </Button>
+              </>
+            }
+          />
+
+          <Spin spinning={isPending} className={styles.spinWrapper}>
+            <div className={styles.formWrapper}>
+              <TournamentForm
+                formId="tournamentForm"
+                hideActions
+                mode={TournamentFormMode.Create}
+                onSubmit={handleSubmit}
+                onCancel={handleCancel}
+              />
+            </div>
+          </Spin>
+        </div>
+      </Card>
+    </div>
   );
 };

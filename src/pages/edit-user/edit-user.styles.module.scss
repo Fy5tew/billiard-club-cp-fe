@@ -1,7 +1,133 @@
-.panel {
+.page {
+  display: flex;
   flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.panelBody {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.headerRow {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: nowrap;
+}
+
+.headerBlock {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.eyebrow {
+  color: rgb(140, 140, 140);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 0 !important;
+}
+
+.subtitle {
+  max-width: 720px;
+  margin: 0 !important;
+  color: rgb(140, 140, 140);
+}
+
+.actions {
+  display: flex;
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.submitButton,
+.cancelButton {
+  height: 42px;
+  min-width: 136px;
+  padding-inline: 18px;
+  border-radius: 12px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.cancelButton {
+  border-color: rgb(255, 77, 79);
+  color: rgb(255, 77, 79);
+  background: rgb(255, 241, 240);
+}
+
+.cancelButton:hover {
+  border-color: rgb(255, 120, 117) !important;
+  color: rgb(255, 120, 117) !important;
+  background: rgb(255, 242, 240) !important;
+}
+
+.spinWrapper {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+
+  :global(.ant-spin-nested-loading) {
+    min-height: 100%;
+  }
+
+  :global(.ant-spin-container) {
+    min-height: 100%;
+  }
 }
 
 .formWrapper {
-  max-width: 500px;
+  width: 100%;
+}
+
+@media (max-width: 767px) {
+  .page {
+    overflow: auto;
+  }
+
+  .headerRow {
+    flex-direction: column;
+  }
+
+  .actions {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .submitButton,
+  .cancelButton {
+    flex: 1 1 0;
+  }
 }

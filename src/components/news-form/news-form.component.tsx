@@ -1,8 +1,9 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Button, Form, Input, Select, Space } from 'antd';
-import { useEffect, useRef, useState, type FC } from 'react';
+﻿import { zodResolver } from '@hookform/resolvers/zod';
+import { Button, Card, Form, Input, Select, Space, Typography } from 'antd';
+import { useEffect, useState, type FC } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
+import { NewsCoverUpload } from '@/components/news-cover-upload';
 import { EMPTY_NEWS_CONTENT, NewsEditor } from '@/components/news-editor';
 
 import styles from './news-form.styles.module.scss';
@@ -16,21 +17,16 @@ import {
 export const NewsForm: FC<NewsFormProps> = ({
   availableTags = [],
   defaultValues,
-  coverUpload,
   formId = 'newsForm',
   hideActions = false,
   isDisabled = false,
   isTagsLoading = false,
+  onEditorExpandedChange,
   submitText,
   onSubmit,
   onCancel,
 }) => {
   const [isEditorExpanded, setIsEditorExpanded] = useState(false);
-  const [editorHeight, setEditorHeight] = useState<number | null>(null);
-  const fieldsSectionRef = useRef<HTMLDivElement | null>(null);
-  const editorSectionRef = useRef<HTMLDivElement | null>(null);
-  const editorErrorRef = useRef<HTMLDivElement | null>(null);
-  const hasCoverUpload = Boolean(coverUpload);
   const tagOptions = availableTags.map((tag) => ({
     value: tag,
     label: tag,
@@ -45,6 +41,7 @@ export const NewsForm: FC<NewsFormProps> = ({
       title: '',
       summary: '',
       tags: [],
+      coverImage: null,
       content: EMPTY_NEWS_CONTENT,
       ...defaultValues,
     },
@@ -55,6 +52,16 @@ export const NewsForm: FC<NewsFormProps> = ({
     typeof errors.content?.message === 'string'
       ? errors.content.message
       : undefined;
+  const titleErrorMessage =
+    typeof errors.title?.message === 'string' ? errors.title.message : ' ';
+  const summaryErrorMessage =
+    typeof errors.summary?.message === 'string' ? errors.summary.message : ' ';
+  const tagsErrorMessage =
+    typeof errors.tags?.message === 'string' ? errors.tags.message : ' ';
+  const coverImageErrorMessage =
+    typeof errors.coverImage?.message === 'string'
+      ? errors.coverImage.message
+      : ' ';
 
   const handleInvalidSubmit = () => {
     if (isEditorExpanded) {
@@ -63,208 +70,225 @@ export const NewsForm: FC<NewsFormProps> = ({
   };
 
   useEffect(() => {
-    const editorSectionElement = editorSectionRef.current;
-
-    if (!editorSectionElement) {
-      return;
-    }
-
-    const containerElement = editorSectionElement.closest('.ant-card-body');
-    const fieldsSectionElement = fieldsSectionRef.current;
-    const editorErrorElement = editorErrorRef.current;
-
-    if (!(containerElement instanceof HTMLElement)) {
-      return;
-    }
-
-    const syncEditorHeight = () => {
-      const editorSectionRect = editorSectionElement.getBoundingClientRect();
-      const containerRect = containerElement.getBoundingClientRect();
-      const containerStyles = window.getComputedStyle(containerElement);
-      const containerPaddingBottom = Number.parseFloat(
-        containerStyles.paddingBottom || '0',
-      );
-      const borderAllowance = 2;
-      const availableHeight =
-        containerRect.bottom -
-        containerPaddingBottom -
-        editorSectionRect.top -
-        borderAllowance;
-
-      if (availableHeight > 0) {
-        setEditorHeight(Math.floor(availableHeight));
-      }
-    };
-
-    syncEditorHeight();
-
-    const resizeObserver = new ResizeObserver(() => {
-      syncEditorHeight();
-    });
-
-    resizeObserver.observe(containerElement);
-    resizeObserver.observe(editorSectionElement);
-
-    if (fieldsSectionElement) {
-      resizeObserver.observe(fieldsSectionElement);
-    }
-
-    if (editorErrorElement) {
-      resizeObserver.observe(editorErrorElement);
-    }
-
-    window.addEventListener('resize', syncEditorHeight);
+    onEditorExpandedChange?.(isEditorExpanded);
 
     return () => {
-      resizeObserver.disconnect();
-      window.removeEventListener('resize', syncEditorHeight);
+      onEditorExpandedChange?.(false);
     };
-  }, [contentErrorMessage, hasCoverUpload, isEditorExpanded]);
-
-  const summaryField = (
-    <Form.Item
-      required
-      label="Краткое описание"
-      validateStatus={errors.summary ? 'error' : ''}
-      help={errors.summary?.message}
-    >
-      <Controller
-        name="summary"
-        control={control}
-        render={({ field }) => (
-          <Input.TextArea
-            {...field}
-            className={styles.summary}
-            disabled={isDisabled}
-            placeholder="Введите краткое описание"
-          />
-        )}
-      />
-    </Form.Item>
-  );
+  }, [isEditorExpanded, onEditorExpandedChange]);
 
   return (
-    <Form
-      id={formId}
-      className={`${styles.form} ${isEditorExpanded ? styles.formExpanded : ''}`}
-      layout="vertical"
-      onFinish={handleSubmit(onSubmit, handleInvalidSubmit)}
+    <div
+      className={`${styles.formShell} ${isEditorExpanded ? styles.formShellExpanded : ''}`}
     >
-      {!hideActions && (
-        <Form.Item className={styles.actions}>
-          <Space>
-            <Button type="primary" htmlType="submit" disabled={isDisabled}>
-              {submitText}
-            </Button>
-            <Button danger type="default" htmlType="button" onClick={onCancel}>
-              Отмена
-            </Button>
-          </Space>
-        </Form.Item>
-      )}
-
-      <div
-        ref={fieldsSectionRef}
-        className={`${styles.fieldsSection} ${isEditorExpanded ? styles.fieldsSectionHidden : ''}`}
+      <Form
+        id={formId}
+        className={`${styles.form} ${isEditorExpanded ? styles.formExpanded : ''}`}
+        layout="vertical"
+        onFinish={handleSubmit(onSubmit, handleInvalidSubmit)}
       >
-        <div className={styles.headerGrid}>
-          <Form.Item
-            required
-            label="Заголовок"
-            validateStatus={errors.title ? 'error' : ''}
-            help={errors.title?.message}
-          >
-            <Controller
-              name="title"
-              control={control}
-              render={({ field }) => (
-                <Input
-                  {...field}
-                  disabled={isDisabled}
-                  placeholder="Введите заголовок новости"
-                />
-              )}
-            />
-          </Form.Item>
+        <div
+          className={`${styles.sections} ${isEditorExpanded ? styles.sectionsHidden : ''}`}
+        >
+          <Card className={styles.fieldsCard}>
+            <div className={styles.sectionHeader}>
+              <Typography.Text className={styles.sectionEyebrow}>
+                Основное
+              </Typography.Text>
+              <Typography.Title level={4} className={styles.sectionTitle}>
+                Базовая информация
+              </Typography.Title>
+              <Typography.Paragraph className={styles.sectionDescription}>
+                Задайте заголовок и краткое описание, которые читатели увидят в
+                ленте и на странице новости.
+              </Typography.Paragraph>
+            </div>
 
-          <div className={styles.sideColumn}>
             <Form.Item
-              label="Теги"
-              validateStatus={errors.tags ? 'error' : ''}
-              help={errors.tags?.message}
+              required
+              label="Заголовок"
+              validateStatus={errors.title ? 'error' : ''}
+              help={titleErrorMessage}
             >
               <Controller
-                name="tags"
+                name="title"
                 control={control}
                 render={({ field }) => (
-                  <Select
+                  <Input
                     {...field}
-                    mode="tags"
-                    maxTagCount={2}
-                    loading={isTagsLoading}
-                    options={tagOptions}
-                    className={styles.fullWidth}
                     disabled={isDisabled}
-                    placeholder="Добавьте теги"
+                    placeholder="Введите заголовок новости"
                   />
                 )}
               />
             </Form.Item>
-          </div>
-        </div>
 
-        {hasCoverUpload ? (
-          <div className={styles.contentGrid}>
-            <div className={styles.summaryColumn}>{summaryField}</div>
-            <Form.Item label="Обложка" className={styles.coverField}>
-              <div className={styles.coverUploadShell}>{coverUpload}</div>
+            <Form.Item
+              className={styles.lastField}
+              required
+              label="Краткое описание"
+              validateStatus={errors.summary ? 'error' : ''}
+              help={summaryErrorMessage}
+            >
+              <Controller
+                name="summary"
+                control={control}
+                render={({ field }) => (
+                  <Input.TextArea
+                    {...field}
+                    className={styles.largeTextarea}
+                    disabled={isDisabled}
+                    placeholder="Введите краткое описание"
+                  />
+                )}
+              />
             </Form.Item>
-          </div>
-        ) : (
-          summaryField
-        )}
-      </div>
+          </Card>
 
-      <div
-        ref={editorSectionRef}
-        className={`${styles.editorSection} ${isEditorExpanded ? styles.editorSectionExpanded : ''}`}
-        style={editorHeight ? { height: `${editorHeight}px` } : undefined}
-      >
-        <div className={styles.editorHeader}>
-          <div className={styles.editorLabel}>
-            <span className={styles.requiredMark}>*</span> Текст новости
-          </div>
+          <Card className={styles.fieldsCard}>
+            <div className={styles.sectionHeader}>
+              <Typography.Text className={styles.sectionEyebrow}>
+                Оформление
+              </Typography.Text>
+              <Typography.Title level={4} className={styles.sectionTitle}>
+                Теги и обложка
+              </Typography.Title>
+              <Typography.Paragraph className={styles.sectionDescription}>
+                Добавьте теги для навигации и подготовьте обложку. Файл будет
+                отправлен только после сохранения всей формы.
+              </Typography.Paragraph>
+            </div>
+
+            <div className={styles.secondaryGrid}>
+              <Form.Item
+                label="Теги"
+                validateStatus={errors.tags ? 'error' : ''}
+                help={tagsErrorMessage}
+              >
+                <Controller
+                  name="tags"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      {...field}
+                      mode="tags"
+                      maxTagCount={2}
+                      loading={isTagsLoading}
+                      options={tagOptions}
+                      className={styles.fullWidth}
+                      disabled={isDisabled}
+                      placeholder="Добавьте теги"
+                    />
+                  )}
+                />
+              </Form.Item>
+
+              <Form.Item
+                className={styles.lastField}
+                label="Обложка"
+                validateStatus={errors.coverImage ? 'error' : ''}
+                help={coverImageErrorMessage}
+              >
+                <Controller
+                  name="coverImage"
+                  control={control}
+                  render={({ field }) => (
+                    <NewsCoverUpload
+                      value={field.value ?? null}
+                      isDisabled={isDisabled}
+                      onChange={field.onChange}
+                      onDelete={() => field.onChange(null)}
+                    />
+                  )}
+                />
+              </Form.Item>
+            </div>
+          </Card>
         </div>
 
         <div
-          className={`${styles.editorControl} ${isEditorExpanded ? styles.editorControlExpanded : ''}`}
+          className={`${styles.editorCardShell} ${isEditorExpanded ? styles.editorCardShellExpanded : ''}`}
         >
-          <Controller
-            name="content"
-            control={control}
-            render={({ field }) => (
-              <NewsEditor
-                value={field.value ?? EMPTY_NEWS_CONTENT}
-                className={
-                  contentErrorMessage ? styles.editorSurfaceError : undefined
-                }
-                isDisabled={isDisabled}
-                isExpanded={isEditorExpanded}
-                onChange={field.onChange}
-                onToggleExpand={() =>
-                  setIsEditorExpanded((currentValue) => !currentValue)
-                }
-              />
-            )}
-          />
+          <Card
+            className={`${styles.editorCard} ${isEditorExpanded ? styles.editorCardExpanded : ''}`}
+          >
+            <div
+              className={`${styles.editorSection} ${isEditorExpanded ? styles.editorSectionExpanded : ''}`}
+            >
+              <div className={styles.editorHeader}>
+                <div className={styles.sectionHeader}>
+                  <Typography.Text className={styles.sectionEyebrow}>
+                    Контент
+                  </Typography.Text>
+                  <Typography.Title level={4} className={styles.sectionTitle}>
+                    <span className={styles.requiredMark}>*</span>
+                    Текст новости
+                  </Typography.Title>
+                  <Typography.Paragraph className={styles.sectionDescription}>
+                    Сохраните структуру материала и используйте разворачивание
+                    редактора, когда нужно больше места.
+                  </Typography.Paragraph>
+                </div>
+              </div>
+
+              <div
+                className={`${styles.editorControl} ${isEditorExpanded ? styles.editorControlExpanded : ''}`}
+              >
+                <Controller
+                  name="content"
+                  control={control}
+                  render={({ field }) => (
+                    <NewsEditor
+                      value={field.value ?? EMPTY_NEWS_CONTENT}
+                      className={
+                        contentErrorMessage
+                          ? styles.editorSurfaceError
+                          : undefined
+                      }
+                      isDisabled={isDisabled}
+                      isExpanded={isEditorExpanded}
+                      onChange={field.onChange}
+                      onToggleExpand={() =>
+                        setIsEditorExpanded((currentValue) => !currentValue)
+                      }
+                    />
+                  )}
+                />
+              </div>
+
+              <div
+                className={`${styles.editorError} ${contentErrorMessage ? '' : styles.editorErrorHidden}`}
+              >
+                {contentErrorMessage ?? ' '}
+              </div>
+            </div>
+          </Card>
         </div>
 
-        {contentErrorMessage && (
-          <div ref={editorErrorRef} className={styles.editorError}>
-            {contentErrorMessage}
-          </div>
+        {!hideActions && (
+          <Form.Item className={styles.actionsRow}>
+            <Space wrap size="middle">
+              <Button
+                type="primary"
+                htmlType="submit"
+                className={styles.submitButton}
+                disabled={isDisabled}
+              >
+                {submitText}
+              </Button>
+              <Button
+                danger
+                type="default"
+                htmlType="button"
+                onClick={onCancel}
+                className={styles.cancelButton}
+              >
+                Отменить
+              </Button>
+            </Space>
+          </Form.Item>
         )}
-      </div>
-    </Form>
+      </Form>
+    </div>
   );
 };

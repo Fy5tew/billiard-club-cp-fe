@@ -1,6 +1,7 @@
-import z from 'zod';
+﻿import z from 'zod';
 
 import { EMPTY_NEWS_CONTENT } from '@/components/news-editor';
+import { MAX_FILE_SIZE } from '@/constants/content.constants';
 import { extractTiptapText } from '@/utils/tiptap-text.util';
 
 const tiptapContentSchema = z
@@ -22,6 +23,12 @@ export const newsFormSchema = z
       .min(1, 'Введите краткое описание')
       .max(500, 'Краткое описание не может быть длиннее 500 символов'),
     tags: z.array(z.string()).default([]),
+    coverImage: z
+      .any()
+      .refine((file) => !(file instanceof File) || file.size <= MAX_FILE_SIZE, {
+        message: 'Файл слишком большой. Максимальный размер — 5 МБ',
+      })
+      .nullable(),
     content: tiptapContentSchema.default(EMPTY_NEWS_CONTENT),
   })
   .transform((data) => ({

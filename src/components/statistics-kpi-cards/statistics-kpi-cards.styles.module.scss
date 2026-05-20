@@ -1,7 +1,24 @@
 .card {
+  background: linear-gradient(180deg, #fff 0%, #f8fafc 100%);
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 22px;
   height: 100%;
   padding: 20px;
-  border: 1px solid var(--ant-color-border-secondary);
-  border-radius: 8px;
-  background: var(--ant-color-bg-container);
+
+  :global(.ant-statistic) {
+    height: 100%;
+  }
+
+  :global(.ant-statistic-content) {
+    font-size: 32px;
+    font-weight: 700;
+  }
+
+  :global(.ant-statistic-title) {
+    color: var(--ant-color-text-secondary);
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
 }

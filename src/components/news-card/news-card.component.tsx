@@ -43,26 +43,32 @@ export const NewsCard: FC<NewsCardProps> = ({
           ) : (
             <div className={styles.coverPlaceholder}>
               <FileImageOutlined className={styles.coverPlaceholderIcon} />
-              <Typography.Text type="secondary">
-                Обложка не добавлена
-              </Typography.Text>
             </div>
           )}
         </div>
         <div className={styles.body}>
-          <Space wrap>
-            {showStatus && (
-              <Tag color={newsStatusToColor(news.status)}>
-                {newsStatusToText(news.status)}
-              </Tag>
-            )}
-            {news.tags.map((tag) => (
-              <Tag key={tag}>{tag}</Tag>
-            ))}
-          </Space>
-          <Typography.Title level={4} className={styles.title} ellipsis>
+          <div className={styles.topRow}>
+            <Space wrap className={styles.tags}>
+              {showStatus && (
+                <Tag
+                  className={styles.statusTag}
+                  color={newsStatusToColor(news.status)}
+                >
+                  {newsStatusToText(news.status)}
+                </Tag>
+              )}
+              {news.tags.map((tag) => (
+                <Tag key={tag} className={styles.topicTag}>
+                  {tag}
+                </Tag>
+              ))}
+            </Space>
+          </div>
+
+          <Typography.Title level={4} className={styles.title}>
             {news.title}
           </Typography.Title>
+
           <Typography.Paragraph
             className={styles.summary}
             type="secondary"
@@ -70,24 +76,31 @@ export const NewsCard: FC<NewsCardProps> = ({
           >
             {news.summary}
           </Typography.Paragraph>
+
           <div className={styles.footer}>
-            <Space size={16}>
-              <Space>
-                <CalendarOutlined />
-                <Typography.Text type="secondary">
-                  {publishedAtDateText}
-                </Typography.Text>
-              </Space>
-              {publishedAtTimeText && (
-                <Space>
-                  <ClockCircleOutlined />
+            <div className={styles.metaCard}>
+              <Typography.Text className={styles.metaLabel}>
+                Публикация
+              </Typography.Text>
+              <Space size={14}>
+                <Space size={6}>
+                  <CalendarOutlined />
                   <Typography.Text type="secondary">
-                    {publishedAtTimeText}
+                    {publishedAtDateText}
                   </Typography.Text>
                 </Space>
-              )}
-            </Space>
+                {publishedAtTimeText && (
+                  <Space size={6}>
+                    <ClockCircleOutlined />
+                    <Typography.Text type="secondary">
+                      {publishedAtTimeText}
+                    </Typography.Text>
+                  </Space>
+                )}
+              </Space>
+            </div>
           </div>
+
           {actions && <div className={styles.actions}>{actions}</div>}
         </div>
       </div>

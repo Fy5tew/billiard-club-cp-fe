@@ -1,3 +1,130 @@
 .form {
+  box-sizing: border-box;
+  padding-bottom: var(--ant-card-body-padding);
   width: 100%;
+  max-width: none;
+
+  :global(.ant-form-item) {
+    margin-bottom: 18px;
+  }
+
+  :global(.ant-form-item-explain) {
+    min-height: 22px;
+    margin-top: 4px;
+  }
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.fieldsCard {
+  border-radius: 16px;
+  width: 100%;
+}
+
+.fieldsCard :global(.ant-card-body) {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sectionHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sectionEyebrow {
+  color: rgb(140, 140, 140);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sectionTitle {
+  margin: 0 !important;
+}
+
+.sectionDescription {
+  margin: 0 !important;
+  color: rgb(140, 140, 140);
+}
+
+.primaryFieldsGrid {
+  display: grid;
+  gap: 0 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.primaryFieldsGrid > * {
+  min-width: 0;
+}
+
+.fullWidth {
+  width: 100%;
+  max-width: 100%;
+}
+
+.largeTextarea {
+  height: 168px !important;
+  resize: none;
+}
+
+.lastField {
+  margin-bottom: 0;
+}
+
+.actionsRow {
+  margin: 20px 0 0;
+}
+
+.submitButton,
+.cancelButton {
+  height: 42px;
+  padding-inline: 18px;
+  border-radius: 12px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.cancelButton {
+  border-color: rgb(255, 77, 79);
+  color: rgb(255, 77, 79);
+  background: rgb(255, 241, 240);
+}
+
+.cancelButton:hover {
+  border-color: rgb(255, 120, 117) !important;
+  color: rgb(255, 120, 117) !important;
+  background: rgb(255, 242, 240) !important;
+}
+
+@media (max-width: 1023px) {
+  .primaryFieldsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .primaryFieldsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .actionsRow :global(.ant-space) {
+    width: 100%;
+  }
+
+  .actionsRow :global(.ant-space-item) {
+    flex: 1;
+  }
+
+  .submitButton,
+  .cancelButton {
+    width: 100%;
+  }
 }

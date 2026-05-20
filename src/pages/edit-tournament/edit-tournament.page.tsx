@@ -1,4 +1,4 @@
-﻿import { Card, Spin, Typography, notification } from 'antd';
+import { Button, Card, Spin, notification } from 'antd';
 import type { AxiosError } from 'axios';
 import dayjs from 'dayjs';
 import type { FC } from 'react';
@@ -7,6 +7,7 @@ import { Navigate, useNavigate, useParams } from 'react-router';
 import { useTournamentById } from '@/api/hooks/tournaments/tournament-by-id.query';
 import { useUpdateTournamentById } from '@/api/hooks/tournaments/update-tournament-by-id.mutation';
 import { Loader } from '@/components/loader';
+import { PageHeader } from '@/components/page-header';
 import {
   TournamentForm,
   TournamentFormMode,
@@ -47,30 +48,66 @@ export const EditTournamentPage: FC = () => {
     return <Navigate to={AppRoute.NOT_FOUND} />;
   }
 
+  const handleCancel = () => {
+    void navigate(AppRoute.TOURNAMENT.replace(':id', tournament.id));
+  };
+
   return (
-    <Card className={styles.panel} styles={{ body: { width: '100%' } }}>
-      <Typography.Title level={2}>Редактирование турнира</Typography.Title>
-      <Spin spinning={isUpdating}>
-        <TournamentForm
-          mode={TournamentFormMode.Edit}
-          defaultValues={{
-            title: tournament.title,
-            description: tournament.description ?? '',
-            startAt: dayjs(tournament.startAt),
-            endAt: dayjs(tournament.endAt),
-            registrationDeadline: dayjs(tournament.registrationDeadline),
-            maxParticipants: tournament.maxParticipants,
-            entryFee: tournament.entryFee,
-            format: tournament.format ?? '',
-            rules: tournament.rules ?? '',
-            prizeDescription: tournament.prizeDescription ?? '',
-          }}
-          onSubmit={handleSubmit}
-          onCancel={() =>
-            navigate(AppRoute.TOURNAMENT.replace(':id', tournament.id))
-          }
-        />
-      </Spin>
-    </Card>
+    <div className={styles.page}>
+      <Card className={styles.panel} classNames={{ body: styles.panelBody }}>
+        <div className={styles.content}>
+          <PageHeader
+            eyebrow="События"
+            title="Редактирование турнира"
+            subtitle="Параметры, правила и сроки турнира"
+            actions={
+              <>
+                <Button
+                  danger
+                  type="default"
+                  htmlType="button"
+                  onClick={handleCancel}
+                  className={styles.cancelButton}
+                >
+                  Отменить
+                </Button>
+                <Button
+                  type="primary"
+                  htmlType="submit"
+                  form="tournamentForm"
+                  className={styles.submitButton}
+                >
+                  Сохранить
+                </Button>
+              </>
+            }
+          />
+
+          <Spin spinning={isUpdating} className={styles.spinWrapper}>
+            <div className={styles.formWrapper}>
+              <TournamentForm
+                formId="tournamentForm"
+                hideActions
+                mode={TournamentFormMode.Edit}
+                defaultValues={{
+                  title: tournament.title,
+                  description: tournament.description ?? '',
+                  startAt: dayjs(tournament.startAt),
+                  endAt: dayjs(tournament.endAt),
+                  registrationDeadline: dayjs(tournament.registrationDeadline),
+                  maxParticipants: tournament.maxParticipants,
+                  entryFee: tournament.entryFee,
+                  format: tournament.format ?? '',
+                  rules: tournament.rules ?? '',
+                  prizeDescription: tournament.prizeDescription ?? '',
+                }}
+                onSubmit={handleSubmit}
+                onCancel={handleCancel}
+              />
+            </div>
+          </Spin>
+        </div>
+      </Card>
+    </div>
   );
 };

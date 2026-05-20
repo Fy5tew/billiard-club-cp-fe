@@ -1,0 +1,173 @@
+.card {
+  height: 100%;
+  width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+
+  :global(.ant-card-body) {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: 100%;
+    padding: 18px;
+  }
+
+  &:hover {
+    border-color: rgba(24, 144, 255, 0.2);
+    box-shadow: 0 16px 32px rgba(15, 23, 42, 0.08);
+    transform: translateY(-2px);
+  }
+}
+
+.topRow {
+  align-items: flex-start;
+  display: grid;
+  gap: 10px;
+  justify-content: space-between;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.dateBlock {
+  display: grid;
+  gap: 4px;
+}
+
+.statusTag {
+  align-self: flex-start;
+  margin-inline-end: 0;
+  padding-inline: 12px;
+  border-radius: 999px;
+  font-weight: 500;
+}
+
+.eyebrow {
+  color: var(--ant-color-text-secondary);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.dateText {
+  margin: 0 !important;
+}
+
+.tableTitle {
+  margin: 0 !important;
+}
+
+.userBlock {
+  align-items: center;
+  background: var(--ant-color-fill-quaternary);
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 16px;
+  display: flex;
+  gap: 16px;
+  padding: 12px 14px;
+}
+
+.avatar {
+  flex-shrink: 0;
+}
+
+.userMeta {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.userName {
+  margin: 0 !important;
+}
+
+.facts {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.factCard {
+  background: var(--ant-color-fill-quaternary);
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 16px;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px;
+}
+
+.factLabel {
+  color: var(--ant-color-text-secondary);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.factValue {
+  margin: 0 !important;
+}
+
+.bottomRow {
+  display: block;
+  margin-top: auto;
+}
+
+.costCard {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 16px;
+  display: grid;
+  flex-shrink: 0;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 14px;
+  width: 100%;
+}
+
+.costLabel {
+  color: var(--ant-color-text-secondary);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.costValue {
+  align-items: baseline;
+  display: flex;
+  gap: 8px;
+}
+
+.costNumber {
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.costCurrency {
+  color: var(--ant-color-text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 991px) {
+  .facts {
+    grid-template-columns: 1fr;
+  }
+
+  .costCard {
+    width: 100%;
+  }
+}
+
+@media (max-width: 575px) {
+  .topRow {
+    grid-template-columns: 1fr;
+  }
+}

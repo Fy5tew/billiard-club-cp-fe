@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { SubmitHandler } from 'react-hook-form';
 
 import type {
@@ -9,11 +8,11 @@ import type {
 export type NewsFormProps = {
   availableTags?: string[];
   defaultValues?: Partial<NewsFormInputSchema>;
-  coverUpload?: ReactNode;
   formId?: string;
   hideActions?: boolean;
   isDisabled?: boolean;
   isTagsLoading?: boolean;
+  onEditorExpandedChange?: (isExpanded: boolean) => void;
   submitText: string;
   onSubmit: SubmitHandler<NewsFormSchema>;
   onCancel: () => void;

@@ -1,3 +1,4 @@
+import { Card } from 'antd';
 import type { FC } from 'react';
 
 import { useCurrentUser } from '@/api/hooks/users/current-user.query';
@@ -5,6 +6,7 @@ import { UserRole } from '@/api/types/users.types';
 import { Loader } from '@/components/loader';
 
 import { AdminView } from './admin-view/admin-view.component';
+import { GuestView } from './guest-view/guest-view.component';
 import styles from './home.styles.module.scss';
 import { UserView } from './user-view/user-view.component';
 
@@ -17,17 +19,17 @@ export const HomePage: FC = () => {
     return <Loader />;
   }
 
-  if (ADMIN_VIEW_ROLES.includes(currentUser?.role as UserRole)) {
-    return (
-      <div className={styles.page}>
-        <AdminView />
-      </div>
-    );
-  }
+  const content = ADMIN_VIEW_ROLES.includes(currentUser?.role as UserRole) ? (
+    <AdminView />
+  ) : !currentUser ? (
+    <GuestView />
+  ) : (
+    <UserView />
+  );
 
   return (
-    <div className={styles.page}>
-      <UserView />
-    </div>
+    <Card className={styles.panel} classNames={{ body: styles.panelBody }}>
+      <div className={styles.scrollArea}>{content}</div>
+    </Card>
   );
 };

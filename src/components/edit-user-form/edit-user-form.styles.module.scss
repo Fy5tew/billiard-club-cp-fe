@@ -1,3 +1,158 @@
 .form {
   width: 100%;
 }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sections > :last-child {
+  margin-bottom: var(--ant-card-body-padding);
+}
+
+.profileCard,
+.fieldsCard {
+  border-radius: 16px;
+}
+
+.profileCard :global(.ant-card-body),
+.fieldsCard :global(.ant-card-body) {
+  height: 100%;
+}
+
+.profileCardContent {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.profileIntro {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: flex-start;
+}
+
+.avatar {
+  border: 4px solid rgb(245, 245, 245);
+  background:
+    radial-gradient(circle at top, rgb(245, 247, 250), transparent 58%),
+    linear-gradient(180deg, rgb(250, 250, 250) 0%, rgb(243, 244, 246) 100%);
+}
+
+.profileMeta {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sectionEyebrow {
+  color: rgb(140, 140, 140);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.profileName,
+.sectionTitle {
+  margin: 0 !important;
+}
+
+.profileHint,
+.sectionDescription {
+  margin: 0 !important;
+  color: rgb(140, 140, 140);
+}
+
+.photoFormItem {
+  margin-bottom: 0;
+}
+
+.sectionHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+
+.fieldsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+.actionsRow {
+  margin: 24px 0 0;
+}
+
+.submitButton,
+.cancelButton {
+  height: 42px;
+  padding-inline: 18px;
+  border-radius: 12px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.cancelButton {
+  border-color: rgb(255, 77, 79);
+  color: rgb(255, 77, 79);
+  background: rgb(255, 241, 240);
+}
+
+.cancelButton:hover {
+  border-color: rgb(255, 120, 117) !important;
+  color: rgb(255, 120, 117) !important;
+  background: rgb(255, 242, 240) !important;
+}
+
+@media (max-width: 991px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .profileCard :global(.ant-card-body),
+  .fieldsCard :global(.ant-card-body) {
+    height: auto;
+  }
+
+  .profileIntro {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+@media (max-width: 767px) {
+  .fieldsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .profileIntro {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .actionsRow :global(.ant-space) {
+    width: 100%;
+  }
+
+  .actionsRow :global(.ant-space-item) {
+    flex: 1;
+  }
+
+  .submitButton,
+  .cancelButton {
+    width: 100%;
+  }
+}

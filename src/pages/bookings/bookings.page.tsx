@@ -21,9 +21,11 @@ import {
 import { BookingCard } from '@/components/booking-card';
 import { CardGridSkeleton } from '@/components/content-skeletons';
 import { FilterButton } from '@/components/filter-button';
+import { PageHeader } from '@/components/page-header';
 import { AppRoute } from '@/constants/app-route.constants';
 import { useListPageFilters } from '@/hooks/list-page-filters.hook';
 import { bookingStatusToText } from '@/utils/booking-status-to-text.util';
+import { isOutdatedBooking } from '@/utils/is-outdated-booking.util';
 import {
   isValidMaxRangeValue,
   isValidMinRangeValue,
@@ -96,7 +98,14 @@ export const BookingsPage: FC = () => {
   const bookingsQuery = useBookings(queryParams);
   const tablesQuery = useBilliardTablesSimplified();
   const usersQuery = useUsersSimplified();
-  const bookings = bookingsQuery.data ?? [];
+  const visibleBookings = useMemo(
+    () =>
+      (bookingsQuery.data ?? []).filter(
+        (booking) =>
+          appliedFilters.includeOutdated || !isOutdatedBooking(booking),
+      ),
+    [appliedFilters.includeOutdated, bookingsQuery.data],
+  );
   const isBookingsLoading = bookingsQuery.isFetching;
   const isError = bookingsQuery.isError && !bookingsQuery.data;
 
@@ -133,6 +142,10 @@ export const BookingsPage: FC = () => {
     createdDateRange?: typeof draftFilters.createdDateRange,
   ) => {
     setDraftFilters((current) => ({ ...current, createdDateRange }));
+  };
+
+  const handleIncludeOutdatedChange = (includeOutdated: boolean) => {
+    setDraftFilters((current) => ({ ...current, includeOutdated }));
   };
 
   const handleMinTotalCostChange = (minTotalCost?: number) => {
@@ -172,20 +185,22 @@ export const BookingsPage: FC = () => {
         body: { height: '100%', display: 'flex', flexDirection: 'column' },
       }}
     >
-      <Flex justify="space-between" gap="large" className={styles.header}>
-        <Typography.Title level={2} style={{ margin: 0 }}>
-          Бронирования
-        </Typography.Title>
-        <Flex gap="small">
-          <Button type="primary" onClick={handleCreateBookingClick}>
-            Создать бронь
-          </Button>
-          <FilterButton
-            hasActiveFilters={hasBookingsAdditionalFilters(appliedFilters)}
-            onClick={handleFiltersModalOpen}
-          />
-        </Flex>
-      </Flex>
+      <PageHeader
+        eyebrow="Операции"
+        title="Бронирования"
+        subtitle="Бронирования клиентов и инструменты для обработки"
+        actions={
+          <>
+            <Button type="primary" onClick={handleCreateBookingClick}>
+              Создать бронирование
+            </Button>
+            <FilterButton
+              hasActiveFilters={hasBookingsAdditionalFilters(appliedFilters)}
+              onClick={handleFiltersModalOpen}
+            />
+          </>
+        }
+      />
       <Tabs
         items={TABS}
         activeKey={String(appliedFilters.status)}
@@ -196,7 +211,7 @@ export const BookingsPage: FC = () => {
           {isBookingsLoading ? (
             <CardGridSkeleton
               cardCount={6}
-              cardHeight={244}
+              cardHeight={292}
               grid={{
                 gutter: 16,
                 xs: 1,
@@ -207,30 +222,32 @@ export const BookingsPage: FC = () => {
                 xxl: 3,
               }}
             />
-          ) : !bookings.length ? (
+          ) : !visibleBookings.length ? (
             <Flex align="center" justify="center" className={styles.emptyState}>
               <Typography.Title level={2} type="secondary">
                 {emptyTitle}
               </Typography.Title>
             </Flex>
           ) : (
-            <List
-              grid={{
-                gutter: 16,
-                xs: 1,
-                sm: 1,
-                md: 2,
-                lg: 2,
-                xl: 3,
-                xxl: 3,
-              }}
-              dataSource={bookings}
-              renderItem={(booking) => (
-                <List.Item>
-                  <BookingCard booking={booking} onClick={handleCardClick} />
-                </List.Item>
-              )}
-            />
+            <div className={styles.listWrap}>
+              <List
+                grid={{
+                  gutter: 16,
+                  xs: 1,
+                  sm: 1,
+                  md: 2,
+                  lg: 2,
+                  xl: 3,
+                  xxl: 3,
+                }}
+                dataSource={visibleBookings}
+                renderItem={(booking) => (
+                  <List.Item>
+                    <BookingCard booking={booking} onClick={handleCardClick} />
+                  </List.Item>
+                )}
+              />
+            </div>
           )}
         </div>
       </div>
@@ -261,6 +278,7 @@ export const BookingsPage: FC = () => {
           onUserChange={handleUserChange}
           onBookingDateRangeChange={handleBookingDateRangeChange}
           onCreatedDateRangeChange={handleCreatedDateRangeChange}
+          onIncludeOutdatedChange={handleIncludeOutdatedChange}
           onMinTotalCostChange={handleMinTotalCostChange}
           onMaxTotalCostChange={handleMaxTotalCostChange}
         />
