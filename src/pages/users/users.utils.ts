@@ -66,9 +66,9 @@ export const mapUsersFiltersToQueryParams = (
 export const hasUsersFilters = (filters: UsersFiltersState): boolean => {
   return Boolean(
     filters.name ||
-      filters.surname ||
-      filters.email ||
-      filters.role !== undefined ||
-      filters.status !== undefined,
+    filters.surname ||
+    filters.email ||
+    filters.role !== undefined ||
+    filters.status !== undefined,
   );
 };

@@ -138,9 +138,9 @@ export const hasTournamentsAdditionalFilters = (
 ): boolean => {
   return Boolean(
     filters.search ||
-      filters.startDateRange ||
-      filters.registrationDeadlineRange ||
-      filters.minEntryFee !== undefined ||
-      filters.maxEntryFee !== undefined,
+    filters.startDateRange ||
+    filters.registrationDeadlineRange ||
+    filters.minEntryFee !== undefined ||
+    filters.maxEntryFee !== undefined,
   );
 };
