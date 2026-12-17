@@ -2,10 +2,10 @@ pre-commit:
   parallel: true
   jobs:
     - name: Format
-      run: npm run format
+      run: npm run format:write
 
     - name: Lint
-      run: npm run lint
+      run: npm run lint:fix
 
     - name: Typecheck
       run: npm run typecheck
