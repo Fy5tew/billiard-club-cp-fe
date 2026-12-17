@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "test": "jest",
     "lint": "eslint src --fix",
     "format": "prettier src --write",
     "typecheck": "tsc --noEmit",
@@ -35,6 +36,9 @@
   "devDependencies": {
     "@commitlint/config-conventional": "^20.0.0",
     "@eslint/js": "^9.39.1",
+    "@jest/globals": "^30.5.2",
+    "@swc/core": "^1.15.1",
+    "@swc/jest": "^0.2.39",
     "@types/node": "^24.10.0",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
@@ -48,6 +52,9 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
+    "identity-obj-proxy": "^3.0.0",
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
     "lefthook": "^2.0.3",
     "prettier": "^3.6.2",
     "sass-embedded": "^1.97.2",
