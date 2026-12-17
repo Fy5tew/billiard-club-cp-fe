@@ -305,13 +305,13 @@ export const TournamentPage: FC = () => {
 
   const hasTournamentActions = Boolean(
     canPublishCurrentTournament ||
-      canCancelCurrentTournament ||
-      canCloseRegistrationCurrentTournament ||
-      canOpenRegistrationCurrentTournament ||
-      canRegisterForCurrentTournament ||
-      canCancelCurrentRegistration ||
-      canStartCurrentTournament ||
-      canCompleteCurrentTournament,
+    canCancelCurrentTournament ||
+    canCloseRegistrationCurrentTournament ||
+    canOpenRegistrationCurrentTournament ||
+    canRegisterForCurrentTournament ||
+    canCancelCurrentRegistration ||
+    canStartCurrentTournament ||
+    canCompleteCurrentTournament,
   );
 
   const isActionPending =

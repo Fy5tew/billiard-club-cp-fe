@@ -165,8 +165,8 @@ export const hasStatisticsFilters = (
 
   return Boolean(
     filters.tableId ||
-      !resolvedDateRange[0].isSame(defaultDateRange[0], 'day') ||
-      !resolvedDateRange[1].isSame(defaultDateRange[1], 'day'),
+    !resolvedDateRange[0].isSame(defaultDateRange[0], 'day') ||
+    !resolvedDateRange[1].isSame(defaultDateRange[1], 'day'),
   );
 };
 

@@ -86,7 +86,7 @@ export const hasBilliardTablesAdditionalFilters = (
 ): boolean => {
   return Boolean(
     filters.search ||
-      filters.minHourlyPrice !== undefined ||
-      filters.maxHourlyPrice !== undefined,
+    filters.minHourlyPrice !== undefined ||
+    filters.maxHourlyPrice !== undefined,
   );
 };

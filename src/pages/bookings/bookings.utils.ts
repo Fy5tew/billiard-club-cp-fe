@@ -192,11 +192,11 @@ export const hasBookingsAdditionalFilters = (
 ): boolean => {
   return Boolean(
     filters.includeOutdated ||
-      filters.billiardTableId ||
-      filters.userId ||
-      filters.bookingDateRange ||
-      filters.createdDateRange ||
-      filters.minTotalCost !== undefined ||
-      filters.maxTotalCost !== undefined,
+    filters.billiardTableId ||
+    filters.userId ||
+    filters.bookingDateRange ||
+    filters.createdDateRange ||
+    filters.minTotalCost !== undefined ||
+    filters.maxTotalCost !== undefined,
   );
 };

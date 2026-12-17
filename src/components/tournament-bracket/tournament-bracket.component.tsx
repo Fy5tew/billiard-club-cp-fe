@@ -518,8 +518,8 @@ export const TournamentBracket: FC<TournamentBracketProps> = ({
                           match.status === TournamentMatchStatus.Ready;
                         const isCurrentUserMatch = Boolean(
                           currentUserId &&
-                            (match.participantAUserId === currentUserId ||
-                              match.participantBUserId === currentUserId),
+                          (match.participantAUserId === currentUserId ||
+                            match.participantBUserId === currentUserId),
                         );
 
                         return (
