@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/prepare
-      - run: npm run format
+      - run: npm run format:check
 
   lint:
     needs: setup
@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/prepare
-      - run: npm run lint
+      - run: npm run lint:check
 
   typecheck:
     needs: setup
