@@ -36,8 +36,16 @@ jobs:
       - uses: ./.github/actions/prepare
       - run: npm run typecheck
 
-  build:
+  test:
     needs: [format, lint, typecheck]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/prepare
+      - run: npm run test
+
+  build:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
