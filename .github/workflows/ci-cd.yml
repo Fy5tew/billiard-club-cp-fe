@@ -132,7 +132,6 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
-            script: |
             const params = {
               package_type: 'container',
               package_name: '${{ steps.meta.outputs.package }}',
