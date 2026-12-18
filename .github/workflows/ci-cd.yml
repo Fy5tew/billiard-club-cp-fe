@@ -85,7 +85,7 @@ jobs:
 
       - name: Get build metadata
         id: meta
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const { version } = require('./package.json');
@@ -112,25 +112,47 @@ jobs:
 
       - name: Log in to GitHub Container Registry
         if: steps.meta.outputs.push == 'true'
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push Docker image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: prod
+          provenance: false
           push: ${{ steps.meta.outputs.push }}
           tags: ${{ steps.meta.outputs.tags }}
 
       - name: Delete old build versions
         if: steps.meta.outputs.push == 'true'
-        uses: actions/delete-package-versions@v5
+        uses: actions/github-script@v9
         with:
-          package-name: ${{ steps.meta.outputs.package }}
-          package-type: 'container'
-          min-versions-to-keep: 5
-          ignore-versions: '^\d+\.\d+\.\d+$|^latest$'
+          script: |
+            script: |
+            const params = {
+              package_type: 'container',
+              package_name: '${{ steps.meta.outputs.package }}',
+              per_page: 50
+            };
+            const isOrg = context.payload.repository?.owner?.type === 'Organization';
+
+            const { data: versions } = isOrg
+              ? await github.rest.packages.getAllPackageVersionsForPackageOwnedByOrg({ ...params, org: context.repo.owner })
+              : await github.rest.packages.getAllPackageVersionsForPackageOwnedByAuthenticatedUser(params);
+
+            const devVersions = versions.filter(v =>
+              !v.metadata?.container?.tags?.some(t =>
+                /^\d+\.\d+\.\d+$/.test(t) || t === 'latest' || t.endsWith('-latest')
+              )
+            );
+
+            for (const v of devVersions.slice(5)) {
+              const delParams = { ...params, package_version_id: v.id };
+              isOrg
+                ? await github.rest.packages.deletePackageVersionForOrg({ ...delParams, org: context.repo.owner })
+                : await github.rest.packages.deletePackageVersionForAuthenticatedUser(delParams);
+            }
