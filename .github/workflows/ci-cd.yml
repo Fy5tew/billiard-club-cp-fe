@@ -92,7 +92,8 @@ jobs:
           script: |
             const { version } = require('./package.json');
             const repoName = context.repo.repo.toLowerCase();
-            const image = `ghcr.io/${context.repo.owner.toLowerCase()}/${repoName}`;
+            const packageName = `${repoName}/client`;
+            const image = `ghcr.io/${context.repo.owner.toLowerCase()}/${packageName}`;
             const sha = context.sha.slice(0, 7);
             const rawBranch = process.env.GITHUB_REF_NAME;
             const branch = rawBranch.replace(/\//g, '-');
@@ -109,7 +110,7 @@ jobs:
 
             core.setOutput('push', isPush);
             core.setOutput('tags', tags.join(','));
-            core.setOutput('package', repoName);
+            core.setOutput('package', packageName);
 
       - name: Log in to GitHub Container Registry
         if: steps.meta.outputs.push == 'true'
