@@ -68,6 +68,12 @@ jobs:
   build-docker:
     needs: build-app
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      PUBLISH_BRANCHES: '["main", "develop"]'
+
     steps:
       - uses: actions/checkout@v7
 
@@ -77,5 +83,54 @@ jobs:
           name: app-build
           path: dist/
 
-      - name: Build Docker image
-        run: docker build --target prod -t bccp-fe:${{ github.sha }} .
+      - name: Get build metadata
+        id: meta
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const { version } = require('./package.json');
+            const repoName = context.repo.repo.toLowerCase();
+            const image = `ghcr.io/${context.repo.owner.toLowerCase()}/${repoName}`;
+            const sha = context.sha.slice(0, 7);
+            const rawBranch = process.env.GITHUB_REF_NAME;
+            const branch = rawBranch.replace(/\//g, '-');
+            const defaultBranch = context.payload.repository?.default_branch || 'main';
+
+            const publishBranches = JSON.parse(process.env.PUBLISH_BRANCHES);
+            const isPush = context.eventName === 'push' && publishBranches.includes(rawBranch);
+
+            const tags = [`${image}:${branch}-${sha}`];
+            if (rawBranch === defaultBranch) {
+              tags.push(`${image}:${version}`, `${image}:latest`);
+            } else {
+              tags.push(`${image}:${branch}-latest`);
+            }
+
+            core.setOutput('push', isPush);
+            core.setOutput('tags', tags.join(','));
+            core.setOutput('package', repoName);
+
+      - name: Log in to GitHub Container Registry
+        if: steps.meta.outputs.push == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: prod
+          push: ${{ steps.meta.outputs.push }}
+          tags: ${{ steps.meta.outputs.tags }}
+
+      - name: Delete old build versions
+        if: steps.meta.outputs.push == 'true'
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: ${{ steps.meta.outputs.package }}
+          package-type: 'container'
+          min-versions-to-keep: 5
+          ignore-versions: '^\d+\.\d+\.\d+$|^latest$'
