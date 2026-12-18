@@ -1,0 +1,56 @@
+# Changelog
+
+## 1.0.0 (2026-12-18)
+
+
+### Features
+
+* add account activation ([062b516](https://github.com/f5bccp/bccp-fe/commit/062b51690cb97cc7b8eb6454e668f742035fa340))
+* add billiard tables management ([2385b57](https://github.com/f5bccp/bccp-fe/commit/2385b574d3ad89cd56f7e56ecfd6fc99d782ad2c))
+* add booking actions confirmation ([9936061](https://github.com/f5bccp/bccp-fe/commit/99360611608c4a388b93cf398bfdcfd40fcc1b69))
+* add booking functionality ([dc2ce19](https://github.com/f5bccp/bccp-fe/commit/dc2ce193361630932125adaa4044fe2539bf9fd4))
+* add booking operations ([0cce3e8](https://github.com/f5bccp/bccp-fe/commit/0cce3e88b83cb6ef75916d8c165545995061dbde))
+* add booking payment ([b53b2a8](https://github.com/f5bccp/bccp-fe/commit/b53b2a837afd98dc3871b50bdb1b5322350d388e))
+* add bookings by user and bookings by table sections ([6746d47](https://github.com/f5bccp/bccp-fe/commit/6746d473f1ecf0523cf789c169b235056d87095d))
+* add favicon ([edceea3](https://github.com/f5bccp/bccp-fe/commit/edceea3f1a62f7257adb196912683ad68c9f3e4c))
+* add home page ([232fa92](https://github.com/f5bccp/bccp-fe/commit/232fa925a526281dd9897e9129093de86b4eb068))
+* add user page access by roles ([1c2ee13](https://github.com/f5bccp/bccp-fe/commit/1c2ee1384a133066b6d18621c30803c9eca1d654))
+* app routing setup ([e49d97b](https://github.com/f5bccp/bccp-fe/commit/e49d97b96a6bdca5cc07e80acfca9d552feccd74))
+* auth feature ([a0809ca](https://github.com/f5bccp/bccp-fe/commit/a0809ca70b4e36bf3a839cf45a6ec580e4a89754))
+* **bookings:** add extended booking flow ([3425143](https://github.com/f5bccp/bccp-fe/commit/3425143478979bf46806904a5f94db5f91c54afb))
+* **bookings:** add manual booking ([a6c34a5](https://github.com/f5bccp/bccp-fe/commit/a6c34a5e8c8217afe8786ca5b94dcd637a5a50c0))
+* **bookings:** add manual payment ([d20ca13](https://github.com/f5bccp/bccp-fe/commit/d20ca13960f507721eebd14f491871a23e89115f))
+* **bookings:** bookings improvements ([63d4dd2](https://github.com/f5bccp/bccp-fe/commit/63d4dd26379677c19db5f70db8166fe27a65cf9e))
+* **bookings:** improve booking time range selector ([c406dd8](https://github.com/f5bccp/bccp-fe/commit/c406dd8a268ff854fe2849d391a1f5a2677c1c69))
+* **docker:** docker setup ([7299259](https://github.com/f5bccp/bccp-fe/commit/7299259da0890c456f86fe2cf38d8671d4df6103))
+* **docs:** add project docs ([84c2b73](https://github.com/f5bccp/bccp-fe/commit/84c2b7352cb8f21cac499d280c09f05e59ee2235))
+* edit user page ([c0d6323](https://github.com/f5bccp/bccp-fe/commit/c0d63236e643dda863ba9820af58cc32efd616eb))
+* **filters:** add filters on pages ([b4d0332](https://github.com/f5bccp/bccp-fe/commit/b4d0332973ae766c673da89d78feab8e6c69c64e))
+* improve loading states with skeletons ([c3ae95f](https://github.com/f5bccp/bccp-fe/commit/c3ae95f13ae1aa960c8b1dad71c75dcbd7ab9399))
+* improve navigation bar ([aa1ce91](https://github.com/f5bccp/bccp-fe/commit/aa1ce9125c4cc11bbb6ec1ebd770944e1cded321))
+* navigation improvements ([7ea9838](https://github.com/f5bccp/bccp-fe/commit/7ea9838d75810b26c65e8df4a53afa964a9d9c4b))
+* **news:** add news feature ([7d9d0c1](https://github.com/f5bccp/bccp-fe/commit/7d9d0c13fa120788c0b5079817522f6a9cb8cbbd))
+* profile editing ([6afc66c](https://github.com/f5bccp/bccp-fe/commit/6afc66c4e9244b91779fc3074d7a7b06adb03e30))
+* redesign ([3a766b4](https://github.com/f5bccp/bccp-fe/commit/3a766b4137bd793dc2a82104fd11a7c90b326628))
+* setup base layouts ([8dc4b85](https://github.com/f5bccp/bccp-fe/commit/8dc4b85e8182ec082d8b2202ca4a5d4eaa6cd820))
+* setup bookings api ([df5d609](https://github.com/f5bccp/bccp-fe/commit/df5d60953d8e30d645262f2af7f355e5f0e50134))
+* **statistics:** add statistics module ([09e2fbe](https://github.com/f5bccp/bccp-fe/commit/09e2fbecc72f2ea18b3bb1256c1bd83ab1fd3631))
+* **tables:** add tables photos ([25faea4](https://github.com/f5bccp/bccp-fe/commit/25faea46412a955304affae0a873e09cc1698460))
+* **tournaments:** add tournaments module ([ac35a03](https://github.com/f5bccp/bccp-fe/commit/ac35a03baee7fed91f317ea1bf8102005e0056fe))
+* **tournaments:** improve tournaments ([6e74b1d](https://github.com/f5bccp/bccp-fe/commit/6e74b1d3b00b577eab03b6741ab2d17a703e69dd))
+* **tournaments:** improve tournaments ([55a3d58](https://github.com/f5bccp/bccp-fe/commit/55a3d58f606e96678d6c03ce70b41e507215c4fe))
+* **ui:** ui improvements ([9a4d11c](https://github.com/f5bccp/bccp-fe/commit/9a4d11cf17222d5f099db4c298a741344e405ad8))
+* update regiter and login page ([b3e42ba](https://github.com/f5bccp/bccp-fe/commit/b3e42badf85d53b228c11879c455f9acbf742337))
+* user deletion ([3efe199](https://github.com/f5bccp/bccp-fe/commit/3efe199dcad1413712ea69fa3dd53cb0569c4b6b))
+* user page ([94f26e8](https://github.com/f5bccp/bccp-fe/commit/94f26e85d9addc252c3ef776cca4cbdc6a5c0de2))
+* users page ([89c7d06](https://github.com/f5bccp/bccp-fe/commit/89c7d06246159580e5b70a6e2b1e175f15c598c4))
+* **ux:** improve ux ([be56513](https://github.com/f5bccp/bccp-fe/commit/be565135a68524bec2658e088df56b2342973501))
+
+
+### Bug Fixes
+
+* **booking:** fix booking modal logic ([e27f78b](https://github.com/f5bccp/bccp-fe/commit/e27f78ba4158ffba6174bd78fe73cd4c68d75174))
+* fix billiard table page display ([7effacc](https://github.com/f5bccp/bccp-fe/commit/7effacc19870c4b4bbccb7e88e396fabdc2cf72d))
+* fix booking modal ([7a60912](https://github.com/f5bccp/bccp-fe/commit/7a60912b39129f274e68063a9a2ae0094572c9bd))
+* fix dayjs configuration ([7209641](https://github.com/f5bccp/bccp-fe/commit/7209641fd12f9537cbe8a328fd3171fe4341d6d7))
+* fix price on billiard table page ([48342b5](https://github.com/f5bccp/bccp-fe/commit/48342b5481d94d6b6750c10cdfbf881a723770a5))
