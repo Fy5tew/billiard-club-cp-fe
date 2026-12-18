@@ -7,6 +7,10 @@ on:
     branches-ignore:
       - 'release-please--**'
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   setup:
     runs-on: ubuntu-latest
@@ -71,8 +75,6 @@ jobs:
     permissions:
       contents: read
       packages: write
-    env:
-      PUBLISH_BRANCHES: '["main", "develop"]'
 
     steps:
       - uses: actions/checkout@v7
@@ -96,8 +98,7 @@ jobs:
             const branch = rawBranch.replace(/\//g, '-');
             const defaultBranch = context.payload.repository?.default_branch || 'main';
 
-            const publishBranches = JSON.parse(process.env.PUBLISH_BRANCHES);
-            const isPush = context.eventName === 'push' && publishBranches.includes(rawBranch);
+            const isPush = context.eventName === 'push';
 
             const tags = [`${image}:${branch}-${sha}`];
             if (rawBranch === defaultBranch) {
