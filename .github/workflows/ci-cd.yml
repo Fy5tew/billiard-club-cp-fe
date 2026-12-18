@@ -11,6 +11,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+env:
+  REGISTRY: ghcr.io
+  PACKAGE_NAME: ${{ github.event.repository.name }}/client
+
 jobs:
   setup:
     runs-on: ubuntu-latest
@@ -77,6 +81,9 @@ jobs:
     permissions:
       contents: read
       packages: write
+    env:
+      SHOULD_PUBLISH: ${{ github.event_name == 'push' }}
+      IS_DEFAULT_BRANCH: ${{ github.ref_name == github.event.repository.default_branch }}
 
     steps:
       - uses: actions/checkout@v7
@@ -87,38 +94,26 @@ jobs:
           name: app-build
           path: dist/
 
-      - name: Get build metadata
+      - name: Read package version
+        id: pkg
+        run: echo "version=$(jq -r .version package.json)" >> $GITHUB_OUTPUT
+
+      - name: Docker meta
         id: meta
-        uses: actions/github-script@v9
+        uses: docker/metadata-action@v6
         with:
-          script: |
-            const { version } = require('./package.json');
-            const repoName = context.repo.repo.toLowerCase();
-            const packageName = `${repoName}/client`;
-            const image = `ghcr.io/${context.repo.owner.toLowerCase()}/${packageName}`;
-            const sha = context.sha.slice(0, 7);
-            const rawBranch = process.env.GITHUB_REF_NAME;
-            const branch = rawBranch.replace(/\//g, '-');
-            const defaultBranch = context.payload.repository?.default_branch || 'main';
-
-            const isPush = context.eventName === 'push';
-
-            const tags = [`${image}:${branch}-${sha}`];
-            if (rawBranch === defaultBranch) {
-              tags.push(`${image}:${version}`, `${image}:latest`);
-            } else {
-              tags.push(`${image}:${branch}-latest`);
-            }
-
-            core.setOutput('push', isPush);
-            core.setOutput('tags', tags.join(','));
-            core.setOutput('package', packageName);
+          images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.PACKAGE_NAME }}
+          tags: |
+            type=ref,event=branch,suffix=-{{sha}}
+            type=ref,event=branch,suffix=-latest,enable=${{ env.IS_DEFAULT_BRANCH != 'true' }}
+            type=raw,value=latest,enable=${{ env.IS_DEFAULT_BRANCH == 'true' }}
+            type=raw,value=${{ steps.pkg.outputs.version }},enable=${{ env.IS_DEFAULT_BRANCH == 'true' }}
 
       - name: Log in to GitHub Container Registry
-        if: steps.meta.outputs.push == 'true'
+        if: env.SHOULD_PUBLISH == 'true'
         uses: docker/login-action@v4
         with:
-          registry: ghcr.io
+          registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
@@ -128,17 +123,23 @@ jobs:
           context: .
           target: prod
           provenance: false
-          push: ${{ steps.meta.outputs.push }}
+          push: ${{ env.SHOULD_PUBLISH }}
           tags: ${{ steps.meta.outputs.tags }}
 
+  cleanup-images:
+    needs: build-docker
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
       - name: Delete old build versions
-        if: steps.meta.outputs.push == 'true'
         uses: actions/github-script@v9
         with:
           script: |
             const params = {
               package_type: 'container',
-              package_name: '${{ steps.meta.outputs.package }}',
+              package_name: process.env.PACKAGE_NAME.toLowerCase(),
               per_page: 50
             };
             const isOrg = context.payload.repository?.owner?.type === 'Organization';
