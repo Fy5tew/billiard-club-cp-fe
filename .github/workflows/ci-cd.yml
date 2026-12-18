@@ -60,7 +60,9 @@ jobs:
       - uses: ./.github/actions/prepare
 
       - name: Build app
-        run: npm run build
+        run: |
+          cp .env.deploy .env
+          npm run build
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7
