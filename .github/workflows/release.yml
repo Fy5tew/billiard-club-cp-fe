@@ -2,7 +2,7 @@ name: Release
 
 on:
   push:
-    branches: [develop]
+    branches: [chore/test-releases]
 
 permissions:
   contents: write
@@ -19,7 +19,7 @@ jobs:
         id: release
         with:
           release-type: node
-          target-branch: develop
+          target-branch: chore/test-releases
 
   main-release-pr:
     needs: develop-release-pr
@@ -35,7 +35,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh pr create \
-            --base main \
-            --head develop \
+            --base chore/test-releases-main \
+            --head chore/test-releases \
             --title "chore(main): release ${{ needs.develop-release-pr.outputs.tag_name }}" \
             --body "Release **${{ needs.develop-release-pr.outputs.tag_name }}** from \`develop\`." || true
