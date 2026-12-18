@@ -132,7 +132,5 @@ jobs:
         with:
           package-name: ${{ steps.meta.outputs.package }}
           package-type: 'container'
-          num-old-versions-to-delete: 10
           min-versions-to-keep: 5
-          delete-only-untagged-versions: 'false'
-          ignore-tags: '^\d+\.\d+\.\d+$,^latest$'
+          ignore-versions: '^\d+\.\d+\.\d+$|^latest$'
