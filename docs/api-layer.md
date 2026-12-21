@@ -18,6 +18,8 @@ Key files:
 
 ## HTTP Client Setup
 
+Set the browser-visible API address with `VITE_API_BASE_PATH`. Requests include credentials for the refresh cookie; see [local setup](setup-and-run.md#local-development) for the matching frontend origin and hostname requirements.
+
 ### Axios instance
 
 - Defined in `src/config/axios-instance.config.ts`
