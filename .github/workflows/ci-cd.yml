@@ -135,26 +135,31 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
+            const name = process.env.PACKAGE_NAME.toLowerCase();
+            const isOrg = context.payload.repository?.owner?.type === 'Organization';
+            const packages = github.rest.packages;
+            const listVersions = isOrg
+              ? packages.getAllPackageVersionsForPackageOwnedByOrg
+              : packages.getAllPackageVersionsForPackageOwnedByAuthenticatedUser;
+            const deleteVersion = isOrg
+              ? packages.deletePackageVersionForOrg
+              : packages.deletePackageVersionForAuthenticatedUser;
+
             const params = {
               package_type: 'container',
-              package_name: process.env.PACKAGE_NAME.toLowerCase(),
-              per_page: 50
+              package_name: name,
+              ...(isOrg ? { org: context.repo.owner } : {})
             };
-            const isOrg = context.payload.repository?.owner?.type === 'Organization';
+            const versions = await github.paginate(listVersions, { ...params, per_page: 100 });
 
-            const { data: versions } = isOrg
-              ? await github.rest.packages.getAllPackageVersionsForPackageOwnedByOrg({ ...params, org: context.repo.owner })
-              : await github.rest.packages.getAllPackageVersionsForPackageOwnedByAuthenticatedUser(params);
+            const builds = versions.filter(version => {
+              const tags = version.metadata?.container?.tags;
+              return tags?.length && tags.every(tag => /^(main|develop)-[0-9a-f]{7}$/.test(tag));
+            });
+            builds.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || b.id - a.id);
 
-            const devVersions = versions.filter(v =>
-              !v.metadata?.container?.tags?.some(t =>
-                /^\d+\.\d+\.\d+$/.test(t) || t === 'latest' || t.endsWith('-latest')
-              )
-            );
-
-            for (const v of devVersions.slice(5)) {
-              const delParams = { ...params, package_version_id: v.id };
-              isOrg
-                ? await github.rest.packages.deletePackageVersionForOrg({ ...delParams, org: context.repo.owner })
-                : await github.rest.packages.deletePackageVersionForAuthenticatedUser(delParams);
+            const untagged = versions.filter(v => v.metadata?.container?.tags?.length === 0);
+            for (const version of [...builds.slice(5), ...untagged]) {
+              await deleteVersion({ ...params, package_version_id: version.id });
+              core.info(`Deleted ${name} version ${version.id}`);
             }
