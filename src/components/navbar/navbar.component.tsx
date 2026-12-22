@@ -9,18 +9,21 @@ import {
   MenuUnfoldOutlined,
   ReadOutlined,
   SolutionOutlined,
+  TagOutlined,
   TeamOutlined,
   TrophyOutlined,
   UserAddOutlined,
 } from '@ant-design/icons';
-import { Button, Menu, Tooltip } from 'antd';
+import { Button, Menu, notification, Tooltip } from 'antd';
 import type { ItemType, MenuItemType } from 'antd/es/menu/interface';
 import type { FC, ReactNode } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import { useCurrentUser } from '@/api/hooks/users/current-user.query';
+import { useBackendVersion } from '@/api/hooks/version/version.query';
 import { Logo } from '@/components/logo';
 import { UserAvatar } from '@/components/user-avatar';
+import { Config } from '@/config/env.config';
 import { AppRoute } from '@/constants/app-route.constants';
 import { useCurrentUserBilliardTablesPermissions } from '@/hooks/current-user-billiard-tables-permissions.hook';
 import { useCurrentUserBookingsPermissions } from '@/hooks/current-user-bookings-permissions.hook';
@@ -28,6 +31,7 @@ import { useCurrentUserNewsPermissions } from '@/hooks/current-user-news-permiss
 import { useCurrentUserStatisticsPermissions } from '@/hooks/current-user-statistics-permissions.hook';
 import { useCurrentUserTournamentsPermissions } from '@/hooks/current-user-tournaments-permissions.hook';
 import { useCurrentUserUsersPermissions } from '@/hooks/current-user-users-permissions.hook';
+import { copyText } from '@/utils/copy-text.util';
 
 import styles from './navbar.styles.module.scss';
 import type { NavbarItem, NavbarProps } from './navbar.types';
@@ -35,6 +39,66 @@ import {
   getActiveNavbarItemKey,
   getCollapsedNavItemClassName,
 } from './navbar.utils';
+
+const Versions = ({ isCollapsed }: Pick<NavbarProps, 'isCollapsed'>) => {
+  const { data, isPending, isFetching, isError } = useBackendVersion();
+  const loading = isPending || isFetching;
+  const backendVersion = isError ? null : data;
+
+  const frontend = `WEB: ${Config.BUILD_VERSION}`;
+  const backend = `API: ${loading ? '…' : (backendVersion ?? 'Unknown')}`;
+  const text = `${frontend}\n${backend}`;
+
+  const copyVersions = async () => {
+    if (loading) return;
+
+    try {
+      await copyText(text);
+      notification.success({ message: 'Версии скопированы', duration: 2 });
+    } catch {
+      notification.error({ message: 'Не удалось скопировать версии' });
+    }
+  };
+
+  const button = (
+    <button
+      aria-disabled={loading}
+      aria-label="Скопировать версии"
+      className={styles.versionButton}
+      type="button"
+      onClick={copyVersions}
+    >
+      <TagOutlined />
+      {!isCollapsed && (
+        <span className={styles.versions}>
+          <span>{frontend}</span>
+          <span>{backend}</span>
+        </span>
+      )}
+    </button>
+  );
+
+  if (!isCollapsed) return button;
+
+  return (
+    <Tooltip
+      placement="right"
+      trigger={['hover', 'focus']}
+      title={
+        <button
+          type="button"
+          className={styles.versionTooltip}
+          disabled={loading}
+          onClick={copyVersions}
+        >
+          {text}
+        </button>
+      }
+    >
+      {button}
+    </Tooltip>
+  );
+};
 
 export const Navbar: FC<NavbarProps> = ({ isCollapsed, onToggleSidebar }) => {
   const location = useLocation();
@@ -309,6 +373,8 @@ export const Navbar: FC<NavbarProps> = ({ isCollapsed, onToggleSidebar }) => {
           {isCollapsed
             ? renderCollapsedItems(authItems)
             : renderExpandedMenu(authItems)}
+
+          {Config.SHOW_VERSIONS && <Versions isCollapsed={isCollapsed} />}
         </div>
       </div>
     </nav>

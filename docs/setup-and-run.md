@@ -44,8 +44,13 @@ Use the API address **as seen by the browser**, not a Compose-only hostname such
 | `VITE_API_REQUEST_TIMEOUT` | Axios request timeout in milliseconds. |
 | `VITE_API_REQUEST_STALE_TIME` | React Query stale time in milliseconds. |
 | `VITE_API_REQUEST_RETRIES` | Retry limit for eligible React Query requests. |
+| `VITE_SHOW_VERSIONS` | Optional. Set to `true` to show frontend and backend versions at the bottom of the sidebar. Off by default. |
 
-The browser reads the four `VITE_*` values in `src/config/env.config.ts`. Set all four; the config has no defaults for them. These values are public, so do not put secrets in them.
+Set all four `VITE_API_*` settings; the config has no defaults for them. These values and the optional version flag are public, so do not put secrets in them.
+
+Enable `API_GATEWAY__SHOW_VERSIONS=true` on the backend as well. A deployment can map a single `SHOW_VERSIONS` switch to both container settings.
+
+The sidebar shows the frontend build (`WEB`) and the Gateway build (`API`) below the account actions. In the collapsed sidebar, hover over or focus the tag icon to see them. While `GET /version` is loading, the sidebar shows `API: …` and copying is disabled. If the request fails or returns no version, the sidebar shows `API: Unknown`. Once the request finishes, click the icon or text to copy both lines.
 
 ## Build, preview, and checks
 
@@ -76,6 +81,8 @@ docker compose up --build
 
 This runs the frontend **only** via the `web-client` service. Keep the backend running separately. Compose maps `PORT` on the host to Nginx port 80. If switching from Vite to Docker on the same port, stop the dev server first.
 
-The Docker `local` target builds with placeholders from the checked-in `.env.deploy`; CI does the same and uses the `prod` target to copy the resulting `dist/`. At container startup, the entrypoint reads the four `VITE_*` settings from its environment. Nginx replaces the placeholders when serving HTML and JavaScript and uses `index.html` as the SPA fallback. Pass the four settings to a published image when running it. Recreate the container when they change; the image does not need to be rebuilt.
+The Docker `local` target builds with placeholders from the checked-in `.env.deploy`; CI does the same and uses the `prod` target to copy the resulting `dist/`. At container startup, the entrypoint reads the four `VITE_API_*` settings and optional `VITE_SHOW_VERSIONS` flag from its environment. Nginx replaces the placeholders when serving HTML and JavaScript and uses `index.html` as the SPA fallback. Pass the four API settings to a published image when running it, and the version flag if needed. Recreate the container when they change; the image does not need to be rebuilt.
 
 GitHub Actions build and publish frontend images under `ghcr.io/f5bccp/bccp-fe/client` on branch pushes. The default branch publishes `latest`; other published branches use `<branch>-latest`. The workflow publishes images but does not deploy them.
+
+The frontend version is `local` for builds made from local sources, including the Docker `local` target. CI embeds the canonical published tag in the Vite artifact: `develop-<short-sha>` on develop, or the `package.json` version (e.g. `1.0.0`) on the default branch. Pulling via a `latest` alias does not change the embedded version.

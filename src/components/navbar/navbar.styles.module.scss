@@ -7,11 +7,23 @@
   --nav-profile-avatar-size: 35px;
   display: flex;
   flex: 1;
+  min-width: 0;
   min-height: 0;
   flex-direction: column;
 }
 
 .navbarExpanded {
+  .versionButton {
+    justify-content: flex-start;
+    padding-inline-start: var(--nav-menu-padding);
+    gap: 10px;
+
+    :global(.anticon) {
+      flex: 0 0 var(--nav-icon-size);
+      justify-content: center;
+    }
+  }
+
   .topItem {
     padding-inline: var(--nav-top-expanded-padding);
   }
@@ -224,5 +236,53 @@
     font-size: 16px;
     justify-content: center;
     line-height: 1;
+  }
+}
+
+.versionButton,
+.versionTooltip {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    cursor: wait;
+  }
+}
+
+.versionTooltip {
+  white-space: pre-line;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.versionButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 24px;
+  color: var(--ant-color-text);
+  font-size: 14px;
+
+  &:hover:not([aria-disabled='true']) {
+    color: var(--ant-color-primary);
+  }
+}
+
+.versions {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 10px;
+  font-size: 11px;
+  line-height: 14px;
+  text-align: start;
+
+  span {
+    overflow-wrap: anywhere;
   }
 }

@@ -33,6 +33,12 @@ Set the browser-visible API address with `VITE_API_BASE_PATH`. Requests include 
   - queues concurrent unauthorized requests while refresh is in progress
   - resets auth state if refresh fails
 
+### Public version request
+
+`useBackendVersion` calls `getBackendVersion` in `src/api/services/version.service.ts`. This public request uses Axios directly so a failed version check cannot trigger token refresh or sign the user out. It uses the configured API base URL and timeout, supports cancellation, and disables retries.
+
+React Query treats the result as fresh for five minutes. After that, returning to the tab can trigger a new request. There is no polling.
+
 ## `HttpClient`
 
 - File: `src/api/services/http-client.service.ts`
