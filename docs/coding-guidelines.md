@@ -68,7 +68,7 @@ Examples:
 
 - Query hooks:
   - define `queryKey`
-  - call a service through `useApi()`
+  - call a service through `useApi()`, except for the [public version request](api-layer.md#public-version-request)
   - pass `abortSignal`
 - Mutation hooks:
   - call service methods

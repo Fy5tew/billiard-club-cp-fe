@@ -12,6 +12,7 @@ concurrency:
 env:
   REGISTRY: ghcr.io
   PACKAGE_NAME: ${{ github.event.repository.name }}/client
+  IS_DEFAULT_BRANCH: ${{ github.ref_name == github.event.repository.default_branch }}
 
 jobs:
   setup:
@@ -57,11 +58,27 @@ jobs:
   build-app:
     needs: test
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.build-version.outputs.version }}
+      sha_tag: ${{ steps.build-version.outputs.sha_tag }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/prepare
 
+      - name: Resolve build version
+        id: build-version
+        run: |
+          sha_tag="${GITHUB_REF_NAME}-${GITHUB_SHA:0:7}"
+          version="$sha_tag"
+          if [[ "$IS_DEFAULT_BRANCH" == "true" ]]; then
+            version=$(node -p "require('./package.json').version")
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "sha_tag=$sha_tag" >> "$GITHUB_OUTPUT"
+
       - name: Build app
+        env:
+          VITE_BUILD_VERSION: ${{ steps.build-version.outputs.version }}
         run: |
           cp .env.deploy .env
           npm run build
@@ -81,7 +98,6 @@ jobs:
       packages: write
     env:
       SHOULD_PUBLISH: ${{ github.event_name == 'push' }}
-      IS_DEFAULT_BRANCH: ${{ github.ref_name == github.event.repository.default_branch }}
 
     steps:
       - uses: actions/checkout@v7
@@ -92,20 +108,16 @@ jobs:
           name: app-build
           path: dist/
 
-      - name: Read package version
-        id: pkg
-        run: echo "version=$(jq -r .version package.json)" >> $GITHUB_OUTPUT
-
       - name: Docker meta
         id: meta
         uses: docker/metadata-action@v6
         with:
           images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.PACKAGE_NAME }}
           tags: |
-            type=ref,event=branch,suffix=-{{sha}}
+            type=raw,value=${{ needs.build-app.outputs.version }},enable=${{ env.IS_DEFAULT_BRANCH == 'true' }}
+            type=raw,value=${{ needs.build-app.outputs.sha_tag }}
             type=ref,event=branch,suffix=-latest,enable=${{ env.IS_DEFAULT_BRANCH != 'true' }}
             type=raw,value=latest,enable=${{ env.IS_DEFAULT_BRANCH == 'true' }}
-            type=raw,value=${{ steps.pkg.outputs.version }},enable=${{ env.IS_DEFAULT_BRANCH == 'true' }}
 
       - name: Log in to GitHub Container Registry
         if: env.SHOULD_PUBLISH == 'true'
